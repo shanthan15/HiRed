@@ -3,8 +3,21 @@ build:
   stage: build
   script:
     - echo "Testing the CI Pipeline"
-  ## This pipeline runs on only development and main branches
-  only:
-  - development
-  - main
-  - /^.*feature.*$/
+
+# Test stage
+test:
+  stage: test
+  script:
+    - echo "Testing the test stage"
+
+# Test stage
+sonarqube:
+  stage: code smells
+  script:
+    - echo "Testing the code smells stage"
+
+# Test stage
+deploy:
+  stage: deploy
+  script:
+    - echo "Testing the deploy stage"
