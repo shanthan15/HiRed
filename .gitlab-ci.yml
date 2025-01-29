@@ -1,0 +1,9 @@
+## Global rules to trigger pipeline for specific branches
+workflow:
+  rules:
+    - if: '$CI_COMMIT_BRANCH =~ /^main$|^development$|^.*feature.*$/'
+
+## Including the files
+include:
+  - .gitlab-ci/stages.yml
+  - .gitlab-ci/main.yml

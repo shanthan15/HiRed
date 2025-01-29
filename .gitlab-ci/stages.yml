@@ -1,0 +1,6 @@
+## Defining the stages
+stages:
+  - build
+  - test
+  - code smells
+  - deploy
