@@ -1,0 +1,10 @@
+## Including the files
+include:
+  - .gitlab-ci/stages.yml
+  - .gitlab-ci/main.yml
+
+## This pipeline runs on only development and main branches
+only:
+  - development
+  - main
+  - /^.*feature.*$/
