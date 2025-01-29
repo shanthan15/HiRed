@@ -3,3 +3,8 @@ build:
   stage: build
   script:
     - echo "Testing the CI Pipeline"
+  ## This pipeline runs on only development and main branches
+  only:
+  - development
+  - main
+  - /^.*feature.*$/
