@@ -39,6 +39,7 @@ const Univloginsignup = () => {
       setEmail('');
       setEmailError('');
     } else {
+      setEmailError('Please enter a valid email.');
     }
   };
 
@@ -79,6 +80,7 @@ const Univloginsignup = () => {
       alert('Sign-in successful!');
     }
   };
+
   const handleResize = () => {
     const content = document.getElementById('content');
     if (window.innerWidth <= 768) {
@@ -93,6 +95,7 @@ const Univloginsignup = () => {
     handleResize();
     return () => window.removeEventListener('resize', handleResize);
   }, []);
+
   return (
     <div className={`content d-flex justify-content-center shadow-lg ${isRegisterActive ? 'active' : ''}`} id='content'>
       <div className='col-md-6 left-box'>
@@ -111,7 +114,9 @@ const Univloginsignup = () => {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
             />
-            {emailError && <small className='text-danger'>{emailError}</small>}
+          </div>
+          <div className='px-3'>
+            {emailError && <small className='text-danger d-block mt-1' style={{ fontSize: '0.875rem' }}>{emailError}</small>}
           </div>
           <div className='input-group'>
             <input
@@ -121,7 +126,7 @@ const Univloginsignup = () => {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
             />
-            {passwordError && <small className='text-danger'>{passwordError}</small>}
+            {passwordError && <small className='text-danger d-block mt-1' style={{ fontSize: '0.875rem' }}>{passwordError}</small>}
           </div>
           <div className='input-group'>
             <button className='btn border-white-500 text-white fs-6'>Submit</button>
@@ -147,8 +152,11 @@ const Univloginsignup = () => {
               value={signInEmail}
               onChange={(e) => setSignInEmail(e.target.value)}
             />
-            {signInEmailError && <small className='text-danger'>{signInEmailError}</small>}
           </div>
+            <div className='px-3'>
+
+            {signInEmailError && <small className='text-danger d-block mt-1' style={{ fontSize: '0.875rem' }}>{signInEmailError}</small>}
+            </div>
           <div className='input-group'>
             <input
               type='password'
@@ -157,7 +165,7 @@ const Univloginsignup = () => {
               value={signInPassword}
               onChange={(e) => setSignInPassword(e.target.value)}
             />
-            {signInPasswordError && <small className='text-danger'>{signInPasswordError}</small>}
+            {signInPasswordError && <small className='text-danger d-block mt-1' style={{ fontSize: '0.875rem' }}>{signInPasswordError}</small>}
           </div>
           <div className='input-group'>
             <div className='form-check'>
@@ -180,8 +188,6 @@ const Univloginsignup = () => {
               <span className='google-icon'></span> Continue with Google
             </button>
           </div>
-
-          
         </form>
       </div>
 
@@ -211,7 +217,8 @@ const Univloginsignup = () => {
               onChange={(e) => setEmail(e.target.value)}
               className='form-control border border-gray-300'
             />
-            {emailError && <small className='text-danger'>{emailError}</small>}
+            
+            {emailError && <small className='text-danger d-block mt-1' style={{ fontSize: '0.875rem' }}>{emailError}</small>}
             <button className='btn modal-btn border-red-500' onClick={sendRecoveryCode}>Send Code</button>
             <button className='btn modal-close border-red-500' onClick={() => setShowModal(false)}>Cancel</button>
           </div>
