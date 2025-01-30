@@ -9,14 +9,14 @@ const P404 = () => {
     };
 
     return (
-        <div className="flex items-center justify-center min-h-screen bg-gray-900 text-white">
-            <div className="text-center">
-                <h1 className="text-9xl font-extrabold tracking-widest">‼️404 ‼️</h1>
-                <p className="text-2xl mt-4">Page Not Found</p>
-                <p className="mt-2 text-gray-500">The page you are looking for does not exist.</p>
+        <div className="d-flex align-items-center justify-content-center min-vh-100 bg-gray-100 text-black">
+            <div className="p-5 text-center bg-white bg-opacity-20 backdrop-filter backdrop-blur-lg p-10 rounded-lg shadow-lg glass-effect" style={{ borderRadius: '20px' }}>
+                <h1 className="display-1 font-weight-bold">‼️404 ‼️</h1>
+                <p className="h4 mt-4">Page Not Found</p>
+                <p className="mt-2 text-muted">The page you are looking for does not exist.</p>
                 <button 
                     onClick={handleGoHome} 
-                    className="mt-6 inline-block px-6 py-3 bg-blue-600 text-white font-semibold rounded-md hover:bg-blue-700 transition duration-300"
+                    className="btn btn-primary mt-4"
                 >
                     Go Home
                 </button>

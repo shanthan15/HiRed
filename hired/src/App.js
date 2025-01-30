@@ -1,6 +1,6 @@
 import { HashRouter as Router, Routes, Route } from "react-router-dom";
 import Univloginsignup from "./views/Univloginsignup";
-
+import Resetpassword from "./views/Resetpassword";
 import P404 from "./views/p404";
 
 
@@ -12,6 +12,7 @@ function App() {
       <Routes>
         <Route path="/" Component={Univloginsignup} />
         <Route path="*" element={<P404/>} />   
+        <Route path="/resetpassword" Component={Resetpassword} />
       </Routes>
     </Router>
   );
