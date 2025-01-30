@@ -1,0 +1,279 @@
+body {
+  font-family: 'Poppins', sans-serif;
+  background-image: url('../assets/background.jpg');
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100vh;
+  margin: 0;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-attachment: fixed;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100vh;
+  margin: 0;
+
+  position: relative;
+  
+}
+
+.content {
+  background-color: #fff;
+  border-radius: 40px;
+  display: flex;
+  flex-direction: row;
+  width: 70vw;
+  height: 80vh; 
+  max-width: 1000px; 
+  position: relative; 
+  overflow: hidden;
+}
+
+.left-box,
+.right-box {
+  flex: 1;
+  padding: 40px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  width: 50%; 
+  position: relative; 
+  z-index: 1; 
+}
+
+.input-group {
+  justify-content: center;
+  padding: 15px;
+  display: flex;
+}
+
+.header-text {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  margin-bottom: 20px;
+}
+
+.forgot {
+  text-align: center;
+  margin-bottom: 15px;
+}
+
+.content button {
+  background-color: #fe8300;
+  color: white;
+  padding: 10px 20px; 
+  border: 1px solid transparent;
+  border-radius: 8px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  margin-top: 10px;
+  cursor: pointer; 
+  transition: background-color 0.3s ease; 
+}
+
+.btn:hover {
+  background-color: #c1351d; 
+}
+
+.header-text h1, .forgot a {
+  color: #fe8300;
+}
+
+.switch-content {
+  position: absolute;
+  top: 0;
+  right: 50%;
+  width: 50%;
+  height: 100%;
+  overflow: hidden;
+  transition: all 0.6s ease-in-out;
+  border-radius: 0 40px 40px 0; 
+  z-index: 2; 
+}
+
+.content.active .switch-content {
+  transform: translate(100%);
+  border-radius: 40px 0 0 40px; 
+}
+
+.switch {
+  background-color: #fe8300;
+  position: relative;
+  left: -100%;
+  height: 100%;
+  width: 200%;
+  transform: translateX(0);
+  transition: all 0.6s ease-in-out;
+  display: flex; 
+  color: #fff;
+  font-size: 20px;
+}
+
+.content.active .switch {
+  transform: translateX(50%);
+}
+
+.switch-panel {
+  position: absolute;
+  width: 50%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  padding: 0 30px;
+  text-align: center;
+  top: 0;
+  transform: translateX(0);
+  transition: all 0.6s ease-in-out;
+}
+
+.switch-left {
+  transform: translateX(-200%);
+}
+
+.content.active .switch-left {
+  transform: translateX(0);
+}
+
+.switch-right {
+  right: 0;
+  transform: translateX(0);
+}
+
+.content.active .switch-right {
+  transform: translateX(200%);
+}
+
+
+@media (max-width: 768px) {
+  .content {
+    width: 90vw;
+    height: auto;
+    min-height: 600px;
+  }
+  
+  .left-box,
+  .right-box {
+    padding: 20px;
+  }
+}
+
+
+.form-control {
+  width: 100%;
+  padding: 10px;
+  
+  border-radius: 6px;
+  font-size: 16px;
+}
+
+.form-control:focus {
+  outline: none;
+  border-color: #82257B;
+  box-shadow: 0 0 0 2px rgba(130, 37, 123, 0.1);
+}
+
+.switch-panel
+ .switch-right h1{
+color: #fff;
+}
+
+.google-btn {
+  background-color: #db4437;
+  color: white;
+  padding: 10px 20px;
+  border: none;
+  border-radius: 8px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background-color 0.3s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+.google-btn:hover {
+  background-color: #c1351d;
+}
+
+.google-logo {
+  width: 20px;
+  height: 20px;
+}
+
+.google-icon {
+  width: 20px;
+  height: 20px;
+  display: inline-block;
+  background-image: url('../assets/google.png'); /* Ensure the image is in the public folder */
+  background-size: cover;
+  mix-blend-mode: multiply;
+}
+
+
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
+}
+
+.modal-content {
+  background: white;
+  padding: 20px;
+  border-radius: 8px;
+  text-align: center;
+  box-shadow: 0px 0px 10px rgba(0, 0, 0, 0.3);
+}
+
+.modal-content input {
+  width: 80%;
+  padding: 10px;
+  margin: 10px 0;
+  border: 1px solid #ccc;
+  border-radius: 5px;
+}
+
+.modal-btn {
+  background-color: #82257B;
+  color: white;
+  padding: 10px 15px;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+  margin: 5px;
+}
+
+.modal-close {
+  background-color: #ccc;
+  color: black;
+  padding: 10px 15px;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+  margin: 5px;
+}
+
+.modal-btn:hover {
+  background-color: #6c1d68;
+}
+
+.modal-close:hover {
+  background-color: #b3b3b3;
+}
