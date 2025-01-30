@@ -98,7 +98,7 @@ const Univloginsignup = () => {
       <div className='col-md-6 left-box'>
         <form onSubmit={handleSubmit}>
           <div className='header-text'>
-            <h1>Create Account for University</h1>
+            <h1 style={{ fontWeight: 'bold',  }}>Create Account for University</h1>
           </div>
           <div className='input-group'>
             <input type='text' placeholder='Name' className='form-control form-control-lg bg-light fs-6 border border-gray-300' />
@@ -137,7 +137,7 @@ const Univloginsignup = () => {
       <div className='right-box'>
         <form onSubmit={handleSignInSubmit}>
           <div className='header-text'>
-            <h1>Sign In</h1>
+            <h1 style={{ fontWeight: 'bold',  }}>Sign In</h1>
           </div>
           <div className='input-group'>
             <input
@@ -180,6 +180,8 @@ const Univloginsignup = () => {
               <span className='google-icon'></span> Continue with Google
             </button>
           </div>
+
+          
         </form>
       </div>
 
