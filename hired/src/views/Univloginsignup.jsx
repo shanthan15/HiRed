@@ -1,24 +1,18 @@
 import React, { useState } from 'react';
-import background from '../assets/background.jpg';
-import google from '../assets/google.png';
 
 const Univloginsignup = () => {
   const [showModal, setShowModal] = useState(false);
   const [email, setEmail] = useState('');
+  const [emailError, setEmailError] = useState('');
+  const [password, setPassword] = useState('');
+  const [passwordError, setPasswordError] = useState('');
 
-  function SwitchContent() {
-    const content = document.getElementById('content');
-    const registerBtn = document.getElementById('register');
-    const loginBtn = document.getElementById('login');
+  const [signInEmail, setSignInEmail] = useState('');
+  const [signInPassword, setSignInPassword] = useState('');
+  const [signInEmailError, setSignInEmailError] = useState('');
+  const [signInPasswordError, setSignInPasswordError] = useState('');
 
-    registerBtn.addEventListener('click', () => {
-      content.classList.add('active');
-    });
-
-    loginBtn.addEventListener('click', () => {
-      content.classList.remove('active');
-    });
-  }
+  const [isRegisterActive, setIsRegisterActive] = useState(false);
 
   const handleGoogleLogin = () => {
     alert('Google Login Clicked!');
@@ -28,37 +22,99 @@ const Univloginsignup = () => {
     setShowModal(true);
   };
 
+  const validateEmail = (email) => {
+    const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    return re.test(String(email).toLowerCase());
+  };
+
+  const validatePassword = (password) => {
+    const re = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/;
+    return re.test(password);
+  };
+
   const sendRecoveryCode = () => {
-    if (email) {
+    if (validateEmail(email)) {
       alert(`A recovery code has been sent to ${email}. Check your inbox.`);
       setShowModal(false);
       setEmail('');
+      setEmailError('');
     } else {
-      alert('Please enter a valid email.');
+    }
+  };
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    if (!validateEmail(email)) {
+      setEmailError('Please enter a valid email.');
+    } else {
+      setEmailError('');
+    }
+
+    if (!validatePassword(password)) {
+      setPasswordError('Password must be at least 8 characters long, contain one uppercase letter, one lowercase letter, one number, and one special character.');
+    } else {
+      setPasswordError('');
+    }
+
+    if (validateEmail(email) && validatePassword(password)) {
+      alert('Form submitted successfully!');
+    }
+  };
+
+  const handleSignInSubmit = (e) => {
+    e.preventDefault();
+    if (!validateEmail(signInEmail)) {
+      setSignInEmailError('Please enter a valid email.');
+    } else {
+      setSignInEmailError('');
+    }
+
+    if (!validatePassword(signInPassword)) {
+      setSignInPasswordError('Password must be at least 8 characters long, contain one uppercase letter, one lowercase letter, one number, and one special character.');
+    } else {
+      setSignInPasswordError('');
+    }
+
+    if (validateEmail(signInEmail) && validatePassword(signInPassword)) {
+      alert('Sign-in successful!');
     }
   };
 
   return (
-    <div className='content d-flex justify-content-center shadow-lg' id='content'>
+    <div className={`content d-flex justify-content-center shadow-lg ${isRegisterActive ? 'active' : ''}`} id='content'>
       <div className='col-md-6 left-box'>
-        <form>
+        <form onSubmit={handleSubmit}>
           <div className='header-text'>
             <h1>Create Account for University</h1>
           </div>
           <div className='input-group'>
-            <input type='text' placeholder='Name' className='form-control form-control-lg bg-light fs-6' />
+            <input type='text' placeholder='Name' className='form-control form-control-lg bg-light fs-6 border border-gray-300' />
           </div>
           <div className='input-group'>
-            <input type='email' placeholder='Email' className='form-control form-control-lg bg-light fs-6' />
+            <input
+              type='email'
+              placeholder='Email'
+              className='form-control form-control-lg bg-light fs-6 border border-gray-300'
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+            />
+            {emailError && <small className='text-danger'>{emailError}</small>}
           </div>
           <div className='input-group'>
-            <input type='password' placeholder='Password' className='form-control form-control-lg bg-light fs-6' />
+            <input
+              type='password'
+              placeholder='Password'
+              className='form-control form-control-lg bg-light fs-6 border border-gray-300'
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+            />
+            {passwordError && <small className='text-danger'>{passwordError}</small>}
           </div>
           <div className='input-group'>
-            <button className='btn border-white text-white fs-6'>Submit</button>
+            <button className='btn border-white-500 text-white fs-6'>Submit</button>
           </div>
           <div className='input-group'>
-            <button className='btn google-btn fs-6' onClick={handleGoogleLogin} type='button'>
+            <button className='btn google-btn fs-6 border-red-500' onClick={handleGoogleLogin} type='button'>
               <span className='google-icon'></span> Continue with Google
             </button>
           </div>
@@ -66,15 +122,29 @@ const Univloginsignup = () => {
       </div>
 
       <div className='right-box'>
-        <form>
+        <form onSubmit={handleSignInSubmit}>
           <div className='header-text'>
             <h1>Sign In</h1>
           </div>
           <div className='input-group'>
-            <input type='email' placeholder='Email' className='form-control' />
+            <input
+              type='email'
+              placeholder='Email'
+              className='form-control border border-gray-300'
+              value={signInEmail}
+              onChange={(e) => setSignInEmail(e.target.value)}
+            />
+            {signInEmailError && <small className='text-danger'>{signInEmailError}</small>}
           </div>
           <div className='input-group'>
-            <input type='password' placeholder='Password' className='form-control' />
+            <input
+              type='password'
+              placeholder='Password'
+              className='form-control border border-gray-300'
+              value={signInPassword}
+              onChange={(e) => setSignInPassword(e.target.value)}
+            />
+            {signInPasswordError && <small className='text-danger'>{signInPasswordError}</small>}
           </div>
           <div className='input-group'>
             <div className='form-check'>
@@ -90,10 +160,10 @@ const Univloginsignup = () => {
             </small>
           </div>
           <div className='input-group'>
-            <button className='btn border-white text-white fs-6'>Submit</button>
+            <button className='btn border-red-500 text-white fs-6'>Submit</button>
           </div>
           <div className='input-group'>
-            <button className='btn google-btn fs-6' onClick={handleGoogleLogin} type='button'>
+            <button className='btn google-btn fs-6 border-red-500' onClick={handleGoogleLogin} type='button'>
               <span className='google-icon'></span> Continue with Google
             </button>
           </div>
@@ -103,14 +173,14 @@ const Univloginsignup = () => {
       <div className='switch-content'>
         <div className='switch'>
           <div className='switch-panel switch-left'>
-            <h1>Hello, Again</h1>
+            <h1 >Hello, Again</h1>
             <p>We are happy to see you back</p>
-            <button className='hidden btn' id='login' onClick={SwitchContent}>Login</button>
+            <button className='btn border-red-500' id='login' onClick={() => setIsRegisterActive(false)} style={{ backgroundColor: 'white', color: 'black' }}>Login</button>
           </div>
           <div className='switch-panel switch-right'>
-            <h1>Welcome</h1>
+            <h1 >Welcome</h1>
             <p>Join HireED</p>
-            <button className='hidden btn' id='register' onClick={SwitchContent}>Register</button>
+            <button  className='btn border-red-500' id='register' onClick={() => setIsRegisterActive(true)} style={{ backgroundColor: 'white', color: 'black' }}>Register</button>
           </div>
         </div>
       </div>
@@ -124,10 +194,11 @@ const Univloginsignup = () => {
               placeholder='Enter your email'
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className='form-control'
+              className='form-control border border-gray-300'
             />
-            <button className='btn modal-btn' onClick={sendRecoveryCode}>Send Code</button>
-            <button className='btn modal-close' onClick={() => setShowModal(false)}>Cancel</button>
+            {emailError && <small className='text-danger'>{emailError}</small>}
+            <button className='btn modal-btn border-red-500' onClick={sendRecoveryCode}>Send Code</button>
+            <button className='btn modal-close border-red-500' onClick={() => setShowModal(false)}>Cancel</button>
           </div>
         </div>
       )}
