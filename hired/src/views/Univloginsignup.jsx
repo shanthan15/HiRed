@@ -79,7 +79,20 @@ const Univloginsignup = () => {
       alert('Sign-in successful!');
     }
   };
+  const handleResize = () => {
+    const content = document.getElementById('content');
+    if (window.innerWidth <= 768) {
+      content.classList.add('mobile-view');
+    } else {
+      content.classList.remove('mobile-view');
+    }
+  };
 
+  React.useEffect(() => {
+    window.addEventListener('resize', handleResize);
+    handleResize();
+    return () => window.removeEventListener('resize', handleResize);
+  }, []);
   return (
     <div className={`content d-flex justify-content-center shadow-lg ${isRegisterActive ? 'active' : ''}`} id='content'>
       <div className='col-md-6 left-box'>
