@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 
 const Univloginsignup = () => {
   const [showModal, setShowModal] = useState(false);
@@ -13,6 +13,7 @@ const Univloginsignup = () => {
   const [signInPasswordError, setSignInPasswordError] = useState('');
 
   const [isRegisterActive, setIsRegisterActive] = useState(false);
+  const [showSuccessModal, setShowSuccessModal] = useState(false);
 
   const handleGoogleLogin = () => {
     alert('Google Login Clicked!');
@@ -58,7 +59,12 @@ const Univloginsignup = () => {
     }
 
     if (validateEmail(email) && validatePassword(password)) {
-      alert('Form submitted successfully!');
+      setShowSuccessModal(true);
+      setIsRegisterActive(false);
+      setSignInEmail(email);
+      setTimeout(() => {
+        setShowSuccessModal(false);
+      }, 2000);
     }
   };
 
@@ -90,7 +96,7 @@ const Univloginsignup = () => {
     }
   };
 
-  React.useEffect(() => {
+  useEffect(() => {
     window.addEventListener('resize', handleResize);
     handleResize();
     return () => window.removeEventListener('resize', handleResize);
@@ -221,6 +227,16 @@ const Univloginsignup = () => {
             {emailError && <small className='text-danger d-block mt-1' style={{ fontSize: '0.875rem' }}>{emailError}</small>}
             <button className='btn modal-btn border-red-500' onClick={sendRecoveryCode}>Send Code</button>
             <button className='btn modal-close border-red-500' onClick={() => setShowModal(false)}>Cancel</button>
+          </div>
+        </div>
+      )}
+
+      {showSuccessModal && (
+        <div className='modal-overlay'>
+          <div className='modal-content'>
+            <h2>Success</h2>
+            <p>Your account has been created successfully!</p>
+            <button className='btn modal-close border-red-500' onClick={() => setShowSuccessModal(false)}>Close</button>
           </div>
         </div>
       )}
