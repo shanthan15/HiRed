@@ -1,11 +1,15 @@
 import React, { useState } from 'react';
+import axios from 'axios';
+import { useNavigate } from 'react-router-dom';
 
 const Univloginsignup = () => {
   const [showModal, setShowModal] = useState(false);
   const [email, setEmail] = useState('');
+  const [name, setName] = useState('');
   const [emailError, setEmailError] = useState('');
   const [password, setPassword] = useState('');
   const [passwordError, setPasswordError] = useState('');
+  const navigate = useNavigate();
 
   const [signInEmail, setSignInEmail] = useState('');
   const [signInPassword, setSignInPassword] = useState('');
@@ -45,40 +49,64 @@ const Univloginsignup = () => {
 
   const handleSubmit = (e) => {
     e.preventDefault();
+
+    let valid  = true;
+
     if (!validateEmail(email)) {
       setEmailError('Please enter a valid email.');
+      valid = false;
     } else {
       setEmailError('');
     }
 
     if (!validatePassword(password)) {
       setPasswordError('Password must be at least 8 characters long, contain one uppercase letter, one lowercase letter, one number, and one special character.');
+      valid = false;
     } else {
       setPasswordError('');
+    }
+
+    if (!valid) {
+      return; // Stop the function if validation fails
     }
 
     if (validateEmail(email) && validatePassword(password)) {
       alert('Form submitted successfully!');
     }
+
+    axios.post('http://localhost:3001/university-signup', {name, email, password})
+    .then(result => console.log(result))
+    .catch(error=> console.log(error))
   };
 
   const handleSignInSubmit = (e) => {
     e.preventDefault();
+    let validate = true;
     if (!validateEmail(signInEmail)) {
       setSignInEmailError('Please enter a valid email.');
+      validate = false;
     } else {
       setSignInEmailError('');
     }
 
     if (!validatePassword(signInPassword)) {
       setSignInPasswordError('Password must be at least 8 characters long, contain one uppercase letter, one lowercase letter, one number, and one special character.');
+      validate = false;
     } else {
       setSignInPasswordError('');
     }
 
-    if (validateEmail(signInEmail) && validatePassword(signInPassword)) {
-      alert('Sign-in successful!');
+    if (!validate) {
+      return; // Stop the function if validation fails
     }
+
+    axios.post('http://localhost:3001/university-login', {email, password})
+    .then(result => console.log(result))
+    .catch(error=> console.log(error))
+
+    // if (validateEmail(signInEmail) && validatePassword(signInPassword)) {
+    //   alert('Sign-in successful!');
+    // }
   };
 
   const handleResize = () => {
@@ -104,12 +132,13 @@ const Univloginsignup = () => {
             <h1 style={{ fontWeight: 'bold',  }}>Create Account for University</h1>
           </div>
           <div className='input-group'>
-            <input type='text' placeholder='Name' className='form-control form-control-lg bg-light fs-6 border border-gray-300' />
+            <input type='text' placeholder='Name' className='form-control form-control-lg bg-light fs-6 border border-gray-300' name='name' value={name} onChange={(e) => setName(e.target.value)} />
           </div>
           <div className='input-group'>
             <input
               type='email'
               placeholder='Email'
+              name='email'
               className='form-control form-control-lg bg-light fs-6 border border-gray-300'
               value={email}
               onChange={(e) => setEmail(e.target.value)}
@@ -121,6 +150,7 @@ const Univloginsignup = () => {
           <div className='input-group'>
             <input
               type='password'
+              name='password'
               placeholder='Password'
               className='form-control form-control-lg bg-light fs-6 border border-gray-300'
               value={password}
