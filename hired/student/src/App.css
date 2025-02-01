@@ -1,0 +1,268 @@
+/* Global Styles */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: 'Poppins', sans-serif;
+}
+
+body {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    background-color: #fe8300; /* Updated background color */
+    color: #333;
+    transition: background 0.5s ease-in-out;
+}
+
+/* Container */
+.container {
+  background: rgba(255, 255, 255, 0.95);
+  padding: 60px;
+  border-radius: 20px;
+  box-shadow: 0 15px 40px rgba(0, 0, 0, 0.3);
+  width: 100%;
+  max-width: 600px;
+  text-align: center;
+  animation: fadeIn 1s ease-in-out;
+  transition: transform 0.3s ease;
+}
+
+.container:hover {
+  transform: scale(1.03);
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(-20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Typography */
+h2 {
+  margin-bottom: 40px;
+  color: #222;
+  font-size: 36px;
+  font-weight: 700;
+}
+
+label {
+  display: block;
+  margin-bottom: 15px;
+  color: #555;
+  font-size: 18px;
+  font-weight: 500;
+}
+
+/* Input Fields */
+input {
+  width: 100%;
+  padding: 16px;
+  border: 2px solid #ddd;
+  border-radius: 10px;
+  font-size: 16px;
+  transition: all 0.3s ease;
+  margin-bottom: 20px;
+}
+
+input:focus {
+  border-color: #ff758c;
+  box-shadow: 0 0 10px rgba(255, 117, 140, 0.5);
+  outline: none;
+}
+
+/* Button */
+button {
+  width: 100%;
+  padding: 16px;
+  background: linear-gradient(135deg, #ff758c, #ff7eb3);
+  color: white;
+  border: none;
+  border-radius: 10px;
+  font-size: 20px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  margin-top: 20px;
+}
+
+button:hover {
+  background: linear-gradient(135deg, #ff7eb3, #ff758c);
+  transform: translateY(-2px);
+}
+
+button:active {
+  transform: translateY(0);
+}
+
+/* Error Message */
+.error {
+  color: #ff4d4d;
+  font-size: 14px;
+  margin-top: 5px;
+}
+
+/* Forgot Password Link */
+.forgot-password {
+  display: block;
+  margin-top: 20px;
+  color: #ff758c;
+  text-decoration: none;
+  font-size: 16px;
+  transition: color 0.3s ease;
+}
+
+.forgot-password:hover {
+  color: #ff4d4d;
+}
+
+/* Alert Styling */
+.alert-container {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background-color: rgba(0, 0, 0, 0.5);
+  z-index: 1000;
+}
+
+.alert-content {
+  background-color: #fff;
+  padding: 30px;
+  border-radius: 12px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+  text-align: center;
+  position: relative;
+  min-width: 400px;
+}
+
+.alert-container.success {
+    background-color: rgba(76, 175, 80, 0.5);
+}
+
+.alert-container.error {
+    background-color: rgba(255, 0, 0, 0.5);
+}
+
+.alert-content p {
+    margin-bottom: 1.5rem;
+    font-size: 18px;
+}
+
+.close-button {
+  background-color: #4caf50;
+  color: white;
+  padding: 12px 20px;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  margin-top: 15px;
+  font-size: 16px;
+}
+
+.close-button:hover {
+  background-color: #45a049;
+}
+
+/* Signup and Google Login Button */
+.signup-button,
+.google-login button {
+    background-color: #007bff;
+    color: white;
+    padding: 12px 20px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    margin-top: 15px;
+    font-size: 16px;
+}
+
+.signup-button:hover,
+.google-login button:hover {
+    background-color: #376ba2;
+}
+
+/* Google Login Button */
+.google-login {
+  display: flex;
+  justify-content: center;
+}
+
+.google-login button {
+  background-color: #db4437; /* Google Red */
+  color: white;
+  padding: 12px 20px;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  margin-top: 15px;
+  font-size: 16px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  justify-content: center;
+  font-weight: 600;
+}
+
+/* Google Icon */
+.google-login button::before {
+  content: "";
+  display: inline-block;
+  background: url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MzMgNTM0Ij48cGF0aCBmaWxsPSIjNDI4NWY0IiBkPSJNNjEuNzE3IDIzNy44MjJWMjkuMDMzSDI5LjgzOXY0NzUuOTM1aDIzLjU1MlY0MDkuMzM3Yy01LjYzNyA4LjA1OS0xMS4yNzcgMTUuNjk0LTE3LjA2IDE5LjI1OS05LjY2NSAzLjg4NC0yMC44NTEgMi4xMTktMjkuOTg5LTUuMTc2LTYuNTE3LTUuNDk4LTExLjIwMi0xMy4yMTItMTUuODU4LTIxLjczM2MtMy42ODktNy40OS01LjQyNi0xNS43OTMtNS4wODUtMjQuMTk2LjMwNi04LjAxOCAyLjM5OC0xNS45NCA1LjY5Ni0yMy40NTUgMS43ODgtMy43ODIgNC4wODQtNy4zNCA3LjI1NS0xMC4zNzMiLTIuNDc0LTEuMjQtNS4wMzItMi4zNjEtNy44NjItMy4xNzYtNi42MDgtMi40MzktMTIuOTIxLTYuNTE3LTE3LjEzMi0xMi4xMjMtMi40NzQtMi41NjMtNC4zNzctNS40NzQtNS42MjYtOC42MDYtMi40NzMtNi4yNy0zLjY5MS0xMy40NTMtMy42ODktMjAuMzQxdi0uMDgyYy4wMDUtNi41Ny45MTItMTMuMjQ1IDIuNjkyLTE5LjU4MiAxLjU4Ni01Ljk0IDMuOTQ1LTExLjk3NSA3LjI1Mi0xNy43MTMiLTIuMTQ1LTIuNDI4LTMuOS01LjM0Mi01LjExOS04LjU2OC0xLjQ4LTQuMjY0LTIuMjI3LTguNzU0LTIuMjI3LTEzLjM2MiAwLTkuMTY4IDIuMTYyLTE3LjMzNSA2LjUxNy0yNC45NjUgNC4zNTYtNy42MzUgMTAuNTcxLTEzLjY1OSAxOC40NjUtMTguMDY3IDkuNDk3LTUuNDM4IDIwLjgwMS03Ljk2NSAzMi4xNjQtNy4wOTQgNy4wOTQtLjQ0NCAxNC4xMiAxLjE2MyAyMC42MzUgNC41MzMiIHRyYW5zZm9ybT0ibWF0cml4KC45OTk5MDcgMCAwIC45OTk5MDcgMCAtMjMuNjI4KSIvPjwvc3ZnPg==') no-repeat center;
+  width: 20px;
+  height: 20px;
+  background-size: contain;
+}
+
+/* Hover Effect */
+.google-login button:hover {
+  background-color: #c1351d; /* Darker red on hover */
+}
+
+.password-hint {
+  visibility: hidden;
+  opacity: 0;
+  transition: opacity 0.3s ease-in-out;
+  position: absolute;
+  background: #f8f9fa;
+  padding: 10px;
+  border: 1px solid #ccc;
+  border-radius: 5px;
+  width: 100%;
+  min-height: 40px; /* Ensures the box size remains constant */
+  text-align: center;
+  font-size: 14px;
+}
+
+.password-container {
+  position: relative;
+}
+
+.password-container:hover .password-hint {
+  visibility: visible;
+  opacity: 1;
+}
+
+.login-link {
+  text-align: center;
+  margin-top: 20px; /* Adjust the margin as needed */
+}
+
+.login-link a {
+  color: #007bff; /* Customize the link color */
+  text-decoration: none;
+}
+
+.login-link a:hover {
+  text-decoration: underline; /* Add an underline on hover if you like */
+}
