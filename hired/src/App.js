@@ -1,21 +1,84 @@
-import { HashRouter as Router, Routes, Route } from "react-router-dom";
+import React, { useState } from "react";
+import { Routes, Route, BrowserRouter } from "react-router-dom";
+import Sidebar from "./views/JobList/components/Sidebar/Sidebar";
+import CreateJob from "./views/CreateJob/CreateJob";
+import JobList from "./views/JobList/JobList";
 import Univloginsignup from "./views/Univloginsignup";
 import Resetpassword from "./views/Resetpassword";
 import P404 from "./views/p404";
 
-
+// Import both CSS files
 import "./styles/style.css";
+import "./styles/Dashboard.css";
 
-function App() {
-  return (
-    <Router>
-      <Routes>
-        <Route path="/" Component={Univloginsignup} />
-        <Route path="*" element={<P404/>} />   
-        <Route path="/resetpassword" Component={Resetpassword} />
-      </Routes>
-    </Router>
+const App = () => {
+  const [jobs, setJobs] = useState([
+    { 
+      id: 1, 
+      title: "Software Engineer", 
+      company: "Google",
+      skills: "React, Node.js, TypeScript",
+      description: "We are looking for a software engineer to join our team...",
+      location: "Mountain View, CA"
+    },
+    { 
+      id: 2, 
+      title: "Product Manager", 
+      company: "Apple",
+      skills: "Product Strategy, Agile, User Research",
+      description: "Experienced product manager needed for our team...",
+      location: "Cupertino, CA"
+    },
+    { 
+      id: 3, 
+      title: "Data Scientist", 
+      company: "Microsoft",
+      skills: "Python, Machine Learning, SQL",
+      description: "Join our data science team to work on exciting projects...",
+      location: "Redmond, WA"
+    }
+  ]);
+
+  // Layout component for dashboard pages
+  const DashboardLayout = ({ children }) => (
+    <div className="app-container">
+      <Sidebar />
+      <main className="dashboard-content">
+        {children}
+      </main>
+    </div>
   );
-}
+
+  return (
+    <BrowserRouter>
+       <Routes>
+        {/* Auth Routes - these should have the login page styling */}
+        <Route path="/" element={<Univloginsignup />} />
+        <Route path="/resetpassword" element={<Resetpassword />} />
+        
+        {/* Dashboard Routes - these should have the dashboard styling */}
+        <Route 
+          path="/dashboard" 
+          element={
+            <DashboardLayout>
+              <CreateJob setJobs={setJobs} />
+            </DashboardLayout>
+          } 
+        />
+        <Route 
+          path="/dashboard/job-list" 
+          element={
+            <DashboardLayout>
+              <JobList jobs={jobs} setJobs={setJobs} />
+            </DashboardLayout>
+          } 
+        />
+        
+        {/* 404 Route */}
+        <Route path="*" element={<P404 />} />
+      </Routes>
+    </BrowserRouter>
+  );
+};
 
 export default App;

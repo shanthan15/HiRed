@@ -97,6 +97,8 @@ const Univloginsignup = () => {
   }, []);
 
   return (
+    <div className="login-page"> 
+      <div className="login-container"> 
     <div className={`content d-flex justify-content-center shadow-lg ${isRegisterActive ? 'active' : ''}`} id='content'>
       <div className='col-md-6 left-box'>
         <form onSubmit={handleSubmit}>
@@ -224,6 +226,8 @@ const Univloginsignup = () => {
           </div>
         </div>
       )}
+    </div>
+    </div>
     </div>
   );
 };
