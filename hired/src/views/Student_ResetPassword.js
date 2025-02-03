@@ -1,9 +1,9 @@
 import React, { useState } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
-import "../App.css";
+import "../styles/Student.css";
 import axios from 'axios'; // Import axios
 
-const ResetPassword = () => {
+const Student_ResetPassword = () => {
     const [formData, setFormData] = useState({
         password: "",
         confirmPassword: "",
@@ -136,4 +136,4 @@ const ResetPassword = () => {
     );
 };
 
-export default ResetPassword;
+export default Student_ResetPassword;

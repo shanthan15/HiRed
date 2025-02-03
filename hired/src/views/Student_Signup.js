@@ -1,12 +1,12 @@
 import React, { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
-import "../App.css";
+import "../styles/Student.css";
 import { signInWithPopup, GoogleAuthProvider } from "firebase/auth";
 import { auth } from "../firebase";
 import axios from "axios"; // Import axios
 
 
-const Signup = () => {
+const Student_Signup = () => {
   const navigate = useNavigate();
   const [formData, setFormData] = useState({
     name: "",
@@ -160,4 +160,4 @@ const Signup = () => {
   );
 };
 
-export default Signup;
+export default Student_Signup;

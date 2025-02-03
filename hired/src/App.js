@@ -6,10 +6,12 @@ import JobList from "./views/JobList/JobList";
 import Univloginsignup from "./views/Univloginsignup";
 import Resetpassword from "./views/Resetpassword";
 import P404 from "./views/p404";
-
-// Import both CSS files
 import "./styles/style.css";
 import "./styles/Dashboard.css";
+import Student_Signup from "./views/Student_Signup";
+import Student_Login from "./views/Student_Login";
+import Student_ForgetPassword from "./views/Student_ForgetPassword";
+import Student_ResetPassword from "./views/Student_ResetPassword";
 
 const App = () => {
   const [jobs, setJobs] = useState([
@@ -75,7 +77,10 @@ const App = () => {
         />
         
         {/* 404 Route */}
-        <Route path="*" element={<P404 />} />
+        <Route path="/signup" element={<Student_Signup />} /> 
+        <Route path="/login" element={<Student_Login />} /> 
+        <Route path="/forget-password" element={<Student_ForgetPassword />} /> 
+        <Route path="/reset-password" element={<Student_ResetPassword />} />
       </Routes>
     </BrowserRouter>
   );
