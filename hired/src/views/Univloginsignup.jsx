@@ -17,10 +17,6 @@ const Univloginsignup = () => {
   const [isRegisterActive, setIsRegisterActive] = useState(false);
   const [showSuccessModal, setShowSuccessModal] = useState(false);
 
-  const handleGoogleLogin = () => {
-    alert('Google Login Clicked!');
-  };
-
   const handleForgotPassword = () => {
     setShowModal(true);
   };
@@ -166,9 +162,9 @@ const Univloginsignup = () => {
             <button className='btn border-white-500 text-white fs-6'>Submit</button>
           </div>
           <div className='input-group'>
-            <button className='btn google-btn fs-6 border-red-500' onClick={handleGoogleLogin} type='button'>
+            <a href="http://localhost:3001/auth/google" className='btn google-btn fs-6 border-red-500' type='button'>
               <span className='google-icon'></span> Continue with Google
-            </button>
+            </a>
           </div>
         </form>
       </div>
@@ -218,9 +214,9 @@ const Univloginsignup = () => {
             <button className='btn border-red-500 text-white fs-6'>Submit</button>
           </div>
           <div className='input-group'>
-            <button className='btn google-btn fs-6 border-red-500' onClick={handleGoogleLogin} type='button'>
+            <a href="http://localhost:3001/auth/google" className='btn google-btn fs-6 border-red-500' type='button'>
               <span className='google-icon'></span> Continue with Google
-            </button>
+            </a>
           </div>
         </form>
       </div>
