@@ -5,7 +5,6 @@ import mongoose from "mongoose";
 import UniversityModel from "./models/University.js";
 import jwt from "jsonwebtoken";
 import bcrypt from "bcrypt";
-import { OAuth2Client } from "google-auth-library";
 import session from "express-session";
 import passport from "passport";
 import GoogleStrategy from "passport-google-oauth20";
@@ -27,21 +26,11 @@ app.use(session({ secret: session_secret, resave: false, saveUninitialized: true
 app.use(passport.initialize());
 app.use(passport.session());
 
-// Google OAuth Strategy
-passport.use(new GoogleStrategy({
-    clientID: google_client_id,
-    clientSecret: google_secret_key,
-    callbackURL: "/auth/google/callback"
-  },
-  (accessToken, refreshToken, profile, done) => {
-    return done(null, profile);
-  }
-));
-
 // Serialize and Deserialize user
 passport.serializeUser((user, done) => done(null, user));
 passport.deserializeUser((obj, done) => done(null, obj));
 
+// Google OAuth Strategy
 passport.use(new GoogleStrategy({
     clientID: google_client_id,
     clientSecret: google_secret_key,
@@ -69,7 +58,6 @@ passport.use(new GoogleStrategy({
   }
 ));
 
-
 // Middleware for authentication
 const verifyToken = (req, res, next) => {
     let token = req.headers["authorization"];
@@ -79,7 +67,7 @@ const verifyToken = (req, res, next) => {
         token = `Bearer ${req.query.token}`;
     }
 
-    if (!token || !token.startsWith("Bearer ")) {
+    if (!token || !token.startsWith("Bearer")) {
         return res.status(403).json({ message: "Access denied, no token provided" });
     }
 
@@ -120,8 +108,6 @@ app.get('/auth/google/callback',
         res.redirect(`http://localhost:3001/dashboard?token=${token}`);
     }
   );
-  
-
 
 app.post("/university-signup", async (req, res) => {
     try {
