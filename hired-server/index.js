@@ -3,6 +3,7 @@ import cors from "cors";
 import dotenv from 'dotenv';
 import mongoose from "mongoose";
 import UniversityModel from "./models/University.js";
+import jwt from "jsonwebtoken";
 
 dotenv.config();
 
@@ -14,6 +15,23 @@ const DBURL = process.env.DBURL;
 // covert the data to json format
 app.use(express.json());
 app.use(cors());
+
+// Middleware for authentication
+const verifyToken = (req, res, next) => {
+    const token = req.headers["authorization"];
+
+    if (!token) {
+        return res.status(403).json({ message: "Access denied, no token provided" });
+    }
+
+    jwt.verify(token, SECRET_KEY, (err, decoded) => {
+        if (err) {
+            return res.status(401).json({ message: "Invalid token" });
+        }
+        req.user = decoded;
+        next();
+    });
+};
 
 // create connection
 mongoose.connect(DBURL)
@@ -40,7 +58,11 @@ app.post("/university-login", async (req, res) => {
         }
 
         if (user.password === password) {
-            return res.json("Success");
+            // Generate JWT token
+            const token = jwt.sign({ id: user._id, email: user.email }, SECRET_KEY, {
+                expiresIn: "1h",
+            });
+            return res.json({ message: "Success" });
         } else {
             return res.json("The password is incorrect");
         }
