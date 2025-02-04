@@ -1,7 +1,8 @@
 import React, { useState } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
-import "../styles/Student.css";
+import styles from "../styles/Student.module.css";
 import axios from 'axios'; // Import axios
+import Alert from "./Alert"; // Import the Alert component
 
 const Student_ResetPassword = () => {
     const [formData, setFormData] = useState({
@@ -17,6 +18,12 @@ const Student_ResetPassword = () => {
     const navigate = useNavigate();
     const location = useLocation();
 
+
+     const handleCloseAlert = () => {
+        setShowAlert(false);
+        setAlertMessage("");
+        setAlertType("");
+    };
 
     const handleChange = (e) => {
         setFormData({ ...formData, [e.target.name]: e.target.value });
@@ -66,9 +73,17 @@ const Student_ResetPassword = () => {
                         nonFieldError: response.data.message || "Failed to reset password. Please try again later.",
                     }
                 );
+                  setAlertType("error");
+                setAlertMessage(
+                    response.data.message || "Failed to reset password. Please try again later."
+                );
+                setShowAlert(true);
             }
         } catch (error) {
              setErrors({ nonFieldError: error.response?.data?.message || 'An error occurred while resetting password. Please try again later.' });
+             setAlertType("error");
+              setAlertMessage(error.response?.data?.message || "An error occurred while resetting password. Please try again later.");
+            setShowAlert(true);
             console.error('Error during axios call:', error);
         } finally {
              setLoading(false);
@@ -77,26 +92,13 @@ const Student_ResetPassword = () => {
     };
 
 
-    const Alert = ({ message, type }) => {
-        if (!showAlert) return null;
-        return (
-            <div className={`alert-container ${type}`}>
-                <div className="alert-content">
-                    <p>{message}</p>
-                    <button className="close-button" onClick={() => setShowAlert(false)}>
-                        Close
-                    </button>
-                </div>
-            </div>
-        );
-    };
 
     return (
-        <div className="container">
+        <div className={styles.container}>
             <h2>Reset Password</h2>
-            <Alert message={alertMessage} type={alertType} />
+             <Alert message={alertMessage} type={alertType} onClose={handleCloseAlert} />
             <form onSubmit={handleSubmit}>
-                <div className="password-container">
+                <div className={styles["password-container"]}>
                     <label>New Password:</label>
                     <input
                         type="password"
@@ -105,11 +107,11 @@ const Student_ResetPassword = () => {
                         onChange={handleChange}
                         required
                     />
-                    <div className="password-hint">
+                     <div className={styles["password-hint"]}>
                         Password must be at least 6 characters long and contain an uppercase
                         letter, a lowercase letter, a number, and a special character.
                     </div>
-                    {errors.password && <div className="error">{errors.password}</div>}
+                    {errors.password && <div className={styles.error}>{errors.password}</div>}
                 </div>
                 <div>
                     <label>Confirm Password:</label>
@@ -121,14 +123,14 @@ const Student_ResetPassword = () => {
                         required
                     />
                     {errors.confirmPassword && (
-                        <div className="error">{errors.confirmPassword}</div>
+                        <div className={styles.error}>{errors.confirmPassword}</div>
                     )}
                 </div>
                 {errors.nonFieldError && (
-                    <div className="error">{errors.nonFieldError}</div>
+                    <div className={styles.error}>{errors.nonFieldError}</div>
                 )}
-                {message && <div className="success">{message}</div>}
-                <button type="submit" disabled={loading}>
+                {message && <div className={styles.success}>{message}</div>}
+                 <button type="submit" className={`${styles["common-button"]} ${styles["primary-button"]}`} disabled={loading}>
                     {loading ? "Loading..." : "Reset Password"}
                 </button>
             </form>

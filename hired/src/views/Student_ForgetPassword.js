@@ -1,21 +1,29 @@
 import React, { useState } from 'react';
-import "../styles/Student.css";
-import axios from 'axios'; // Import axios
+import styles from "../styles/Student.module.css";
+import axios from 'axios'; 
+import Alert from "./Alert";
+
 
 const Student_ForgetPassword = () => {
     const [email, setEmail] = useState('');
     const [error, setError] = useState('');
     const [message, setMessage] = useState('');
     const [loading, setLoading] = useState(false);
-    const [showAlert, setShowAlert] = useState(false);
+     const [showAlert, setShowAlert] = useState(false);
     const [alertMessage, setAlertMessage] = useState('');
     const [alertType, setAlertType] = useState('');
+
+     const handleCloseAlert = () => {
+        setShowAlert(false);
+        setAlertMessage("");
+        setAlertType("");
+    };
 
     const handleChange = (e) => {
         setEmail(e.target.value);
         setError('');
         setMessage('');
-        setShowAlert(false);
+           setShowAlert(false);
     };
 
     const handleSubmit = async (e) => {
@@ -39,30 +47,26 @@ const Student_ForgetPassword = () => {
                 setEmail('');
             } else {
                setError(response.data.message || 'Failed to send reset email');
+                setAlertType('error')
+                setAlertMessage(response.data.message || "Failed to send reset email");
+                 setShowAlert(true);
                 console.error('Error from forget password API:', response.data);
             }
         } catch (error) {
             setError(error.response?.data?.message || 'An error occurred while sending the email. Please try again later.');
+            setAlertType('error')
+            setAlertMessage(error.response?.data?.message || "An error occurred while sending the email. Please try again later.");
+             setShowAlert(true);
             console.error('Error during axios call:', error);
         } finally {
             setLoading(false);
         }
     };
-    const Alert = ({ message, type }) => {
-      if (!showAlert) return null;
-      return (
-          <div className={`alert-container ${type}`}>
-              <div className="alert-content">
-                  <p>{message}</p>
-                  <button className="close-button" onClick={() => setShowAlert(false)}>Close</button>
-              </div>
-          </div>
-      );
-  };
+
     return (
-        <div className="container">
+        <div className={styles.container}>
             <h2>Forgot Password</h2>
-            <Alert message={alertMessage} type={alertType} />
+             <Alert message={alertMessage} type={alertType} onClose={handleCloseAlert} />
             <form onSubmit={handleSubmit}>
                 <div>
                     <label>Email:</label>
@@ -73,10 +77,10 @@ const Student_ForgetPassword = () => {
                         onChange={handleChange}
                         required
                     />
-                    {error && <div className="error">{error}</div>}
+                    {error && <div className={styles.error}>{error}</div>}
                 </div>
-                {message && <div className="success">{message}</div>}
-                <button type="submit" disabled={loading}>
+                {message && <div className={styles.success}>{message}</div>}
+                <button type="submit" className={`${styles["common-button"]} ${styles["primary-button"]}`} disabled={loading}>
                     {loading ? 'Loading...' : 'Submit'}
                 </button>
             </form>

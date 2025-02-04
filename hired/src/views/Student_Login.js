@@ -1,9 +1,10 @@
 import React, { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
-import "../styles/Student.css";
+import styles from "../styles/Student.module.css"; // Import the CSS module
 import { signInWithPopup, GoogleAuthProvider } from "firebase/auth";
 import { auth } from "../firebase";
 import axios from "axios";
+import Alert from "./Alert"; // Import the Alert component
 
 const Student_Login = () => {
   const navigate = useNavigate();
@@ -14,11 +15,20 @@ const Student_Login = () => {
   const [errors, setErrors] = useState({});
   const [authError, setAuthError] = useState("");
   const [isLoading, setIsLoading] = useState(false);
+   const [showAlert, setShowAlert] = useState(false);
+    const [alertMessage, setAlertMessage] = useState("");
+    const [alertType, setAlertType] = useState("");
 
+    const handleCloseAlert = () => {
+        setShowAlert(false);
+        setAlertMessage("");
+        setAlertType("");
+    };
   const handleChange = (e) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
     setErrors({ ...errors, [e.target.name]: "" });
     setAuthError("");
+    setShowAlert(false);
   };
 
   const validatePassword = (password) => {
@@ -64,11 +74,17 @@ const Student_Login = () => {
         if (response.data.token) {
           localStorage.setItem("token", response.data.token);
         }
-        navigate("/dashboard");
+        setAlertType("success")
+        setAlertMessage("Login Successfull");
+         setShowAlert(true);
+        setTimeout(() => navigate("/dashboard"), 2000);
       } else {
         setAuthError(
           response.data.message || "Google login failed. Please try again."
         );
+        setAlertType("error")
+        setAlertMessage(response.data.message || "Google login failed. Please try again.");
+        setShowAlert(true);
         console.log("Google login failed:", response.data);
       }
     } catch (error) {
@@ -76,6 +92,12 @@ const Student_Login = () => {
         error.response?.data?.message ||
           "An error occurred while logging in with Google. Please try again later."
       );
+        setAlertType("error")
+        setAlertMessage(
+            error.response?.data?.message ||
+                "An error occurred while logging in with Google. Please try again later."
+        );
+          setShowAlert(true);
       console.error("Error during google login", error);
     } finally {
       setIsLoading(false);
@@ -112,18 +134,25 @@ const Student_Login = () => {
       if (authResult.data.token) {
         localStorage.setItem("token", authResult.data.token);
       }
-      navigate("/dashboard");
+        setAlertType("success");
+        setAlertMessage("Login Successful");
+        setShowAlert(true);
+      setTimeout(() => navigate("/dashboard"), 2000);
     } else {
       setAuthError(authResult.message);
+        setAlertType("error");
+        setAlertMessage(authResult.message);
+        setShowAlert(true);
     }
     setIsLoading(false);
   };
 
   return (
-    <div className="container">
+    <div className={styles.container}>
+       <Alert message={alertMessage} type={alertType} onClose={handleCloseAlert} />
       <h2>Login</h2>
       <form onSubmit={handleSubmit}>
-        {authError && <div className="error">{authError}</div>}
+        {authError && <div className={styles.error}>{authError}</div>}
         <div>
           <label>Email:</label>
           <input
@@ -133,9 +162,9 @@ const Student_Login = () => {
             onChange={handleChange}
             required
           />
-          {errors.email && <div className="error">{errors.email}</div>}
+          {errors.email && <div className={styles.error}>{errors.email}</div>}
         </div>
-        <div className="password-container">
+        <div className={styles["password-container"]}>
           <label>Password:</label>
           <input
             type="password"
@@ -144,34 +173,33 @@ const Student_Login = () => {
             onChange={handleChange}
             required
           />
-          <div className="password-hint">
+          <div className={styles["password-hint"]}>
             Password must be at least 6 characters long and contain an uppercase
             letter, a lowercase letter, a number, and a special character.
           </div>
-          {errors.password && <div className="error">{errors.password}</div>}
+          {errors.password && <div className={styles.error}>{errors.password}</div>}
         </div>
 
-        <button type="submit" disabled={isLoading}>
+        <button type="submit"  className={`${styles["common-button"]} ${styles["primary-button"]}`}  disabled={isLoading}>
           {isLoading ? "Logging in..." : "Login"}
         </button>
       </form>
-      <div className="google-login">
-        <button type="button" onClick={handleGoogleLogin} disabled={isLoading}>
+      <div className={styles["google-login"]}>
+        <button type="button"  className={styles["common-button"]} onClick={handleGoogleLogin} disabled={isLoading}>
           {isLoading ? "Loading..." : "Continue with Google"}
         </button>
       </div>
-      <Link to="/forget-password" className="forgot-password">
+      <Link to="/forget-password" className={styles["forgot-password"]}>
         Forgot Password?
       </Link>
       <br></br>
 
-      <div className="signup-section">
+       <div className={styles["signup-section"]}>
           <p>Don't have an account?</p>
-            <Link to="/signup" className="signup-link">
-                Signup
-             </Link>
+           <Link to="/signup" className={styles["signup-link"]}>
+              Signup
+            </Link>
        </div>
-
     </div>
   );
 };
