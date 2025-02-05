@@ -1,7 +1,7 @@
 ## Implementation of the build stage
 build:
   stage: build
-  image: node:20
+  image: node:20.18.0
   script:
     - chmod +x scripts/build.sh
     - scripts/build.sh
