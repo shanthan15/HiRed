@@ -1,4 +1,4 @@
 cd ./hired
+rm -rf node_modules package-lock.json
 npm install
-npm run lint --no-warnings || true
 npm run build
