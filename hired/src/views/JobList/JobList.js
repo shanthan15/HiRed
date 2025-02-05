@@ -1,10 +1,9 @@
 import React, { useState } from "react";
-import { FaEdit, FaTrash, FaSave, FaTimes, FaEye, FaSearch } from "react-icons/fa";
+import { FaEdit, FaTrash, FaEye, FaSearch } from "react-icons/fa";
 import DeleteConfirmation from "./components/DeleteConfirmation/DeleteConfirmation";
 import JobModal from "./components/JobModal/JobModal";
 
 const JobList = ({ jobs, setJobs }) => {
-  const [editJob, setEditJob] = useState(null);
   const [deleteJobId, setDeleteJobId] = useState(null);
   const [selectedJob, setSelectedJob] = useState(null);
   const [isEditing, setIsEditing] = useState(false);
@@ -22,7 +21,7 @@ const JobList = ({ jobs, setJobs }) => {
         job.id === updatedJob.id ? updatedJob : job
       )
     );
-    setEditJob(null);
+    setSelectedJob(null);
     setIsEditing(false);
   };
 
@@ -144,4 +143,4 @@ const JobList = ({ jobs, setJobs }) => {
   );
 };
 
-export default JobList; 
+export default JobList;
