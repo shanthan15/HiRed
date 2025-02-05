@@ -1,3 +1,3 @@
-cd ../hired
+cd ./hired
 npm install
 npm run build
