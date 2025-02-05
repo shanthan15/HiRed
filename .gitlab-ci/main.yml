@@ -3,10 +3,8 @@ build:
   stage: build
   image: node:20
   script:
-    - ls
-    - ls -l ../scripts
-    - chmod +x ../scripts/build.sh
-    - ../scripts/build.sh
+    - chmod +x scripts/build.sh
+    - scripts/build.sh
   artifacts:
     paths:
       - hired/build/
