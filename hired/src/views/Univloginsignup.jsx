@@ -1,8 +1,10 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
+import axios from 'axios';
 
 const Univloginsignup = () => {
   const [showModal, setShowModal] = useState(false);
   const [email, setEmail] = useState('');
+  const [name, setName] = useState('');
   const [emailError, setEmailError] = useState('');
   const [password, setPassword] = useState('');
   const [passwordError, setPasswordError] = useState('');
@@ -13,10 +15,7 @@ const Univloginsignup = () => {
   const [signInPasswordError, setSignInPasswordError] = useState('');
 
   const [isRegisterActive, setIsRegisterActive] = useState(false);
-
-  const handleGoogleLogin = () => {
-    alert('Google Login Clicked!');
-  };
+  const [showSuccessModal, setShowSuccessModal] = useState(false);
 
   const handleForgotPassword = () => {
     setShowModal(true);
@@ -45,40 +44,69 @@ const Univloginsignup = () => {
 
   const handleSubmit = (e) => {
     e.preventDefault();
+
+    let valid  = true;
+
     if (!validateEmail(email)) {
       setEmailError('Please enter a valid email.');
+      valid = false;
     } else {
       setEmailError('');
     }
 
     if (!validatePassword(password)) {
       setPasswordError('Password must be at least 8 characters long, contain one uppercase letter, one lowercase letter, one number, and one special character.');
+      valid = false;
     } else {
       setPasswordError('');
     }
 
-    if (validateEmail(email) && validatePassword(password)) {
-      alert('Form submitted successfully!');
+    if (!valid) {
+      return; // Stop the function if validation fails
     }
+
+    if (validateEmail(email) && validatePassword(password)) {
+      setShowSuccessModal(true);
+      setIsRegisterActive(false);
+      setSignInEmail(email);
+      setTimeout(() => {
+        setShowSuccessModal(false);
+      }, 2000);
+    }
+
+    axios.post('http://localhost:3001/university-signup', {name, email, password})
+    .then(result => console.log(result))
+    .catch(error=> console.log(error))
   };
 
   const handleSignInSubmit = (e) => {
     e.preventDefault();
+    let validate = true;
     if (!validateEmail(signInEmail)) {
       setSignInEmailError('Please enter a valid email.');
+      validate = false;
     } else {
       setSignInEmailError('');
     }
 
     if (!validatePassword(signInPassword)) {
       setSignInPasswordError('Password must be at least 8 characters long, contain one uppercase letter, one lowercase letter, one number, and one special character.');
+      validate = false;
     } else {
       setSignInPasswordError('');
     }
 
-    if (validateEmail(signInEmail) && validatePassword(signInPassword)) {
-      alert('Sign-in successful!');
+    if (!validate) {
+      return; // Stop the function if validation fails
     }
+
+    axios.post('http://localhost:3001/university-login', {email, password})
+    .then(result => console.log(result))
+    .catch(error=> console.log(error))
+
+    // if (validateEmail(signInEmail) && validatePassword(signInPassword)) {
+    //   alert('Sign-in successful!');
+    // }
   };
 
   const handleResize = () => {
@@ -90,7 +118,7 @@ const Univloginsignup = () => {
     }
   };
 
-  React.useEffect(() => {
+  useEffect(() => {
     window.addEventListener('resize', handleResize);
     handleResize();
     return () => window.removeEventListener('resize', handleResize);
@@ -106,12 +134,13 @@ const Univloginsignup = () => {
             <h1 style={{ fontWeight: 'bold',  }}>Create Account for University</h1>
           </div>
           <div className='input-group'>
-            <input type='text' placeholder='Name' className='form-control form-control-lg bg-light fs-6 border border-gray-300' />
+            <input type='text' placeholder='Name' className='form-control form-control-lg bg-light fs-6 border border-gray-300' name='name' value={name} onChange={(e) => setName(e.target.value)} />
           </div>
           <div className='input-group'>
             <input
               type='email'
               placeholder='Email'
+              name='email'
               className='form-control form-control-lg bg-light fs-6 border border-gray-300'
               value={email}
               onChange={(e) => setEmail(e.target.value)}
@@ -123,6 +152,7 @@ const Univloginsignup = () => {
           <div className='input-group'>
             <input
               type='password'
+              name='password'
               placeholder='Password'
               className='form-control form-control-lg bg-light fs-6 border border-gray-300'
               value={password}
@@ -134,9 +164,9 @@ const Univloginsignup = () => {
             <button className='btn border-white-500 text-white fs-6'>Submit</button>
           </div>
           <div className='input-group'>
-            <button className='btn google-btn fs-6 border-red-500' onClick={handleGoogleLogin} type='button'>
+            <a href="http://localhost:3001/auth/google" className='btn google-btn fs-6 border-red-500' type='button'>
               <span className='google-icon'></span> Continue with Google
-            </button>
+            </a>
           </div>
         </form>
       </div>
@@ -186,9 +216,9 @@ const Univloginsignup = () => {
             <button className='btn border-red-500 text-white fs-6'>Submit</button>
           </div>
           <div className='input-group'>
-            <button className='btn google-btn fs-6 border-red-500' onClick={handleGoogleLogin} type='button'>
+            <a href="http://localhost:3001/auth/google" className='btn google-btn fs-6 border-red-500' type='button'>
               <span className='google-icon'></span> Continue with Google
-            </button>
+            </a>
           </div>
         </form>
       </div>
@@ -223,6 +253,16 @@ const Univloginsignup = () => {
             {emailError && <small className='text-danger d-block mt-1' style={{ fontSize: '0.875rem' }}>{emailError}</small>}
             <button className='btn modal-btn border-red-500' onClick={sendRecoveryCode}>Send Code</button>
             <button className='btn modal-close border-red-500' onClick={() => setShowModal(false)}>Cancel</button>
+          </div>
+        </div>
+      )}
+
+      {showSuccessModal && (
+        <div className='modal-overlay'>
+          <div className='modal-content'>
+            <h2>Success</h2>
+            <p>Your account has been created successfully!</p>
+            <button className='btn modal-close border-red-500' onClick={() => setShowSuccessModal(false)}>Close</button>
           </div>
         </div>
       )}
