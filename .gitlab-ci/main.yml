@@ -1,8 +1,13 @@
 ## Implementation of the build stage
 build:
   stage: build
+  image: node:20
   script:
-    - echo "Testing the CI Pipeline"
+    - chmod +x build.sh
+    - ../scripts/build.sh
+  artifacts:
+    paths:
+      - hired/build/
 
 # Test stage
 test:
