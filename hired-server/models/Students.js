@@ -1,4 +1,4 @@
-import mongoose, { mongo } from "mongoose";
+import mongoose from "mongoose";
 
 const StudentSchema = new mongoose.Schema({
     name: {type: String, required: true},
@@ -7,6 +7,6 @@ const StudentSchema = new mongoose.Schema({
     googleid: {type: String, unique: true, sparse: true}
 });
 
-const StudentModel = mongooose.model("students", StudentSchema);
+const StudentModel = mongoose.model("students", StudentSchema);
 
 export default StudentModel;
