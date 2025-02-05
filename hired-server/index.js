@@ -8,6 +8,7 @@ import bcrypt from "bcrypt";
 import session from "express-session";
 import passport from "passport";
 import GoogleStrategy from "passport-google-oauth20";
+import StudentModel from "./models/Students.js";
 
 dotenv.config();
 
@@ -81,7 +82,6 @@ const verifyToken = (req, res, next) => {
         next();
     });
 };
-
 
 // create connection
 mongoose.connect(DBURL)
@@ -174,8 +174,25 @@ app.get('/logout', (req, res) => {
   });
 });
 
-app.post("/student-signup", (req, res) => {
+app.post("/student-signup", async (req, res) => {
+    try{
+        const student = await StudentModel.create(req.body);
+        const student_token = jwt.sign({
+            id: student._id,
+            email: student.email}, session_secret, 
+        {expiresIn: "1h"});
 
+        res.json({
+            message: "Student successfully registered!",
+            student,
+            student_token
+        });
+    } catch (err) {
+        res.status(500).json({
+            message: "Error Signing Up",
+            error: err.message
+        });
+    }
 });
 
 app.post("/student-login", (req, res) => {
