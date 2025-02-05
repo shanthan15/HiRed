@@ -209,7 +209,8 @@ const Univloginsignup = () => {
           </div>
           <div className='forgot'>
             <small>
-              <a href='#' onClick={handleForgotPassword}>Forgot Password?</a>
+            <button onClick={handleForgotPassword}>Click Here</button>
+            
             </small>
           </div>
           <div className='input-group'>
