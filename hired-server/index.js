@@ -8,6 +8,9 @@ import bcrypt from "bcrypt";
 import session from "express-session";
 import passport from "passport";
 import GoogleStrategy from "passport-google-oauth20";
+import StudentModel from "./models/Students.js";
+import path from "path";
+import { fileURLToPath } from "url";
 
 dotenv.config();
 
@@ -17,6 +20,8 @@ const DBURL = process.env.DBURL;
 const session_secret = process.env.SECRET_KEY;
 const google_client_id = process.env.GOOGLE_CLIENT_ID;
 const google_secret_key = process.env.GOOGLE_CLIENT_SECRET;
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
 
 // middlerwares
 // covert the data to json format
@@ -25,6 +30,7 @@ app.use(cors());
 app.use(session({ secret: session_secret, resave: false, saveUninitialized: true }));
 app.use(passport.initialize());
 app.use(passport.session());
+app.use(express.static(path.join(__dirname, '../hired/build')));
 
 // Serialize and Deserialize user
 passport.serializeUser((user, done) => done(null, user));
@@ -82,7 +88,6 @@ const verifyToken = (req, res, next) => {
     });
 };
 
-
 // create connection
 mongoose.connect(DBURL)
   .then(() => {
@@ -108,6 +113,10 @@ app.get('/auth/google/callback',
         res.redirect(`http://localhost:3001/dashboard?token=${token}`);
     }
   );
+
+app.get("*", (req, res) => {
+    res.sendFile(path.join(__dirname, "../hired/build", "index.html"));
+});
 
 app.post("/university-signup", async (req, res) => {
     try {
@@ -174,8 +183,25 @@ app.get('/logout', (req, res) => {
   });
 });
 
-app.post("/student-signup", (req, res) => {
+app.post("/student-signup", async (req, res) => {
+    try{
+        const student = await StudentModel.create(req.body);
+        const student_token = jwt.sign({
+            id: student._id,
+            email: student.email}, session_secret, 
+        {expiresIn: "1h"});
 
+        res.json({
+            message: "Student successfully registered!",
+            student,
+            student_token
+        });
+    } catch (err) {
+        res.status(500).json({
+            message: "Error Signing Up",
+            error: err.message
+        });
+    }
 });
 
 app.post("/student-login", (req, res) => {

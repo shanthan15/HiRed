@@ -1,2 +1,4 @@
 /hired-server/node_modules
+/hired/node_modules
 /hired-server/.env
+/hired/build
