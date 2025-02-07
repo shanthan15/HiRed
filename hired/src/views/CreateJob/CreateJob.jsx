@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { FaSave } from "react-icons/fa";
+import SkillsInput from "./components/SkillsInput";
 
 const CreateJob = ({ setJobs }) => {
   const [jobData, setJobData] = useState({
@@ -7,7 +8,8 @@ const CreateJob = ({ setJobs }) => {
     company: "",
     skills: "",
     description: "",
-    location: ""
+    location: "",
+    salary: "" 
   });
 
   const handleChange = (e) => {
@@ -15,6 +17,13 @@ const CreateJob = ({ setJobs }) => {
     setJobData(prev => ({
       ...prev,
       [name]: value
+    }));
+  };
+
+  const handleSkillsChange = (skills) => {
+    setJobData(prev => ({
+      ...prev,
+      skills: skills
     }));
   };
 
@@ -58,13 +67,9 @@ const CreateJob = ({ setJobs }) => {
         </div>
         <div className="mb-3">
           <label className="form-label">Required Skills:</label>
-          <input
-            type="text"
-            name="skills"
-            className="form-control"
+          <SkillsInput
             value={jobData.skills}
-            onChange={handleChange}
-            required
+            onChange={handleSkillsChange}
           />
         </div>
         <div className="mb-3">
@@ -88,6 +93,18 @@ const CreateJob = ({ setJobs }) => {
             onChange={handleChange}
             required
           />
+        </div>
+        <div className="mb-3">
+        <label className="form-label">Salary Range:</label>
+        <input
+            type="text"
+            name="salary"
+            className="form-control"
+            value={jobData.salary}
+            onChange={handleChange}
+            placeholder="e.g., $50,000 - $70,000"
+            required
+        />
         </div>
         <button type="submit" className="btn btn-primary">
           <FaSave /> Create

@@ -1,6 +1,5 @@
 body {
   background-color: #fe8300; /* Fallback color */
-  background-image: url("../assets/background.jpg");
   background-size: cover; /* or contain or a set size */
   background-repeat: no-repeat;
   background-position: center center;
