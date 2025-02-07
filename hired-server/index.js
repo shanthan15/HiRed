@@ -144,8 +144,6 @@ app.post("/university-signup", async (req, res) => {
 // University Login (Verify password using bcrypt)
 app.post("/university-login", async (req, res) => {
     const { email, password } = req.body;
-    console.log(email)
-    console.log(password)
 
     try {
         const user = await UniversityModel.findOne({ email });
