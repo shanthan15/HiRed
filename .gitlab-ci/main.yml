@@ -20,6 +20,7 @@ sonarqube:
   image: sonarsource/sonar-scanner-cli
   stage: code smells
   script:
+    - chmod +x scripts/sonarqube.sh || true
     - scripts/sonarqube.sh
 
 # Test stage
