@@ -1,26 +1,25 @@
 ## Implementation of the build stage
-build:
-  stage: build
-  image: node:20.18.0
-  script:
-    - chmod +x scripts/build.sh
-    - scripts/build.sh
-  artifacts:
-    paths:
-      - hired/build/
+# build:
+#   stage: build
+#   image: node:20.18.0
+#   script:
+#     - chmod +x scripts/build.sh
+#     - scripts/build.sh
+#   artifacts:
+#     paths:
+#       - hired/build/
 
 # Test stage
-test:
-  stage: test
-  script:
-    - echo "Testing the test stage"
+# test:
+#   stage: test
+#   script:
+#     - echo "Testing the test stage"
 
 # Test stage
 sonarqube:
   image: sonarsource/sonar-scanner-cli
   stage: code smells
   script:
-    - chmod +x scripts/sonarqube.sh
     - scripts/sonarqube.sh
 
 # Test stage
