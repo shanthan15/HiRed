@@ -56,7 +56,7 @@ const Student_Signup = () => {
     }
 
     try {
-      const response = await axios.post("/api/signup", formData);
+      const response = await axios.post("http://localhost:3001/student-signup", formData);
       if (response.data.success) {
           setAlertType("success");
           setAlertMessage(response.data.message || "Sign up successful");
@@ -65,7 +65,7 @@ const Student_Signup = () => {
         if (response.data.token) {
           localStorage.setItem("token", response.data.token);
         }
-        setTimeout(() => navigate("/dashboard"), 2000);
+        setTimeout(() => navigate("http://localhost:3001/dashbord"), 2000);
       } else {
           setAlertType("error");
           setAlertMessage(response.data.message || "Signup failed, please try again");

@@ -11,6 +11,7 @@ import GoogleStrategy from "passport-google-oauth20";
 import StudentModel from "./models/Students.js";
 import path from "path";
 import { fileURLToPath } from "url";
+import { request } from "http";
 
 dotenv.config();
 
@@ -186,6 +187,7 @@ app.get('/logout', (req, res) => {
 app.post("/student-signup", async (req, res) => {
     try{
         const student = await StudentModel.create(req.body);
+        console.log(req.body);
         const student_token = jwt.sign({
             id: student._id,
             email: student.email}, session_secret, 
