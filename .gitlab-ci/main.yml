@@ -17,9 +17,12 @@ test:
 
 # Test stage
 sonarqube:
+  image: sonarsource/sonar-scanner-cli
+  entrypoint: [""]
   stage: code smells
   script:
-    - echo "Testing the code smells stage"
+    - chmod +x scripts/sonarqube.sh
+    - scripts/sonarqube.sh
 
 # Test stage
 deploy:
