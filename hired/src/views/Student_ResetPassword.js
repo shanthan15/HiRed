@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import styles from "../styles/Student.module.css";
 import axios from 'axios'; // Import axios
-import Alert from "./Alert"; // Import the Alert component
+import Alert from "../components/Alert"; // Import the Alert component
 
 const Student_ResetPassword = () => {
     const [formData, setFormData] = useState({
