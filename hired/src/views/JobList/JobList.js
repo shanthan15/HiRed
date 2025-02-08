@@ -55,8 +55,8 @@ const JobList = ({ jobs, setJobs }) => {
   });
 
   return (
-    <div className="page">
-      <h2>Job List</h2>
+    <div className="page text-center">
+      <h2 className="pt-5">Job List</h2>
       
       {/* Search Section */}
       <div className="search-section mb-4">
