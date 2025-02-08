@@ -119,91 +119,91 @@ const JobList = ({ setJobs }) => {  // setJobs is a prop here
     });
 
     return (
-        <div className="page">
-            <h2>Job List</h2>
+        <div className="page text-center">
+        <h2 className="pt-5">Job List</h2>
 
-            {/* Search Section */}
-            <div className="search-section mb-4">
-                <div className="search-container">
-                    <div className="input-group">
-                        <input
-                            type="text"
-                            className="form-control"
-                            placeholder="Search jobs..."
-                            value={searchTerm}
-                            onChange={(e) => setSearchTerm(e.target.value)}
-                        />
-                        <select
-                            className="form-select"
-                            value={searchCategory}
-                            onChange={(e) => setSearchCategory(e.target.value)}
-                            style={{maxWidth: '150px'}}
-                        >
-                            <option value="all">All</option>
-                            <option value="title">Job Title</option>
-                            <option value="company">Company</option>
-                            <option value="location">Location</option>
-                        </select>
-                        <span className="input-group-text">
-                            <FaSearch/>
-                        </span>
-                    </div>
+        {/* Search Section */}
+        <div className="search-section mb-4">
+            <div className="search-container">
+                <div className="input-group">
+                    <input
+                        type="text"
+                        className="form-control"
+                        placeholder="Search jobs..."
+                        value={searchTerm}
+                        onChange={(e) => setSearchTerm(e.target.value)}
+                    />
+                    <select
+                        className="form-select"
+                        value={searchCategory}
+                        onChange={(e) => setSearchCategory(e.target.value)}
+                        style={{ maxWidth: '150px' }}
+                    >
+                        <option value="all">All</option>
+                        <option value="title">Job Title</option>
+                        <option value="company">Company</option>
+                        <option value="location">Location</option>
+                    </select>
+                    <span className="input-group-text">
+                        <FaSearch />
+                    </span>
                 </div>
             </div>
-
-            {/* Scrollable Job List */}
-            <div className="jobs-container">
-                <ul className="list-unstyled job-list-scroll">
-                    {filteredJobs.map((job) => (
-                        <li key={job._id} className="job-item">  {/* Assuming the ID is now '_id' from MongoDB */}
-                            <span>
-                                <div className="job-title">{job.title}</div>
-                                <div className="job-subtitle">{job.company} - {job.location}</div>
-                            </span>
-                            <div>
-                                <button
-                                    className="btn btn-info btn-sm me-2"
-                                    onClick={() => openJobDetails(job)}
-                                >
-                                    <FaEye/> View
-                                </button>
-                                <button
-                                    className="btn btn-warning btn-sm me-2"
-                                    onClick={() => startEdit(job)}
-                                >
-                                    <FaEdit/> Edit
-                                </button>
-                                <button
-                                    className="btn btn-danger btn-sm"
-                                    onClick={() => setDeleteJobId(job._id)}  // Assuming the ID is now '_id' from MongoDB
-                                >
-                                    <FaTrash/> Delete
-                                </button>
-                            </div>
-                        </li>
-                    ))}
-                </ul>
-            </div>
-
-            {selectedJob && (
-                <JobModal
-                    job={selectedJob}
-                    isEditing={isEditing}
-                    onClose={() => {
-                        setSelectedJob(null);
-                        setIsEditing(false);
-                    }}
-                    onSave={handleEdit}
-                />
-            )}
-
-            {deleteJobId && (
-                <DeleteConfirmation
-                    onConfirm={() => handleDelete(deleteJobId)}
-                    onCancel={() => setDeleteJobId(null)}
-                />
-            )}
         </div>
+
+        {/* Scrollable Job List */}
+        <div className="jobs-container">
+            <ul className="list-unstyled job-list-scroll">
+                {filteredJobs.map((job) => (
+                    <li key={job._id} className="job-item">  {/* Assuming the ID is now '_id' from MongoDB */}
+                        <span>
+                            <div className="job-title">{job.title}</div>
+                            <div className="job-subtitle">{job.company} - {job.location}</div>
+                        </span>
+                        <div>
+                            <button
+                                className="btn btn-info btn-sm me-2"
+                                onClick={() => openJobDetails(job)}
+                            >
+                                <FaEye /> View
+                            </button>
+                            <button
+                                className="btn btn-warning btn-sm me-2"
+                                onClick={() => startEdit(job)}
+                            >
+                                <FaEdit /> Edit
+                            </button>
+                            <button
+                                className="btn btn-danger btn-sm"
+                                onClick={() => setDeleteJobId(job._id)}  // Assuming the ID is now '_id' from MongoDB
+                            >
+                                <FaTrash /> Delete
+                            </button>
+                        </div>
+                    </li>
+                ))}
+            </ul>
+        </div>
+
+        {selectedJob && (
+            <JobModal
+                job={selectedJob}
+                isEditing={isEditing}
+                onClose={() => {
+                    setSelectedJob(null);
+                    setIsEditing(false);
+                }}
+                onSave={handleEdit}
+            />
+        )}
+
+        {deleteJobId && (
+            <DeleteConfirmation
+                onConfirm={() => handleDelete(deleteJobId)}
+                onCancel={() => setDeleteJobId(null)}
+            />
+        )}
+    </div>
     );
 };
 

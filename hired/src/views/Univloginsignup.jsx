@@ -23,7 +23,7 @@ const Univloginsignup = () => {
     setShowModal(true);
   };
   const handleStudentLogin = () => {
-    navigate("/student");
+    navigate("/login");
   };
 
   const validateEmail = (email) => {

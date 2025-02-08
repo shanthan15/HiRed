@@ -4,9 +4,9 @@ import styles from "../styles/Student.module.css"; // Import the CSS module
 import { signInWithPopup, GoogleAuthProvider } from "firebase/auth";
 import { auth } from "../firebase";
 import axios from "axios";
-import Alert from "./Alert"; // Import the Alert component
+import Alert from "../components/Alert"; // Import the Alert component
 
-const Student_Login = () => {
+const StudentLogin = () => {
   const navigate = useNavigate();
   const [formData, setFormData] = useState({
     email: "",
@@ -204,4 +204,4 @@ const Student_Login = () => {
   );
 };
 
-export default Student_Login;
+export default StudentLogin;
