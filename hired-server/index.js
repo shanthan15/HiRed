@@ -11,6 +11,7 @@ import GoogleStrategy from "passport-google-oauth20";
 import StudentModel from "./models/Students.js";
 import path from "path";
 import { fileURLToPath } from "url";
+import nodemailer from "nodemailer";
 
 dotenv.config();
 
@@ -97,6 +98,14 @@ mongoose.connect(DBURL)
     console.error("MongoDB connection error:", err);
   });
 
+// logic to send email
+var transporter = nodemailer.createTransport({
+    service: 'gmail',
+    auth: {
+        user: process.env.EMAIL,
+        pass: process.env.PASSWORD
+    }
+});
 
 // Google Auth Route
 app.get('/auth/google', passport.authenticate('google', { scope: ['profile', 'email'] }));
@@ -114,8 +123,69 @@ app.get('/auth/google/callback',
     }
   );
 
-app.get("*", (req, res) => {
-    res.sendFile(path.join(__dirname, "../hired/build", "index.html"));
+app.get("/", (req, res) => {
+    res.sendFile(path.join(__dirname, "../hired/build", "index.html"))
+});
+
+app.get("/login", (req, res) => {
+    res.sendFile(path.join(__dirname, "../hired/build", "index.html"))
+});
+
+app.get("/signup", (req, res) => {
+    res.sendFile(path.join(__dirname , "../hired/build", "index.html"));
+});
+
+app.get("/reset-password", (req, res) => {
+    res.sendFile(path.join(__dirname , "../hired/build", "index.html"));
+});
+
+app.get("/forget-password", (req, res) => {
+    res.sendFile(path.join(__dirname , "../hired/build", "index.html"));
+});
+
+app.get("/resetpassword", (req, res) => {
+    res.sendFile(path.join(__dirname , "../hired/build", "index.html"));
+});
+
+app.post("/university-reset-password", async (req, res) => {
+    const {email} = req.body;
+    try{
+        const user = await UniversityModel.findOne({email: email});
+        if(!user){
+            return res.status(404).json({
+                message: "The email ID is not registered with us!"
+            });
+        }
+
+        // sending an email logic
+        var mailOptions = {
+            from: process.env.EMAIL,
+            to: email,
+            subject: 'OTP for password reset',
+            text: 'Your OTP is '
+        }
+
+        transporter.sendMail(mailOptions, function(error, info){
+            if(error){
+                console.log(error);
+            } else {
+                res.status(200).json({
+                    message: "A recovery code has been sent to your email.",
+                    redirect: "/resetpassword" // Send redirect URL
+                });
+            }
+        });
+        
+    } catch (error) {
+        console.log("Error in password:", error);
+        res.status(500).json({
+            message: "Internal Server Error"
+        })
+    }
+});
+
+app.get("/dashboard", verifyToken, (req, res) => {
+    res.sendFile(path.join(__dirname + "../hired/build", "index.html"));
 });
 
 app.post("/university-signup", async (req, res) => {
@@ -143,12 +213,9 @@ app.post("/university-signup", async (req, res) => {
 // University Login (Verify password using bcrypt)
 app.post("/university-login", async (req, res) => {
     const { email, password } = req.body;
-    console.log(email)
-    console.log(password)
 
     try {
         const user = await UniversityModel.findOne({ email });
-        console.log(user)
         if (!user) {
             return res.status(404).json({ message: "User not found" });
         }

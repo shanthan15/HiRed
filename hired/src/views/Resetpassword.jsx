@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import axios from "axios";
 
 const Resetpassword = () => {
     const navigate = useNavigate();
@@ -37,6 +38,10 @@ const Resetpassword = () => {
             setError("Password must contain at least one special character");
             return;
         }
+
+        axios.post("http://localhost:3001/resetpassword", {newPassword})
+        .then((result) => console.log(result))
+        .catch((error) => console.log(error));
         // Add your password reset logic here
         // For example, make an API call to reset the password
         console.log("New Password:", newPassword);
