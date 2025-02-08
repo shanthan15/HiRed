@@ -62,7 +62,7 @@ const JobList = ({ jobs, setJobs }) => {
       <h2>Job List</h2>
       
       {/* Search Section */}
-      <div className="search-section mb-4">
+      <div className="search-section">
         <div className="search-container">
           <div className="input-group">
             <input
@@ -73,20 +73,18 @@ const JobList = ({ jobs, setJobs }) => {
               onChange={(e) => setSearchTerm(e.target.value)}
             />
             <select
-                className="form-select"
-                value={searchCategory}
-                onChange={(e) => setSearchCategory(e.target.value)}
-                style={{ maxWidth: '150px' }}
-                >
-                <option value="all">All</option>
-                <option value="title">Job Title</option>
-                <option value="company">Company</option>
-                <option value="location">Location</option>
-                <option value="salary">Salary</option>
+              className="form-select"
+              value={searchCategory}
+              onChange={(e) => setSearchCategory(e.target.value)}
+            >
+              <option value="all">All</option>
+              <option value="title">Job Title</option>
+              <option value="company">Company</option>
+              <option value="location">Location</option>
             </select>
-            <span className="input-group-text">
+            <div className="input-group-text">
               <FaSearch />
-            </span>
+            </div>
           </div>
         </div>
       </div>
