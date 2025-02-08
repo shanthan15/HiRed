@@ -29,9 +29,9 @@ sonarqube:
     key: "${CI_JOB_NAME}"
     paths:
       - .sonar/cache
-  dependencies:
-    - build
-    - test
+  # dependencies:
+  #   - build
+  #   - test
   script:
     - scripts/sonarqube.sh
   only:
