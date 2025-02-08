@@ -12,17 +12,29 @@ build:
 # Test stage
 test:
   stage: test
+  dependencies:
+    - build
   script:
     - echo "Testing the test stage"
 
-# Test stage
+# sonarqube stage to find the code smells
 sonarqube:
+  image: sonarsource/sonar-scanner-cli
   stage: code smells
+  dependencies:
+    - build
+    - test
   script:
-    - echo "Testing the code smells stage"
+    - scripts/sonarqube.sh
+  only:
+    - main
 
 # Test stage
 deploy:
   stage: deploy
+  dependencies:
+    - build
+    - test
+    - sonarqube
   script:
     - echo "Testing the deploy stage"

@@ -6,7 +6,7 @@ import { auth } from "../firebase";
 import axios from "axios";
 import Alert from "../components/Alert"; // Import the Alert component
 
-const Student_Login = () => {
+const StudentLogin = () => {
   const navigate = useNavigate();
   const [formData, setFormData] = useState({
     email: "",
@@ -204,4 +204,4 @@ const Student_Login = () => {
   );
 };
 
-export default Student_Login;
+export default StudentLogin;
