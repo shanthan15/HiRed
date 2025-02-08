@@ -115,13 +115,53 @@ app.get('/auth/google/callback',
     }
   );
 
-app.get("*", (req, res) => {
-    res.sendFile(path.join(__dirname, "../hired/build", "index.html"));
+app.get("/login", (req, res) => {
+    res.sendFile(path.join(__dirname, "../hired/build", "index.html"))
+});
+
+app.get("/signup", (req, res) => {
+    res.sendFile(path.join(__dirname + "../hired/build", "index.html"));
+});
+
+app.get("/reset-password", (req, res) => {
+    res.sendFile(path.join(__dirname + "../hired/build", "index.html"));
+});
+
+app.get("/forget-password", (req, res) => {
+    res.sendFile(path.join(__dirname + "../hired/build", "index.html"));
+});
+
+app.get("/", (req, res) => {
+    res.sendFile(path.join(__dirname, "../hired/build", "index.html"))
+});
+
+app.get("/resetpassword", (req, res) => {
+    res.sendFile(path.join(__dirname + "../hired/build", "index.html"));
+});
+
+app.get("/dashboard", verifyToken, (req, res) => {
+    res.sendFile(path.join(__dirname + "../hired/build", "index.html"));
 });
 
 app.post("/university-signup", async (req, res) => {
     try {
-        const university = await UniversityModel.create(req.body);
+        const {name, email, password} = req.body;
+
+        const isAlreadyRegistered = await UniversityModel.findOne({ email });
+        if(isAlreadyRegistered){
+            return res.status(400).json({
+                message: "Email already registered!"
+            });
+        }
+
+        // Hash Password before saving
+        const salt = await bcrypt.genSalt(10);
+        const hashedPassword = await bcrypt.hash(password, salt);
+
+        // const university = await UniversityModel.create(req.body);
+
+        const university = new UniversityModel({name, email, password: hashedPassword});
+        await university.save();
 
         // Generate JWT token for the newly registered university
         const token = jwt.sign(
@@ -163,7 +203,7 @@ app.post("/university-login", async (req, res) => {
             expiresIn: "1h",
         });
 
-        return res.json({ message: "Login successful", token });
+        return res.json({ message: "Login successful", token, user });
     } catch (err) {
         console.error(err);
         return res.status(500).json({ message: "Internal server error" });
