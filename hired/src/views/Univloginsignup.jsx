@@ -22,7 +22,7 @@ const Univloginsignup = () => {
     setShowModal(true);
   };
   const handleStudentLogin = () => {
-    navigate("/student");
+    navigate("/login");
   };
   const validateEmail = (email) => {
     const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
