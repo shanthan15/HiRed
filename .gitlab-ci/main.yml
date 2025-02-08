@@ -35,7 +35,7 @@ sonarqube:
   script:
     - scripts/sonarqube.sh
   only:
-    - main
+    - master
     - development
 
 # Test stage
