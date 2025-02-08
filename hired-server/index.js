@@ -13,7 +13,7 @@ import JobModel from "./models/Job.js";
 dotenv.config();
 
 const app = express();
-const PORT = process.env.PORT;
+const PORT = process.env.PORT || 3001; // Use a default port if not in .env
 const DBURL = process.env.DBURL;
 const session_secret = process.env.SECRET_KEY;
 const google_client_id = process.env.GOOGLE_CLIENT_ID;
@@ -22,7 +22,12 @@ const google_secret_key = process.env.GOOGLE_CLIENT_SECRET;
 // middlerwares
 // covert the data to json format
 app.use(express.json());
-app.use(cors());
+app.use(
+  cors({
+    origin: "http://localhost:3000", // Replace with your frontend's origin
+    credentials: true, // If you're using cookies for authentication
+  })
+);
 app.use(
   session({ secret: session_secret, resave: false, saveUninitialized: true })
 );
@@ -122,13 +127,22 @@ app.get(
       process.env.SECRET_KEY,
       { expiresIn: "1h" }
     );
-    res.redirect(`http://localhost:3001/dashboard?token=${token}`);
+    res.redirect(`http://localhost:3000/dashboard?token=${token}`); //Frontend is 3000 not 3001
   }
 );
 
 app.post("/university-signup", async (req, res) => {
   try {
-    const university = await UniversityModel.create(req.body);
+    const { name, email, password } = req.body; // Get password from the body
+
+    // Hash the password
+    const hashedPassword = await bcrypt.hash(password, 10);
+
+    const university = await UniversityModel.create({
+      name,
+      email,
+      password: hashedPassword, // Store the hashed password
+    });
 
     // Generate JWT token for the newly registered university
     const token = jwt.sign(
@@ -152,7 +166,7 @@ app.post("/university-signup", async (req, res) => {
 app.post("/university-login", async (req, res) => {
   const { email, password } = req.body;
   console.log(email);
-  console.log(password);
+console.log(password);
 
   try {
     const user = await UniversityModel.findOne({ email });
@@ -198,6 +212,8 @@ app.get("/logout", (req, res) => {
 app.post("/student-signup", (req, res) => {});
 
 app.post("/student-login", (req, res) => {});
+
+// app.use(verifyToken);
 
 // GET all jobs (Protected Route)
 app.get("/jobs", verifyToken, async (req, res) => {

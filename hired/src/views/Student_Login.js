@@ -15,7 +15,7 @@ const Student_Login = () => {
   const [errors, setErrors] = useState({});
   const [authError, setAuthError] = useState("");
   const [isLoading, setIsLoading] = useState(false);
-   const [showAlert, setShowAlert] = useState(false);
+   const [setShowAlert] = useState(false);
     const [alertMessage, setAlertMessage] = useState("");
     const [alertType, setAlertType] = useState("");
 

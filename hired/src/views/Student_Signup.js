@@ -17,7 +17,7 @@ const Student_Signup = () => {
   const [apiResponse, setApiResponse] = useState("");
   const [apiError, setApiError] = useState("");
   const [errors, setErrors] = useState({});
-  const  [showAlert, setShowAlert] = useState(false);
+  const  [setShowAlert] = useState(false);
     const [alertMessage, setAlertMessage] = useState('');
     const [alertType, setAlertType] = useState('');
 

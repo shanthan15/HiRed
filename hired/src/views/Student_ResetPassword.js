@@ -12,7 +12,7 @@ const Student_ResetPassword = () => {
     const [errors, setErrors] = useState({});
     const [message, setMessage] = useState("");
     const [loading, setLoading] = useState(false);
-    const [showAlert, setShowAlert] = useState(false);
+    const [setShowAlert] = useState(false);
     const [alertMessage, setAlertMessage] = useState("");
     const [alertType, setAlertType] = useState("");
     const navigate = useNavigate();
