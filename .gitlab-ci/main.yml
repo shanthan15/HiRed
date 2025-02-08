@@ -43,9 +43,9 @@ sonarqube:
 # Test stage
 deploy:
   stage: deploy
-  dependencies:
-    - build
-    - test
-    - sonarqube
+  # dependencies:
+  #   - build
+  #   - test
+  #   - sonarqube
   script:
     - echo "Testing the deploy stage"
