@@ -4,7 +4,7 @@ import styles from "../styles/Student.module.css";
 import { signInWithPopup, GoogleAuthProvider } from "firebase/auth";
 import { auth } from "../firebase";
 import axios from "axios";
-import Alert from "./Alert";
+import Alert from "../components/Alert";
 
 const StudentSignup = () => {
   const navigate = useNavigate();

@@ -8,10 +8,11 @@ import Resetpassword from "./views/Resetpassword";
 import P404 from "./views/p404";
 import "./styles/style.css";
 import "./styles/Dashboard.css";
-import StudentSignup from "./views/Student_Signup";
-import StudentLogin from "./views/Student_Login";
-import StudentForgetPassword from "./views/Student_ForgetPassword";
-import StudentResetPassword from "./views/Student_ResetPassword";
+import Student_Signup from "./views/Student_Signup";
+import Student_Login from "./views/Student_Login";
+import Student_ForgetPassword from "./views/Student_ForgetPassword";
+import Student_ResetPassword from "./views/Student_ResetPassword";
+import CompanyDashboard from "./views/CompanyDashboard";
 
 const App = () => {
   const [jobs, setJobs] = useState([
@@ -75,12 +76,13 @@ const App = () => {
             </DashboardLayout>
           } 
         />
-        
+        <Route path="/company/" element={<CompanyDashboard />} />
         {/* 404 Route */}
-        <Route path="/signup" element={<StudentSignup />} /> 
-        <Route path="/login" element={<StudentLogin />} /> 
-        <Route path="/forget-password" element={<StudentForgetPassword />} /> 
-        <Route path="/reset-password" element={<StudentResetPassword />} />
+
+        <Route path="/signup" element={<Student_Signup />} /> 
+        <Route path="/login" element={<Student_Login />} /> 
+        <Route path="/forget-password" element={<Student_ForgetPassword />} /> 
+        <Route path="/reset-password" element={<Student_ResetPassword />} />
       </Routes>
     </BrowserRouter>
   );

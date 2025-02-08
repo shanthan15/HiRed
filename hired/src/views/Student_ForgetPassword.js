@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import styles from "../styles/Student.module.css";
 import axios from 'axios'; 
-import Alert from "./Alert";
+import Alert from "../components/Alert";
 
 
 const StudentForgetPassword = () => {
