@@ -10,6 +10,9 @@ body {
   height: 100vh;
   color: #333;
   transition: background 0.5s ease-in-out;
+  /* Remove height: 100vh or replace with min-height: 100vh */
+  min-height: 100vh; /* Allows the body to grow if content is taller */
+  width: 100%; /* Added width to body */
 }
 
 /* Container */
@@ -19,13 +22,17 @@ body {
   border-radius: 20px;
   box-shadow: 0 15px 40px rgba(0, 0, 0, 0.3);
   width: 100%;
-  max-width: 600px;
+  /* max-width: 800px !important;  */
+  width: 40rem;
   text-align: center;
   animation: fadeIn 1s ease-in-out;
   transition: transform 0.3s ease;
-   margin: 0 auto;
-   height: 720px;  /* Increased height to add more space around the buttons */
-   overflow: hidden; /* Hide overflow instead of showing scroll bars */
+  margin: 0 auto;
+  /* height: 720px;  */
+  display: flex;
+  flex-direction: column;
+  /* justify-content: space-between; */
+  /* overflow: hidden;  */
 }
 
 .container:hover {
@@ -76,7 +83,6 @@ input:focus {
   outline: none;
 }
 
-
 /* Common button styles */
 .common-button {
   width: 100%;
@@ -87,13 +93,13 @@ input:focus {
   font-weight: 600;
   cursor: pointer;
   transition: all 0.3s ease;
-  margin-top: 20px;
 }
 
 /* Apply to specific buttons */
 .primary-button {
   background: linear-gradient(135deg, #ff758c, #ff7eb3);
   color: white;
+    margin-top: 10px;
 }
 
 .primary-button:hover {
@@ -105,14 +111,14 @@ input:focus {
   transform: translateY(0);
 }
 
-  /* Smaller buttons when necessary */
-  .common-button,
-  .google-login button,
-  .signup-button {
-      font-size: 18px; /* Reduced font size */
-      padding: 12px;  /* Reduced padding */
-  }
-
+/* Smaller buttons when necessary */
+.common-button,
+.google-login button,
+.signup-button {
+  font-size: 18px; /* Reduced font size */
+  padding: 12px; /* Reduced padding */
+  margin-top: 10px;
+}
 
 /* Error Message */
 .error {
@@ -139,8 +145,8 @@ input:focus {
 .google-login {
   display: flex;
   justify-content: center;
-      margin-bottom: 20px; /* Add margin below the google login button */
-  }
+  margin-bottom: 10px; /* Add margin below the google login button */
+}
 
 .google-login button {
   background-color: #db4437; /* Google Red */
@@ -149,7 +155,7 @@ input:focus {
   border: none;
   border-radius: 6px;
   cursor: pointer;
-  margin-top: 15px;
+  margin-top: 10px;
   font-size: 16px;
   display: flex;
   align-items: center;
@@ -162,7 +168,7 @@ input:focus {
 .google-login button::before {
   content: "";
   display: inline-block;
-  /* background: url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MzMgNTM0Ij48cGF0aCBmaWxsPSIjNDI4NWY0IiBkPSJNNjEuNzE3IDIzNy44MjJWMjkuMDMzSDI5LjgzOXY0NzUuOTM1aDIzLjU1MlY0MDkuMzM3Yy01LjYzNyA4LjA1OS0xMS4yNzcgMTUuNjk0LTE3LjA2IDE5LjI1OS05LjY2NSAzLjg4NC0yMC44NTEgMi4xMTktMjkuOTg5LTUuMTc2LTYuNTE3LTUuNDk4LTExLjIwMi0xMy4yMTItMTUuODU4LTIxLjczM2MtMy42ODktNy44OS01LjQyNi0xNi4xOTMtNS4wODUtMjQuNTk2LjMwNi03LjYxOCAyLjM5OC0xNS41NCA1LjY5Ni0yMy4wNTUgMS43ODgtMy4zODIgNC4wODQtNi45NCA3LjI1NS0xMC4wNzMiLTIuNDc0LTEuNjQtNS4wMzItMi43NjEtNy44NjItMy41NzYtNi42MDgtMi4wMzktMTIuOTIxLTYuMTE3LTE3LjEzMi0xMS43MjMtMi40NzQtMi4xNjMtNC4zNzctNS4wNzQtNS42MjYtOC4yMDYtMi40NzMtNi42Ny0zLjY5MS0xMy44NTMtMy42ODktMjAuNzQxdi0uMDgyYy4wMDUtNi4xNy45MTItMTIugzQ1IDIuNjkyLTE5Ljk4MiAxLjU4Ni02LjM0IDMuOTQ1LTExLjQ3NSA3LjI1Mi0xOC4xMTMtMi4xNDUtMi4wMjgtMy45LTQuOTQyLTUuMTE5LTguMTY4LTEuNDgtMy44NjQtMi4yMjctOC4zNTQtMi4yMjctMTIuOTYyIDAtOS41NjggMi4xNjItMTcuNzM1IDYuNTE3LTI1LjM2NSA0LjM1Ni03LjkzNSAxMC41NzEtMTMuOTU5IDE4LjQ2NS0xOC4zNjcgOS40OTctNS43MzggMjAuODAxLTguMjY1IDMyLjE2NC03LjM5NCA3LjA5NC4zNTYgMTQuMTIgMS41NjMgMjAuNjM1IDQuOTMzIiB0cmFuc2Zvcm09Im1hdHJpeCguOTk5OTA3IDAgMCAuOTk5OTA3IDAgLTIzLjYyOCkiLz48L3N2Zz4=') no-repeat center; */
+  /* background: url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MzMgNTM0Ij48cGF0aCBmaWxsPSIjNDI4NWY0IiBkPSJNNjEuNzE3IDIzNy44MjJWMjkuMDMzSDI5LjgzOXY0NzUuOTM1aDIzLjU1MlY0MDkuMzMzYy01LjYzNyA4LjA1OS0xMS4yNzcgMTUuNjk0LTE3LjA2IDE5LjI1OS05LjY2NSAzLjg4NC0yMC44NTEgMi4xMTktMjkuOTg5LTUuMTc2LTYuNTE3LTUuNDk4LTExLjIwMi0xMy4yMTItMTUuODU4LTIxLjczM2MtMy42ODktNy44OS01LjQyNi0xNi4xOTMtNS4wODUtMjQuNTk2LjMwNi03LjYxOCAyLjM5OC0xNS41NCA1LjY5Ni0yMy4wNTUgMS43ODgtMy4zODIgNC4wODQtNi45NCA3LjI1NS0xMC4wNzMiLTIuNDc0LTEuNjQtNS4wMzItMi43NjEtNy44NjItMy41NzYtNi42MDgtMi4wMzktMTIuOTIxLTYuMTE3LTE3LjEzMi0xMS43MjMtMi40NzQtMi4xNjMtNC4zNzctNS4wNzQtNS42MjYtOC4yMDYtMi40NzMtNi42Ny0zLjY5MS0xMy44NTMtMy42ODktMjAuNzQxdi0uMDgyYy4wMDUtNi4xNy45MTItMTIugzQ1IDIuNjkyLTE5Ljk4MiAxLjU4Ni02LjM0IDMuOTQ1LTExLjQ3NSA3LjI1Mi0xOC4xMTMtMi4xNDUtMi4wMjgtMy45LTQuOTQyLTUuMTE5LTguMTY4LTEuNDgtMy44NjQtMi4yMjctOC4zNTQtMi4yMjctMTIuOTYyIDAtOS41NjggMi4xNjItMTcuNzM1IDYuNTE3LTI1LjM2NSA0LjM1Ni03LjkzNSAxMC41NzEtMTMuOTU5IDE4LjQ2NS0xOC4zNjcgOS40OTctNS43MzggMjAuODAxLTguMjY1IDMyLjE2NC03LjM5NCA3LjA5NC4zNTYgMTQuMTIgMS41NjMgMjAuNjM1IDQuOTMzIiB0cmFuc2Zvcm09Im1hdHJpeCguOTk5OTA3IDAgMCAuOTk5OTA3IDAgLTIzLjYyOCkiLz48L3N2Zz4=') no-repeat center; */
   width: 20px;
   height: 20px;
   background-size: contain;
@@ -197,16 +203,27 @@ input:focus {
   opacity: 1;
 }
 
-  .signup-section{
-      text-align: center;
-      margin-top: 20px; /* Adjust the margin as needed */
-  }
+.login-link {
+  margin-top: 20px; /* Add margin to the top */
+  text-align: center; /* Align text to the center */
+}
 
-  .signup-link {
-      color: #007bff; /* Customize the link color */
-      text-decoration: none;
-  }
+.login-link p {
+  margin: 0; /* Remove default paragraph margin */
+  font-size: 16px; /* Adjust font size as needed */
+}
 
-  .signup-link:hover {
-      text-decoration: underline; /* Add an underline on hover if you like */
-  }
+.login-link a {
+  color: #007bff; /* Customize link color */
+  text-decoration: none; /* Remove underline */
+}
+
+.login-link a:hover {
+  text-decoration: underline; /* Add underline on hover */
+}
+
+.wrapper {
+  width: 100%;
+  max-width: 800px;
+  margin: 0 auto;
+}

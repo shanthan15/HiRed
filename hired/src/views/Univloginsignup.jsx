@@ -5,6 +5,7 @@ import { useNavigate } from "react-router-dom";
 const Univloginsignup = () => {
   const [showModal, setShowModal] = useState(false);
   const [email, setEmail] = useState("");
+  const [resetEmail, setResetEmail] = useState("");
   const [name, setName] = useState("");
   const [emailError, setEmailError] = useState("");
   const [password, setPassword] = useState("");
@@ -22,7 +23,7 @@ const Univloginsignup = () => {
     setShowModal(true);
   };
   const handleStudentLogin = () => {
-    navigate("/student");
+    navigate("/login");
   };
   const validateEmail = (email) => {
     const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -36,11 +37,21 @@ const Univloginsignup = () => {
   };
 
   const sendRecoveryCode = () => {
-    if (validateEmail(email)) {
-      alert(`A recovery code has been sent to ${email}. Check your inbox.`);
-      setShowModal(false);
-      setEmail("");
-      setEmailError("");
+    if (validateEmail(resetEmail)) {
+      axios.post("http://localhost:3001/university-reset-password", {email: resetEmail})
+      .then((response) => {
+        alert(`A recovery code has been sent to ${resetEmail}. Check your inbox.`);
+        setShowModal(false);
+        setResetEmail("");
+        setEmailError("");
+      })
+      .catch((error) => {
+        if(error.response && error.response.status === 404){
+          setEmailError("The email ID is not registerd with us.");
+        } else {
+          setEmailError("Something went wrong. Please try again later.");
+        }
+      });
     } else {
       setEmailError("Please enter a valid email.");
     }
@@ -339,8 +350,8 @@ const Univloginsignup = () => {
                   <input
                     type="email"
                     placeholder="Enter your email"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
+                    value={resetEmail}
+                    onChange={(e) => setResetEmail(e.target.value)}
                     className="form-control border border-gray-300"
                   />
                   {emailError && (
@@ -357,7 +368,7 @@ const Univloginsignup = () => {
                     className="btn modal-btn border-red-500"
                     onClick={sendRecoveryCode}
                   >
-                    Send Code
+                    Send
                   </button>
                   <button
                     className="btn modal-close border-red-500"

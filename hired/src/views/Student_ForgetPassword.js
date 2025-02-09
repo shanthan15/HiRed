@@ -1,10 +1,10 @@
 import React, { useState } from 'react';
 import styles from "../styles/Student.module.css";
 import axios from 'axios'; 
-import Alert from "./Alert";
+import Alert from "../components/Alert";
 
 
-const Student_ForgetPassword = () => {
+const StudentForgetPassword = () => {
     const [email, setEmail] = useState('');
     const [error, setError] = useState('');
     const [message, setMessage] = useState('');
@@ -88,4 +88,4 @@ const Student_ForgetPassword = () => {
     );
 };
 
-export default Student_ForgetPassword;
+export default StudentForgetPassword;
