@@ -76,7 +76,7 @@ const App = () => {
           } 
         />
         
-        {/* 404 Route */}
+        <Route path="*" element={<P404 />} />
         <Route path="/signup" element={<Student_Signup />} /> 
         <Route path="/login" element={<Student_Login />} /> 
         <Route path="/forget-password" element={<Student_ForgetPassword />} /> 
