@@ -107,6 +107,7 @@ const Univloginsignup = () => {
   const handleSignInSubmit = async (e) => {
     e.preventDefault();
     let validate = true;
+
     if (!validateEmail(signInEmail)) {
       setSignInEmailError("Please enter a valid email.");
       validate = false;
@@ -122,37 +123,55 @@ const Univloginsignup = () => {
     }
 
     if (!validate) {
-      return; // Stop the function if validation fails
+      return;
     }
 
     try {
-      const response = await axios.post(
-        "http://localhost:3001/university-login",
-        {
-          email: signInEmail,
-          password: signInPassword,
+      // Check if email exists first
+      const emailCheckResponse = await axios.post("http://localhost:3001/check-email", {
+        email: signInEmail,
+      });
+    
+      if (emailCheckResponse.data.exists) {
+        // Email exists, proceed with login
+        try {
+          const response = await axios.post(
+            "http://localhost:3001/university-login",
+            {
+              email: signInEmail,
+              password: signInPassword,
+            }
+          );
+          console.log(response.data); // Log the entire response data
+    
+          const token = response.data.token;
+    
+          if (token) {
+            localStorage.setItem("token", token);
+    
+            navigate("/dashboard");
+          } else {
+            console.error("No token received after login.");
+            // Optionally, set an error state to display to the user.
+            setSignInPasswordError("Login failed. No token received.");
+          }
+        } catch (loginError) {
+          console.error("Signin error:", loginError);
+          if (loginError.response) {
+            console.error("Signin error data:", loginError.response.data);
+            setSignInPasswordError(loginError.response.data.message || "Login failed.");
+          } else {
+            setSignInPasswordError("Network error. Please try again.");
+          }
         }
-      );
-      console.log(response.data); // Log the response
-
-      const token = response.data.token;
-
-      if (token) {
-        localStorage.setItem("token", token); // Or use cookie
-
-        navigate("/dashboard"); // Redirect to the dashboard
       } else {
-        console.error("No token received after login.");
-        // Handle the error appropriately (e.g., show an error message)
+        setSignInEmailError("Email does not exist.");
       }
-    } catch (error) {
-      console.error("Signin error:", error);
-      if (error.response) {
-        console.error("Signin error data:", error.response.data);
-      }
-      // Handle the login error (e.g., display an error message to the user)
+    } catch (emailCheckError) {
+      console.error("Email check error:", emailCheckError);
+      setSignInEmailError("Error checking email. Please try again.");
     }
-  };
+    };
 
   const handleResize = () => {
     const content = document.getElementById("content");
@@ -170,7 +189,7 @@ const Univloginsignup = () => {
   }, []);
 
   return (
-    <div className="login-page d-felx justify-content-center align-items-center flex-column">
+    <div className="login-page d-flex justify-content-center align-items-center flex-column">
       <div className="login-container">
         <div
           className={`content d-flex justify-content-center shadow-lg ${
@@ -181,7 +200,7 @@ const Univloginsignup = () => {
           <div className="col-md-6 left-box">
             <form onSubmit={handleSubmit}>
               <div className="header-text">
-                <h1 style={{ fontWeight: "bold" }}>
+                <h1 style={{ fontWeight: "bold", fontSize: 30 }}>
                   Create Account for University
                 </h1>
               </div>
@@ -239,15 +258,28 @@ const Univloginsignup = () => {
                 </button>
               </div>
               <div className="input-group">
-                <a
-                  href="http://localhost:3001/auth/google"
+                <div
                   className="btn google-btn fs-6 border-red-500 d-flex align-items-center justify-content-center"
                   type="button"
-                  style={{ backgroundColor: "#fe8300", color: "white" }}
+                  style={{
+                    backgroundColor: "white",
+                    color: "black",
+                    cursor: "pointer",
+                    transition: "transform 0.2s",
+                  }}
+                  onClick={() =>
+                    (window.location.href = "http://localhost:3001/auth/google")
+                  }
+                  onMouseEnter={(e) =>
+                    (e.currentTarget.style.transform = "scale(1.05)")
+                  }
+                  onMouseLeave={(e) =>
+                    (e.currentTarget.style.transform = "scale(1)")
+                  }
                 >
                   <span className="google-icon me-2"></span> Continue with
                   Google
-                </a>
+                </div>
               </div>
             </form>
           </div>
@@ -255,7 +287,7 @@ const Univloginsignup = () => {
           <div className="right-box">
             <form onSubmit={handleSignInSubmit}>
               <div className="header-text">
-                <h1 style={{ fontWeight: "bold" }}>Sign In</h1>
+                <h1 style={{ fontWeight: "bold", fontSize: 30 }}>Sign In</h1>
               </div>
               <div className="input-group">
                 <input
@@ -293,20 +325,24 @@ const Univloginsignup = () => {
                   </small>
                 )}
               </div>
-              <div className="input-group">
-                <div className="form-check">
+              <div className="input-group d-flex align-items-center">
+                <div className="form-check me-2">
                   <input type="checkbox" className="form-check-input" />
-                  <label
-                    htmlFor="formcheck"
-                    className="form-check-label text-secondary"
-                  >
-                    <small>Remember Me</small>
-                  </label>
                 </div>
+                <label
+                  htmlFor="formcheck"
+                  className="form-check-label text-secondary"
+                >
+                  <small>Remember Me</small>
+                </label>
               </div>
               <div className="forgot">
                 <small>
-                  <a href="#" onClick={handleForgotPassword}>
+                  <a
+                    className="text-danger"
+                    onClick={handleForgotPassword}
+                    style={{ cursor: "pointer" }}
+                  >
                     Forgot Password?
                   </a>
                 </small>
@@ -317,15 +353,28 @@ const Univloginsignup = () => {
                 </button>
               </div>
               <div className="input-group">
-                <a
-                  href="http://localhost:3001/auth/google"
+                <div
                   className="btn google-btn fs-6 border-red-500 d-flex align-items-center justify-content-center"
                   type="button"
-                  style={{ backgroundColor: "#fe8300", color: "white" }}
+                  style={{
+                    backgroundColor: "white",
+                    color: "black",
+                    cursor: "pointer",
+                    transition: "transform 0.2s",
+                  }}
+                  onClick={() =>
+                    (window.location.href = "http://localhost:3001/auth/google")
+                  }
+                  onMouseEnter={(e) =>
+                    (e.currentTarget.style.transform = "scale(1.05)")
+                  }
+                  onMouseLeave={(e) =>
+                    (e.currentTarget.style.transform = "scale(1)")
+                  }
                 >
                   <span className="google-icon me-2"></span> Continue with
                   Google
-                </a>
+                </div>
               </div>
             </form>
           </div>
@@ -365,7 +414,7 @@ const Univloginsignup = () => {
                 <div>
                   <h2>Reset Password</h2>
                 </div>
-                <div className="input-group">
+                <div className="input-group ">
                   {" "}
                   <input
                     type="email"
@@ -374,21 +423,21 @@ const Univloginsignup = () => {
                     onChange={(e) => setEmail(e.target.value)}
                     className="form-control border border-gray-300"
                   />
-                  {emailError && (
-                    <small
-                      className="text-danger d-block mt-1"
-                      style={{ fontSize: "0.875rem" }}
-                    >
-                      {emailError}
-                    </small>
-                  )}
                 </div>
+                {emailError && (
+                  <small
+                    className="text-danger "
+                    style={{ fontSize: "0.875rem" }}
+                  >
+                    {emailError}
+                  </small>
+                )}
                 <div>
                   <button
                     className="btn modal-btn border-red-500"
                     onClick={sendRecoveryCode}
                   >
-                    Send Code
+                    Reset Password
                   </button>
                   <button
                     className="btn modal-close border-red-500"
