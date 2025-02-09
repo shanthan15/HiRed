@@ -58,7 +58,7 @@ const App = () => {
         {/* Auth Routes - these should have the login page styling */}
         <Route path="/" element={<Univloginsignup />} />
         <Route path="/resetpassword" element={<Resetpassword />} />
-        
+        <Route path="/companydashboard" element={<CompanyDashboard />} />
         {/* Dashboard Routes - these should have the dashboard styling */}
         <Route 
           path="/dashboard" 
