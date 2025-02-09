@@ -161,7 +161,7 @@ const Univloginsignup = () => {
           <div className="col-md-6 left-box">
             <form onSubmit={handleSubmit}>
               <div className="header-text">
-                <h1 style={{ fontWeight: "bold" }}>
+                <h1 style={{ fontWeight: "bold", fontSize: 30 }}>
                   Create Account for University
                 </h1>
               </div>
@@ -223,12 +223,19 @@ const Univloginsignup = () => {
                   className="btn google-btn fs-6 border-red-500 d-flex align-items-center justify-content-center"
                   type="button"
                   style={{
-                    backgroundColor: "#fe8300",
-                    color: "white",
+                    backgroundColor: "white",
+                    color: "black",
                     cursor: "pointer",
+                    transition: "transform 0.2s",
                   }}
                   onClick={() =>
                     (window.location.href = "http://localhost:3001/auth/google")
+                  }
+                  onMouseEnter={(e) =>
+                    (e.currentTarget.style.transform = "scale(1.05)")
+                  }
+                  onMouseLeave={(e) =>
+                    (e.currentTarget.style.transform = "scale(1)")
                   }
                 >
                   <span className="google-icon me-2"></span> Continue with
@@ -241,7 +248,7 @@ const Univloginsignup = () => {
           <div className="right-box">
             <form onSubmit={handleSignInSubmit}>
               <div className="header-text">
-                <h1 style={{ fontWeight: "bold" }}>Sign In</h1>
+                <h1 style={{ fontWeight: "bold", fontSize: 30 }}>Sign In</h1>
               </div>
               <div className="input-group">
                 <input
@@ -279,16 +286,16 @@ const Univloginsignup = () => {
                   </small>
                 )}
               </div>
-              <div className="input-group">
-                <div className="form-check">
+              <div className="input-group d-flex align-items-center">
+                <div className="form-check me-2">
                   <input type="checkbox" className="form-check-input" />
-                  <label
-                    htmlFor="formcheck"
-                    className="form-check-label text-secondary"
-                  >
-                    <small>Remember Me</small>
-                  </label>
                 </div>
+                <label
+                  htmlFor="formcheck"
+                  className="form-check-label text-secondary"
+                >
+                  <small>Remember Me</small>
+                </label>
               </div>
               <div className="forgot">
                 <small>
@@ -311,12 +318,19 @@ const Univloginsignup = () => {
                   className="btn google-btn fs-6 border-red-500 d-flex align-items-center justify-content-center"
                   type="button"
                   style={{
-                    backgroundColor: "#fe8300",
-                    color: "white",
+                    backgroundColor: "white",
+                    color: "black",
                     cursor: "pointer",
+                    transition: "transform 0.2s",
                   }}
                   onClick={() =>
                     (window.location.href = "http://localhost:3001/auth/google")
+                  }
+                  onMouseEnter={(e) =>
+                    (e.currentTarget.style.transform = "scale(1.05)")
+                  }
+                  onMouseLeave={(e) =>
+                    (e.currentTarget.style.transform = "scale(1)")
                   }
                 >
                   <span className="google-icon me-2"></span> Continue with
