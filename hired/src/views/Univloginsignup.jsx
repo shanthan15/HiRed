@@ -368,7 +368,7 @@ const Univloginsignup = () => {
                     className="btn modal-btn border-red-500"
                     onClick={sendRecoveryCode}
                   >
-                    Send Code
+                    Send
                   </button>
                   <button
                     className="btn modal-close border-red-500"

@@ -143,10 +143,35 @@ app.get("/forget-password", (req, res) => {
     res.sendFile(path.join(__dirname , "../hired/build", "index.html"));
 });
 
-app.get("/resetpassword", (req, res) => {
+app.get("/resetpassword", verifyToken, (req, res) => {
     res.sendFile(path.join(__dirname , "../hired/build", "index.html"));
 });
 
+app.post("/resetpassword", async(req, res) => {
+    const token = req.body.token || req.query.token;
+    const { newPassword } = req.body;
+
+    if (!token) {
+        return res.status(400).json({ message: "Token is required" });
+    }
+
+    try {
+        // Verify the token
+        const decoded = jwt.verify(token, process.env.SECRET_KEY);
+        const userEmail = decoded.email;
+
+        // Hash the new password
+        const hashedPassword = await bcrypt.hash(newPassword, 10);
+
+        // Update the password in the database
+        await UniversityModel.findOneAndUpdate({ email: userEmail }, { password: hashedPassword });
+
+        res.json({ message: "Password has been reset successfully!" });
+    } catch (error) {
+        console.error("Error resetting password:", error);
+        res.status(400).json({ message: "Invalid or expired token" });
+    }
+})
 app.post("/university-reset-password", async (req, res) => {
     const {email} = req.body;
     try{
@@ -157,25 +182,27 @@ app.post("/university-reset-password", async (req, res) => {
             });
         }
 
+        const token = jwt.sign({
+            email: user.email
+        }, process.env.SECRET_KEY, {expiresIn: "15m"});
+
         // sending an email logic
         var mailOptions = {
             from: process.env.EMAIL,
             to: email,
             subject: 'OTP for password reset',
-            text: 'Your OTP is '
-        }
+            text: `You can reset the password at http://localhost:3001/resetpassword?token=${token}`
+        };
 
         transporter.sendMail(mailOptions, function(error, info){
             if(error){
                 console.log(error);
             } else {
                 res.status(200).json({
-                    message: "A recovery code has been sent to your email.",
-                    redirect: "/resetpassword" // Send redirect URL
+                    message: "A recovery code has been sent to your email."
                 });
             }
-        });
-        
+        }); 
     } catch (error) {
         console.log("Error in password:", error);
         res.status(500).json({
