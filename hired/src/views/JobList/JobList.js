@@ -4,7 +4,6 @@ import DeleteConfirmation from "./components/DeleteConfirmation/DeleteConfirmati
 import JobModal from "./components/JobModal/JobModal";
 
 const JobList = ({ jobs, setJobs }) => {
-  const [editJob, setEditJob] = useState(null);
   const [deleteJobId, setDeleteJobId] = useState(null);
   const [selectedJob, setSelectedJob] = useState(null);
   const [isEditing, setIsEditing] = useState(false);
@@ -22,7 +21,7 @@ const JobList = ({ jobs, setJobs }) => {
         job.id === updatedJob.id ? updatedJob : job
       )
     );
-    setEditJob(null);
+    setSelectedJob(null);
     setIsEditing(false);
   };
 
@@ -56,8 +55,8 @@ const JobList = ({ jobs, setJobs }) => {
   });
 
   return (
-    <div className="page">
-      <h2>Job List</h2>
+    <div className="page text-center">
+      <h2 className="pt-5">Job List</h2>
       
       {/* Search Section */}
       <div className="search-section mb-4">
@@ -144,4 +143,4 @@ const JobList = ({ jobs, setJobs }) => {
   );
 };
 
-export default JobList; 
+export default JobList;

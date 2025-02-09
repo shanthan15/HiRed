@@ -1,4 +1,8 @@
-## Implementation of the build stage
+variables:
+  SONAR_USER_HOME: "${CI_PROJECT_DIR}/.sonar"
+  GIT_DEPTH: "0"
+
+# Implementation of the build stage
 build:
   stage: build
   image: node:20.18.0
@@ -12,17 +16,34 @@ build:
 # Test stage
 test:
   stage: test
+  dependencies:
+    - build
   script:
     - echo "Testing the test stage"
 
-# Test stage
+# sonarqube stage to find the code smells
 sonarqube:
+  image: sonarsource/sonar-scanner-cli:latest
   stage: code smells
+  cache:
+    key: "${CI_JOB_NAME}"
+    paths:
+      - .sonar/cache
+  dependencies:
+    - build
+    - test
   script:
-    - echo "Testing the code smells stage"
+    - scripts/sonarqube.sh
+  only:
+    - master
+    - development
 
 # Test stage
 deploy:
   stage: deploy
+  dependencies:
+    - build
+    - test
+    - sonarqube
   script:
     - echo "Testing the deploy stage"
