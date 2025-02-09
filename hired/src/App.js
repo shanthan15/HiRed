@@ -12,6 +12,7 @@ import Student_Signup from "./views/Student_Signup";
 import Student_Login from "./views/Student_Login";
 import Student_ForgetPassword from "./views/Student_ForgetPassword";
 import Student_ResetPassword from "./views/Student_ResetPassword";
+import CompanyDashboard from "./views/CompanyDashboard";
 
 const App = () => {
   const [jobs, setJobs] = useState([
