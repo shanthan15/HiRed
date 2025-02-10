@@ -36,8 +36,9 @@ body {
 .sidebar h2 {
   text-align: center;
   margin-bottom: 20px;
-  font-size: 24px;
+  font-size: 28px;
   font-weight: bold;
+  color: rgb(255, 255, 255)
 }
 
 .sidebar nav ul {
