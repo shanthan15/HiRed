@@ -2,6 +2,6 @@
 ReactJS - FrontEnd
 NodeJS - BackEnd
 ExpressJS - BackEnd
-MySQL - Database
+MongoDB - Database
 
 This project will also include integration of the APIS, LLM Model, and third party libraries.

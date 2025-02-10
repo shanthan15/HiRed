@@ -1,8 +1,6 @@
 import React, { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import styles from "../styles/Student.module.css"; // Import the CSS module
-import { signInWithPopup, GoogleAuthProvider } from "firebase/auth";
-import { auth } from "../firebase";
 import axios from "axios";
 import Alert from "../components/Alert"; // Import the Alert component
 
@@ -39,9 +37,10 @@ const StudentLogin = () => {
 
   const authenticateUser = async (email, password) => {
     try {
-      const response = await axios.post("/api/login", { email, password });
+      const response = await axios.post("/student-login", { email, password });
 
       if (response.data.success) {
+        navigate("/dashboard");
         return { success: true, data: response.data };
       } else {
         return { success: false, message: response.data.message };
@@ -56,54 +55,7 @@ const StudentLogin = () => {
     }
   };
 
-  const handleGoogleLogin = async () => {
-    setIsLoading(true);
-    try {
-      const provider = new GoogleAuthProvider();
-      const result = await signInWithPopup(auth, provider);
-      const user = result.user;
-
-      const response = await axios.post("/api/google-login", {
-        uid: user.uid,
-        email: user.email,
-        displayName: user.displayName,
-      });
-
-      if (response.data.success) {
-        console.log("Google Login success:", response.data);
-        if (response.data.token) {
-          localStorage.setItem("token", response.data.token);
-        }
-        setAlertType("success")
-        setAlertMessage("Login Successfull");
-         setShowAlert(true);
-        setTimeout(() => navigate("/dashboard"), 2000);
-      } else {
-        setAuthError(
-          response.data.message || "Google login failed. Please try again."
-        );
-        setAlertType("error")
-        setAlertMessage(response.data.message || "Google login failed. Please try again.");
-        setShowAlert(true);
-        console.log("Google login failed:", response.data);
-      }
-    } catch (error) {
-      setAuthError(
-        error.response?.data?.message ||
-          "An error occurred while logging in with Google. Please try again later."
-      );
-        setAlertType("error")
-        setAlertMessage(
-            error.response?.data?.message ||
-                "An error occurred while logging in with Google. Please try again later."
-        );
-          setShowAlert(true);
-      console.error("Error during google login", error);
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
+  
   const handleSubmit = async (e) => {
     e.preventDefault();
     const newErrors = {};
@@ -131,6 +83,7 @@ const StudentLogin = () => {
     const authResult = await authenticateUser(formData.email, formData.password);
     if (authResult.success) {
       console.log("Login Successful:", authResult.data);
+      navigate("/dashboard");
       if (authResult.data.token) {
         localStorage.setItem("token", authResult.data.token);
       }
@@ -185,9 +138,9 @@ const StudentLogin = () => {
         </button>
       </form>
       <div className={styles["google-login"]}>
-        <button type="button"  className={styles["common-button"]} onClick={handleGoogleLogin} disabled={isLoading}>
+        <a href="http://localhost:3001/auth/google"  className={styles["common-button"]} disabled={isLoading}>
           {isLoading ? "Loading..." : "Continue with Google"}
-        </button>
+        </a>
       </div>
       <Link to="/forget-password" className={styles["forgot-password"]}>
         Forgot Password?

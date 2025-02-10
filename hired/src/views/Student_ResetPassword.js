@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { useNavigate, useLocation } from "react-router-dom";
+import { useNavigate, useLocation, useSearchParams } from "react-router-dom";
 import styles from "../styles/Student.module.css";
 import axios from 'axios'; // Import axios
 import Alert from "../components/Alert"; // Import the Alert component
@@ -17,6 +17,8 @@ const StudentResetPassword = () => {
     const [alertType, setAlertType] = useState("");
     const navigate = useNavigate();
     const location = useLocation();
+    const [searchParams] = useSearchParams();
+    const token = searchParams.get("token");
 
 
      const handleCloseAlert = () => {
@@ -50,22 +52,20 @@ const StudentResetPassword = () => {
         }
         setLoading(true);
         try {
-            const searchParams = new URLSearchParams(location.search);
-            const resetToken = searchParams.get('token');
 
-              const response = await axios.post('/api/reset-password', {
-                  resetToken,
+              const response = await axios.post('http://localhost:3001/reset-password', {
+                  token,
                   newPassword: formData.password,
               });
 
-            if (response.data.success) {
+              if (response.data.success) {
                 setAlertType("success");
                 setAlertMessage("Your password has been successfully reset. Redirecting to login page...");
                 setShowAlert(true);
-
-                // Redirect to login page after 3 seconds
+            
+                // ✅ Redirect to login page after 3 seconds
                 setTimeout(() => {
-                    navigate("/login"); // Replace '/login' with the actual path to your login page
+                    navigate("/login");
                 }, 3000);
             } else {
                  setErrors(
@@ -88,7 +88,6 @@ const StudentResetPassword = () => {
         } finally {
              setLoading(false);
         }
-
     };
 
 

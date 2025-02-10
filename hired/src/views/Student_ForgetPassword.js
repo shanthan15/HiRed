@@ -9,7 +9,7 @@ const StudentForgetPassword = () => {
     const [error, setError] = useState('');
     const [message, setMessage] = useState('');
     const [loading, setLoading] = useState(false);
-     const [setShowAlert] = useState(false);
+    const [showAlert, setShowAlert] = useState(false);
     const [alertMessage, setAlertMessage] = useState('');
     const [alertType, setAlertType] = useState('');
 
@@ -39,7 +39,7 @@ const StudentForgetPassword = () => {
 
         setLoading(true);
         try {
-           const response = await axios.post('/api/forgot-password', { email });
+           const response = await axios.post('http://localhost:3001/forget-password', { email });
             if (response.data.success) {
               setAlertType('success');
                 setAlertMessage('If an account exists with this email address, a password reset link has been sent.');

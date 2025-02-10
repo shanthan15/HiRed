@@ -106,6 +106,7 @@ const Univloginsignup = () => {
 
       setTimeout(() => {
         setShowSuccessModal(false);
+        navigate("/dashboard");
       }, 2000);
     } catch (error) {
       console.error("Signup error:", error);
@@ -117,6 +118,7 @@ const Univloginsignup = () => {
 
   const handleSignInSubmit = async (e) => {
     e.preventDefault();
+  
     let validate = true;
 
     if (!validateEmail(signInEmail)) {
@@ -137,52 +139,16 @@ const Univloginsignup = () => {
       return;
     }
 
-    try {
-      // Check if email exists first
-      const emailCheckResponse = await axios.post("http://localhost:3001/check-email", {
-        email: signInEmail,
-      });
-    
-      if (emailCheckResponse.data.exists) {
-        // Email exists, proceed with login
-        try {
-          const response = await axios.post(
-            "http://localhost:3001/university-login",
-            {
-              email: signInEmail,
-              password: signInPassword,
-            }
-          );
-          console.log(response.data); // Log the entire response data
-    
-          const token = response.data.token;
-    
-          if (token) {
-            localStorage.setItem("token", token);
-    
-            navigate("/dashboard");
-          } else {
-            console.error("No token received after login.");
-            // Optionally, set an error state to display to the user.
-            setSignInPasswordError("Login failed. No token received.");
-          }
-        } catch (loginError) {
-          console.error("Signin error:", loginError);
-          if (loginError.response) {
-            console.error("Signin error data:", loginError.response.data);
-            setSignInPasswordError(loginError.response.data.message || "Login failed.");
-          } else {
-            setSignInPasswordError("Network error. Please try again.");
-          }
-        }
-      } else {
-        setSignInEmailError("Email does not exist.");
-      }
-    } catch (emailCheckError) {
-      console.error("Email check error:", emailCheckError);
-      setSignInEmailError("Error checking email. Please try again.");
-    }
-    };
+    axios.post("http://localhost:3001/university-login", { email: signInEmail, password: signInPassword })
+      .then((result) => {
+        navigate("/dashboard");
+        console.log(result)})
+      .catch((error) => console.log(error));
+
+    // if (validateEmail(signInEmail) && validatePassword(signInPassword)) {
+    //   alert('Sign-in successful!');
+    // }
+  };
 
   const handleResize = () => {
     const content = document.getElementById("content");
@@ -306,6 +272,7 @@ const Univloginsignup = () => {
                   placeholder="Email"
                   className="form-control border border-gray-300"
                   value={signInEmail}
+                  name="email"
                   onChange={(e) => setSignInEmail(e.target.value)}
                 />
               </div>
@@ -325,6 +292,7 @@ const Univloginsignup = () => {
                   placeholder="Password"
                   className="form-control border border-gray-300"
                   value={signInPassword}
+                  name="password"
                   onChange={(e) => setSignInPassword(e.target.value)}
                 />
                 {signInPasswordError && (
@@ -349,11 +317,7 @@ const Univloginsignup = () => {
               </div>
               <div className="forgot">
                 <small>
-                  <a
-                    className="text-danger"
-                    onClick={handleForgotPassword}
-                    style={{ cursor: "pointer" }}
-                  >
+                  <a onClick={handleForgotPassword}>
                     Forgot Password?
                   </a>
                 </small>
