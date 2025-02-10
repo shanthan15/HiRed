@@ -15,7 +15,7 @@ const Sidebar = () => {
               </NavLink>
             </li>
             <li>
-              <NavLink to="/dashboard/job-list" className={({ isActive }) => (isActive ? "active" : "")}>
+              <NavLink to="/job-list" className={({ isActive }) => (isActive ? "active" : "")}>
                 <FaList /> Job List
               </NavLink>
             </li>
