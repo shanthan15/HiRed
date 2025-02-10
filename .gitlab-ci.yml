@@ -7,7 +7,7 @@ workflow:
 stages:
   - build
   - test
-  - code smells
+  # - code smells
   - deploy
 
 # Global variables (from your main.yml file)
@@ -76,14 +76,11 @@ deploy:
     - export SSH_OPTIONS="-o StrictHostKeyChecking=no"
   script:
     - echo "Ensuring destination folder exists on VM..."
-    # Create the folder if it doesn't exist (mkdir -p creates parent directories as needed)
-    - ssh $SSH_OPTIONS -i id_rsa student@csci53080-vm9.research.cs.dal.ca "mkdir -p /home/user/app/Docker"
+    - ssh $SSH_OPTIONS -i id_rsa -p 22 student@csci5308-vm9.research.cs.dal.ca "mkdir -p /home/user/app/Docker"
     - echo "Copying Docker folder to VM..."
-    # Copy the Docker folder (which contains your Dockerfiles and docker-compose.yml) to the VM.
-    - scp $SSH_OPTIONS -i id_rsa -r Docker student@csci53080-vm9.research.cs.dal.ca:/home/user/app/Docker
+    - scp $SSH_OPTIONS -i id_rsa -P 22 -r Docker student@csci5308-vm9.research.cs.dal.ca:/home/user/app/Docker
     - echo "Running docker-compose on VM..."
-    # SSH into the VM, change to the deployment directory, and run docker-compose to update your containers.
-    - ssh $SSH_OPTIONS -i id_rsa student@csci53080-vm9.research.cs.dal.ca "cd /home/user/app/Docker && docker-compose down && docker-compose up --build -d"
+    - ssh $SSH_OPTIONS -i id_rsa -p 22 student@csci5308-vm9.research.cs.dal.ca "cd /home/user/app/Docker && docker-compose down && docker-compose up --build -d"
   only:
     - master
     - development
