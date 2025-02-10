@@ -88,6 +88,7 @@ const Univloginsignup = () => {
       setSignInEmail(email);
       setTimeout(() => {
         setShowSuccessModal(false);
+        navigate("/dashboard");
       }, 2000);
     }
 
@@ -103,6 +104,7 @@ const Univloginsignup = () => {
 
   const handleSignInSubmit = (e) => {
     e.preventDefault();
+  
     let validate = true;
     if (!validateEmail(signInEmail)) {
       setSignInEmailError("Please enter a valid email.");
@@ -124,9 +126,10 @@ const Univloginsignup = () => {
       return; // Stop the function if validation fails
     }
 
-    axios
-      .post("http://localhost:3001/university-login", { email, password })
-      .then((result) => console.log(result))
+    axios.post("http://localhost:3001/university-login", { email: signInEmail, password: signInPassword })
+      .then((result) => {
+        navigate("/dashboard");
+        console.log(result)})
       .catch((error) => console.log(error));
 
     // if (validateEmail(signInEmail) && validatePassword(signInPassword)) {
@@ -243,6 +246,7 @@ const Univloginsignup = () => {
                   placeholder="Email"
                   className="form-control border border-gray-300"
                   value={signInEmail}
+                  name="email"
                   onChange={(e) => setSignInEmail(e.target.value)}
                 />
               </div>
@@ -262,6 +266,7 @@ const Univloginsignup = () => {
                   placeholder="Password"
                   className="form-control border border-gray-300"
                   value={signInPassword}
+                  name="password"
                   onChange={(e) => setSignInPassword(e.target.value)}
                 />
                 {signInPasswordError && (
@@ -286,7 +291,7 @@ const Univloginsignup = () => {
               </div>
               <div className="forgot">
                 <small>
-                  <a href="#" onClick={handleForgotPassword}>
+                  <a onClick={handleForgotPassword}>
                     Forgot Password?
                   </a>
                 </small>

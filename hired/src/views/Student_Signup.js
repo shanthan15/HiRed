@@ -1,8 +1,6 @@
 import React, { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import styles from "../styles/Student.module.css";
-import { signInWithPopup, GoogleAuthProvider } from "firebase/auth";
-import { auth } from "../firebase";
 import axios from "axios";
 import Alert from "../components/Alert";
 
@@ -108,63 +106,6 @@ const StudentSignup = () => {
     }
   };
 
-  const handleGoogleSignup = async () => {
-    setLoading(true);
-    setShowAlert(false); //clear previous alert
-    setAlertMessage("");
-    setAlertType("");
-    try {
-      const provider = new GoogleAuthProvider();
-      const result = await signInWithPopup(auth, provider);
-      const user = result.user;
-
-      const response = await axios.post("/api/google-signup", {
-        uid: user.uid,
-        email: user.email,
-        displayName: user.displayName,
-      });
-
-      if (response.status >= 200 && response.status < 300) {
-        setAlertType("success");
-        setAlertMessage(
-          response.data.message || "Signup Successful using Google"
-        );
-        setShowAlert(true);
-        console.log("Google Signup success:", response.data);
-        // Removed localStorage.setItem and token handling
-
-        setTimeout(() => navigate("/login"), 2000); // Redirect to login
-      } else {
-        setAlertType("error");
-        setAlertMessage(
-          response.data.message || "Google signup failed. Please try again."
-        );
-        setShowAlert(true);
-        console.log("Google Signup Failed:", response.data);
-      }
-    } catch (error) {
-      console.error("Error during google signup", error);
-      let errorMessage =
-        "An error occurred during Google signup. Please try again later.";
-      if (error.response) {
-        errorMessage =
-          error.response.data.message ||
-          `Google signup failed with status: ${error.response.status}`;
-      } else if (error.request) {
-        errorMessage =
-          "No response from server during Google signup. Please check your network.";
-      } else {
-        errorMessage = error.message;
-      }
-
-      setAlertType("error");
-      setAlertMessage(errorMessage);
-      setShowAlert(true);
-    } finally {
-      setLoading(false);
-    }
-  };
-
   return (
     <div className={styles.wrapper}>
       <div className={styles.container} style={{ maxWidth: '800px' }}>
@@ -226,14 +167,13 @@ const StudentSignup = () => {
           </button>
         </form>
         <div className={styles["google-login"]}>
-          <button
-            type="button"
+          <a href="http://localhost:3001/auth/google"
             className={styles["common-button"]}
-            onClick={handleGoogleSignup}
+            // onClick={handleGoogleSignup}
             disabled={loading}
           >
             {loading ? "Loading..." : "Continue with Google"}
-          </button>
+          </a>
         </div>
         <div className={styles["login-link"]}>
           <p>

@@ -13,6 +13,7 @@ import path from "path";
 import { fileURLToPath } from "url";
 import nodemailer from "nodemailer";
 import { request } from "http";
+import { error } from "console";
 
 dotenv.config();
 
@@ -52,6 +53,33 @@ passport.use(new GoogleStrategy({
         if (!user) {
             // Create a new user if they don’t exist
             user = await UniversityModel.create({
+                name: profile.displayName,
+                email: profile.emails[0].value,
+                googleId: profile.id, // Store Google ID
+                password: null // No password needed for Google users
+            });
+        }
+
+        return done(null, user);
+    } catch (err) {
+        return done(err, null);
+    }
+  }
+));
+
+passport.use(new GoogleStrategy({
+    clientID: google_client_id,
+    clientSecret: google_secret_key,
+    callbackURL: "/student/auth/google/callback"
+  },
+  async (accessToken, refreshToken, profile, done) => {
+    try {
+        // Check if the user already exists in the database
+        let user = await StudentModel.findOne({ email: profile.emails[0].value });
+
+        if (!user) {
+            // Create a new user if they don’t exist
+            user = await StudentModel.create({
                 name: profile.displayName,
                 email: profile.emails[0].value,
                 googleId: profile.id, // Store Google ID
@@ -124,6 +152,19 @@ app.get('/auth/google/callback',
     }
   );
 
+app.get('/student/auth/google/callback', 
+    passport.authenticate('google', { failureRedirect: '/' }),
+    async (req, res) => {
+        console.log("User from Google Auth:", req.user);
+        if (!req.user) {
+            return res.status(401).json({ message: "Google authentication failed" });
+        }
+        // Generate JWT token
+        const token = jwt.sign({ id: req.user._id, email: req.user.email }, process.env.SECRET_KEY, { expiresIn: "1h" });
+        res.redirect(`http://localhost:3001/dashboard?token=${token}`);
+    }
+  );
+
 app.get("/", (req, res) => {
     res.sendFile(path.join(__dirname, "../hired/build", "index.html"))
 });
@@ -136,19 +177,85 @@ app.get("/signup", (req, res) => {
     res.sendFile(path.join(__dirname , "../hired/build", "index.html"));
 });
 
-app.get("/reset-password", (req, res) => {
+app.get("/reset-password", verifyToken, (req, res) => {
     res.sendFile(path.join(__dirname , "../hired/build", "index.html"));
+});
+
+app.post("/reset-password", async (req, res) => {
+    const token = req.body.token || req.query.token;
+    const { newPassword } = req.body;
+
+    if (!token) {
+        return res.status(400).json({ message: "Token is required" });
+    }
+
+    try {
+        // Verify the token
+        const decoded = jwt.verify(token, process.env.SECRET_KEY);
+        const userEmail = decoded.email;
+
+        // Hash the new password
+        const hashedPassword = await bcrypt.hash(newPassword, 10);
+
+        // Update the password in the database
+        await StudentModel.findOneAndUpdate({ email: userEmail }, { password: hashedPassword });
+
+        res.json({ message: "Password has been reset successfully!" });
+    } catch (error) {
+        console.error("Error resetting password:", error);
+        res.status(400).json({ message: "Invalid or expired token" });
+    }
 });
 
 app.get("/forget-password", (req, res) => {
     res.sendFile(path.join(__dirname , "../hired/build", "index.html"));
 });
 
+app.post("/forget-password", async (req, res) => {
+    const {email} = req.body;
+    console.log(email)
+    try{
+        const student = await StudentModel.findOne({email: email});
+        if(!student){
+            return res.status(404).json({
+                message: "The email ID is not registered with us!"
+            });
+        }
+
+        const token = jwt.sign({
+            email: student.email
+        }, process.env.SECRET_KEY, {expiresIn: "15m"});
+
+        // sending an email logic
+        var mailOptions = {
+            from: process.env.EMAIL,
+            to: email,
+            subject: 'OTP for password reset',
+            text: `You can reset the password at http://localhost:3001/reset-password?token=${token}`
+        };
+
+        transporter.sendMail(mailOptions, function(error, info){
+            if(error){
+                console.log(error);
+            } else {
+                res.status(200).json({
+                    message: "A recovery email has been sent to your email."
+                });
+            }
+        }); 
+    } catch (error) {
+        console.log("Error in password:", error);
+        res.status(500).json({
+            message: "Internal Server Error"
+        })
+    }
+});
+
 app.get("/resetpassword", verifyToken, (req, res) => {
     res.sendFile(path.join(__dirname , "../hired/build", "index.html"));
 });
 
-app.post("/resetpassword", async(req, res) => {
+app.post("/resetpassword", async (req, res) => {
     const token = req.body.token || req.query.token;
     const { newPassword } = req.body;
 
@@ -213,7 +320,7 @@ app.post("/university-reset-password", async (req, res) => {
 });
 
 app.get("/dashboard", verifyToken, (req, res) => {
-    res.sendFile(path.join(__dirname + "../hired/build", "index.html"));
+    res.sendFile(path.join(__dirname , "../hired/build", "index.html"));
 });
 
 app.post("/university-signup", async (req, res) => {
@@ -257,6 +364,8 @@ app.post("/university-signup", async (req, res) => {
 // University Login (Verify password using bcrypt)
 app.post("/university-login", async (req, res) => {
     const { email, password } = req.body;
+    console.log(email);
+    console.log(password);
 
     try {
         const user = await UniversityModel.findOne({ email });
@@ -267,7 +376,75 @@ app.post("/university-login", async (req, res) => {
         // Compare entered password with hashed password in DB
         const isMatch = await bcrypt.compare(password, user.password);
         if (!isMatch) {
+            console.log("Password is not matching!");
             return res.status(401).json({ message: "Incorrect password" });
+        }
+
+        console.log("Password is matching!");
+
+        // Generate JWT token
+        const token = jwt.sign({ id: user._id, email: user.email }, process.env.SECRET_KEY, {
+            expiresIn: "1h",
+        });
+        res.json({ message: "Login successful", token, user });
+    } catch (err) {
+        console.error(err);
+        return res.status(500).json({ message: "Internal server error" });
+    }
+});
+
+app.post("/student-signup", async (req, res) => {
+    try{
+        const name = req.body.name;
+        const password = req.body.password;
+        const email = req.body.email;
+
+        const isAlreadyRegistered = await StudentModel.findOne({email});
+
+        if(isAlreadyRegistered){
+            return res.status(400).json({
+                message: "Email already registered!"
+            });
+        }
+        const salt = await bcrypt.genSalt(10);
+        const hashedPassword = await bcrypt.hash(password, salt);
+
+        const student = new StudentModel({name, email, password: hashedPassword});
+        await student.save();
+
+        const token = jwt.sign({
+            id: student._id, email: student.email
+        }, process.env.SECRET_KEY, {
+            expiresIn: "1h"
+        });
+
+        res.json({
+            message: "Student registered successfully!",
+            student,
+            token
+        });
+    } catch (err){
+        console.log(err);
+        res.status(500, json({
+            message: "Error signing up", error: err.message
+        }));
+    }
+});
+
+app.post("/student-login", async (req, res) => {
+    const email = req.body.email;
+    const password = req.body.password;
+
+    try{
+        const user = await StudentModel.findOne({email});
+        if(!user){
+            return res.status(404).json({message: "User not found!"});
+        }
+
+        const isMatch = await bcrypt.compare(password, user.password);
+        if(!isMatch){
+            console.log("Password is not matching!");
+            return res.status(401).json({message: "Incorrect password"});
         }
 
         // Generate JWT token
@@ -275,16 +452,11 @@ app.post("/university-login", async (req, res) => {
             expiresIn: "1h",
         });
 
-        return res.json({ message: "Login successful", token, user });
-    } catch (err) {
+        res.json({ message: "Login successful", token, user });
+    } catch(err) {
         console.error(err);
-        return res.status(500).json({ message: "Internal server error" });
+        return res.status(500). json({message: "Internal server error"});
     }
-});
-
-// Protected Route
-app.get("/dashboard", verifyToken, (req, res) => {
-    res.json({ message: `Welcome to the dashboard, ${req.user.email}` });
 });
 
 // Logout
@@ -292,32 +464,6 @@ app.get('/logout', (req, res) => {
   req.logout(() => {
     res.redirect('/');
   });
-});
-
-app.post("/student-signup", async (req, res) => {
-    try{
-        const student = await StudentModel.create(req.body);
-        console.log(req.body);
-        const student_token = jwt.sign({
-            id: student._id,
-            email: student.email}, session_secret, 
-        {expiresIn: "1h"});
-
-        res.json({
-            message: "Student successfully registered!",
-            student,
-            student_token
-        });
-    } catch (err) {
-        res.status(500).json({
-            message: "Error Signing Up",
-            error: err.message
-        });
-    }
-});
-
-app.post("/student-login", (req, res) => {
-    
 });
 
 app.listen(PORT, () => {
