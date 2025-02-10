@@ -76,9 +76,8 @@ const App = () => {
             </DashboardLayout>
           } 
         />
-        <Route path="/company/" element={<CompanyDashboard />} />
-        {/* 404 Route */}
-
+      
+      <Route path="/company/" element={<CompanyDashboard />} />
         <Route path="/signup" element={<Student_Signup />} /> 
         <Route path="/login" element={<Student_Login />} /> 
         <Route path="/forget-password" element={<Student_ForgetPassword />} /> 

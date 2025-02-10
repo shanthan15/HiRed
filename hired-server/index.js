@@ -1,6 +1,6 @@
 import express from "express";
 import cors from "cors";
-import dotenv from 'dotenv';
+import dotenv from "dotenv";
 import mongoose from "mongoose";
 import UniversityModel from "./models/University.js";
 import jwt from "jsonwebtoken";
@@ -8,6 +8,7 @@ import bcrypt from "bcrypt";
 import session from "express-session";
 import passport from "passport";
 import GoogleStrategy from "passport-google-oauth20";
+import JobModel from "./models/Job.js";
 import StudentModel from "./models/Students.js";
 import path from "path";
 import { fileURLToPath } from "url";
@@ -18,54 +19,63 @@ import { error } from "console";
 dotenv.config();
 
 const app = express();
-const PORT = process.env.PORT;
+const PORT = process.env.PORT || 3001; // Use a default port if not in .env
 const DBURL = process.env.DBURL;
 const session_secret = process.env.SECRET_KEY;
 const google_client_id = process.env.GOOGLE_CLIENT_ID;
 const google_secret_key = process.env.GOOGLE_CLIENT_SECRET;
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
 
 // middlerwares
 // covert the data to json format
 app.use(express.json());
-app.use(cors());
-app.use(session({ secret: session_secret, resave: false, saveUninitialized: true }));
+app.use(
+  cors({
+    origin: "http://localhost:3000", // Replace with your frontend's origin
+    credentials: true, // If you're using cookies for authentication
+  })
+);
+app.use(
+  session({ secret: session_secret, resave: false, saveUninitialized: true })
+);
 app.use(passport.initialize());
 app.use(passport.session());
-app.use(express.static(path.join(__dirname, '../hired/build')));
 
 // Serialize and Deserialize user
 passport.serializeUser((user, done) => done(null, user));
 passport.deserializeUser((obj, done) => done(null, obj));
 
 // Google OAuth Strategy
-passport.use(new GoogleStrategy({
-    clientID: google_client_id,
-    clientSecret: google_secret_key,
-    callbackURL: "/auth/google/callback"
-  },
-  async (accessToken, refreshToken, profile, done) => {
-    try {
+passport.use(
+  new GoogleStrategy(
+    {
+      clientID: google_client_id,
+      clientSecret: google_secret_key,
+      callbackURL: "/auth/google/callback",
+    },
+    async (accessToken, refreshToken, profile, done) => {
+      try {
         // Check if the user already exists in the database
-        let user = await UniversityModel.findOne({ email: profile.emails[0].value });
+        let user = await UniversityModel.findOne({
+          email: profile.emails[0].value,
+        });
 
         if (!user) {
-            // Create a new user if they don’t exist
-            user = await UniversityModel.create({
-                name: profile.displayName,
-                email: profile.emails[0].value,
-                googleId: profile.id, // Store Google ID
-                password: null // No password needed for Google users
-            });
+          // Create a new user if they don’t exist
+          user = await UniversityModel.create({
+            name: profile.displayName,
+            email: profile.emails[0].value,
+            googleId: profile.id, // Store Google ID
+            password: null, // No password needed for Google users
+          });
         }
 
         return done(null, user);
-    } catch (err) {
+      } catch (err) {
         return done(err, null);
+      }
     }
-  }
-));
+  )
+);
 
 passport.use(new GoogleStrategy({
     clientID: google_client_id,
@@ -96,34 +106,37 @@ passport.use(new GoogleStrategy({
 
 // Middleware for authentication
 const verifyToken = (req, res, next) => {
-    let token = req.headers["authorization"];
+  let token = req.headers["authorization"];
 
-    // Check if token is in URL (fallback)
-    if (!token && req.query.token) {
-        token = `Bearer ${req.query.token}`;
+  // Check if token is in URL (fallback)
+  if (!token && req.query.token) {
+    token = `Bearer ${req.query.token}`;
+  }
+
+  if (!token || !token.startsWith("Bearer")) {
+    return res
+      .status(403)
+      .json({ message: "Access denied, no token provided" });
+  }
+
+  token = token.split(" ")[1]; // Extract token after "Bearer "
+
+  jwt.verify(token, process.env.SECRET_KEY, (err, decoded) => {
+    if (err) {
+      return res.status(401).json({ message: "Invalid token" });
     }
-
-    if (!token || !token.startsWith("Bearer")) {
-        return res.status(403).json({ message: "Access denied, no token provided" });
-    }
-
-    token = token.split(" ")[1]; // Extract token after "Bearer "
-    
-    jwt.verify(token, process.env.SECRET_KEY, (err, decoded) => {
-        if (err) {
-            return res.status(401).json({ message: "Invalid token" });
-        }
-        req.user = decoded;
-        next();
-    });
+    req.user = decoded;
+    next();
+  });
 };
 
 // create connection
-mongoose.connect(DBURL)
+mongoose
+  .connect(DBURL)
   .then(() => {
     console.log("Connected to MongoDB successfully!");
   })
-  .catch(err => {
+  .catch((err) => {
     console.error("MongoDB connection error:", err);
   });
 
@@ -137,20 +150,28 @@ var transporter = nodemailer.createTransport({
 });
 
 // Google Auth Route
-app.get('/auth/google', passport.authenticate('google', { scope: ['profile', 'email'] }));
+app.get(
+  "/auth/google",
+  passport.authenticate("google", { scope: ["profile", "email"] })
+);
 
-app.get('/auth/google/callback', 
-    passport.authenticate('google', { failureRedirect: '/' }),
-    async (req, res) => {
-        console.log("User from Google Auth:", req.user);
-        if (!req.user) {
-            return res.status(401).json({ message: "Google authentication failed" });
-        }
-        // Generate JWT token
-        const token = jwt.sign({ id: req.user._id, email: req.user.email }, process.env.SECRET_KEY, { expiresIn: "1h" });
-        res.redirect(`http://localhost:3001/dashboard?token=${token}`);
+app.get(
+  "/auth/google/callback",
+  passport.authenticate("google", { failureRedirect: "/" }),
+  async (req, res) => {
+    console.log("User from Google Auth:", req.user);
+    if (!req.user) {
+      return res.status(401).json({ message: "Google authentication failed" });
     }
-  );
+    // Generate JWT token
+    const token = jwt.sign(
+      { id: req.user._id, email: req.user.email },
+      process.env.SECRET_KEY,
+      { expiresIn: "1h" }
+    );
+    res.redirect(`http://localhost:3000/dashboard?token=${token}`); //Frontend is 3000 not 3001
+  }
+);
 
 app.get('/student/auth/google/callback', 
     passport.authenticate('google', { failureRedirect: '/' }),
@@ -343,22 +364,31 @@ app.post("/university-signup", async (req, res) => {
         const university = new UniversityModel({name, email, password: hashedPassword});
         await university.save();
 
-        // Generate JWT token for the newly registered university
-        const token = jwt.sign(
-            { id: university._id, email: university.email },
-            process.env.SECRET_KEY, // Ensure SECRET_KEY is set in your .env file
-            { expiresIn: "1h" }
-        );
+    // Hash the password
+    const hashedPassword = await bcrypt.hash(password, 10);
 
-        res.json({ 
-            message: "University registered successfully!", 
-            university, 
-            token 
-        });
-    } catch (err) {
-        console.error(err);
-        res.status(500).json({ message: "Error signing up", error: err.message });
-    }
+    const university = await UniversityModel.create({
+      name,
+      email,
+      password: hashedPassword, // Store the hashed password
+    });
+
+    // Generate JWT token for the newly registered university
+    const token = jwt.sign(
+      { id: university._id, email: university.email },
+      process.env.SECRET_KEY, // Ensure SECRET_KEY is set in your .env file
+      { expiresIn: "1h" }
+    );
+
+    res.json({
+      message: "University registered successfully!",
+      university,
+      token,
+    });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ message: "Error signing up", error: err.message });
+  }
 });
 
 // University Login (Verify password using bcrypt)
@@ -457,15 +487,36 @@ app.post("/student-login", async (req, res) => {
         console.error(err);
         return res.status(500). json({message: "Internal server error"});
     }
+
+    // Compare entered password with hashed password in DB
+    const isMatch = await bcrypt.compare(password, user.password);
+    if (!isMatch) {
+      return res.status(401).json({ message: "Incorrect password" });
+    }
+
+    // Generate JWT token
+    const token = jwt.sign(
+      { id: user._id, email: user.email },
+      process.env.SECRET_KEY,
+      {
+        expiresIn: "1h",
+      }
+    );
+
+    return res.json({ message: "Login successful", token });
+  } catch (err) {
+    console.error(err);
+    return res.status(500).json({ message: "Internal server error" });
+  }
 });
 
 // Logout
-app.get('/logout', (req, res) => {
+app.get("/logout", (req, res) => {
   req.logout(() => {
-    res.redirect('/');
+    res.redirect("/");
   });
 });
 
 app.listen(PORT, () => {
-    console.log(`Server is running on ${PORT}.`)
+  console.log(`Server is running on ${PORT}.`);
 });
