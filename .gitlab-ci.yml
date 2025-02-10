@@ -65,7 +65,6 @@ deploy:
   dependencies:
     - build
     - test
-    - sonarqube
   image: alpine:latest
   before_script:
     # Install OpenSSH client on Alpine Linux
