@@ -67,19 +67,13 @@ deploy:
     - test
   image: alpine:latest
   before_script:
-    # Install OpenSSH client on Alpine Linux
     - apk add --no-cache openssh-client
-    # Write the SSH private key from CI/CD variable into a file
     - echo "$SSH_PRIVATE_KEY" > id_rsa
     - chmod 600 id_rsa
-    # Optionally disable strict host key checking (for simplicity)
     - export SSH_OPTIONS="-o StrictHostKeyChecking=no"
   script:
-    - echo "Ensuring destination folder exists on VM..."
     - ssh $SSH_OPTIONS -i id_rsa -p 22 student@csci5308-vm9.research.cs.dal.ca "mkdir -p /home/user/app/Docker"
-    - echo "Copying Docker folder to VM..."
     - scp $SSH_OPTIONS -i id_rsa -P 22 -r Docker student@csci5308-vm9.research.cs.dal.ca:/home/user/app/Docker
-    - echo "Running docker-compose on VM..."
     - ssh $SSH_OPTIONS -i id_rsa -p 22 student@csci5308-vm9.research.cs.dal.ca "cd /home/user/app/Docker && docker-compose down && docker-compose up --build -d"
   only:
     - master
