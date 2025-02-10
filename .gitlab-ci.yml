@@ -88,3 +88,4 @@ deploy:
   only:
     - master
     - development
+    - PP-feature/32
