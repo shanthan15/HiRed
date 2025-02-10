@@ -104,10 +104,9 @@ const Univloginsignup = () => {
       setIsRegisterActive(false); // Switch to sign-in panel
       setSignInEmail(email); //Pre-populate sign-in email
 
-      setTimeout(() => {
+    
         setShowSuccessModal(false);
         navigate("/dashboard");
-      }, 2000);
     } catch (error) {
       console.error("Signup error:", error);
       if (error.response) {
@@ -286,7 +285,7 @@ const Univloginsignup = () => {
                   </small>
                 )}
               </div>
-              <div className="input-group d-flex align-items-center">
+              {/* <div className="input-group d-flex align-items-center">
                 <div className="form-check me-2">
                   <input type="checkbox" className="form-check-input" />
                 </div>
@@ -296,7 +295,7 @@ const Univloginsignup = () => {
                 >
                   <small>Remember Me</small>
                 </label>
-              </div>
+              </div> */}
               <div className="forgot">
                 <small>
                   <a onClick={handleForgotPassword}>
