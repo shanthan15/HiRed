@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useState, useEffect } from "react";
 import axios from "axios";
 import { useNavigate } from "react-router-dom";
 
@@ -19,18 +19,24 @@ const Univloginsignup = () => {
   const [isRegisterActive, setIsRegisterActive] = useState(false);
   const [showSuccessModal, setShowSuccessModal] = useState(false);
   const navigate = useNavigate();
+
   const handleForgotPassword = () => {
     setShowModal(true);
   };
   const handleStudentLogin = () => {
     navigate("/login");
   };
+
   const validateEmail = (email) => {
     const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     return re.test(String(email).toLowerCase());
   };
 
   const validatePassword = (password) => {
+    return password.length >= 6; // Minimum length for login
+  };
+
+  const validateRegisterPassword = (password) => {
     const re =
       /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/;
     return re.test(password);
@@ -57,7 +63,7 @@ const Univloginsignup = () => {
     }
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
 
     let valid = true;
@@ -69,7 +75,7 @@ const Univloginsignup = () => {
       setEmailError("");
     }
 
-    if (!validatePassword(password)) {
+    if (!validateRegisterPassword(password)) {
       setPasswordError(
         "Password must be at least 8 characters long, contain one uppercase letter, one lowercase letter, one number, and one special character."
       );
@@ -82,26 +88,34 @@ const Univloginsignup = () => {
       return; // Stop the function if validation fails
     }
 
-    if (validateEmail(email) && validatePassword(password)) {
-      setShowSuccessModal(true);
-      setIsRegisterActive(false);
-      setSignInEmail(email);
+    try {
+      const response = await axios.post(
+        "http://localhost:3001/university-signup",
+        {
+          name,
+          email,
+          password,
+        }
+      );
+
+      console.log(response.data); // Log the response from the server
+
+      setShowSuccessModal(true); // Show success modal
+      setIsRegisterActive(false); // Switch to sign-in panel
+      setSignInEmail(email); //Pre-populate sign-in email
+
       setTimeout(() => {
         setShowSuccessModal(false);
       }, 2000);
+    } catch (error) {
+      console.error("Signup error:", error);
+      if (error.response) {
+        console.error("Signup error data:", error.response.data);
+      }
     }
-
-    axios
-      .post("http://localhost:3001/university-signup", {
-        name,
-        email,
-        password,
-      })
-      .then((result) => console.log(result))
-      .catch((error) => console.log(error));
   };
 
-  const handleSignInSubmit = (e) => {
+  const handleSignInSubmit = async (e) => {
     e.preventDefault();
     let validate = true;
 
@@ -113,37 +127,62 @@ const Univloginsignup = () => {
     }
 
     if (!validatePassword(signInPassword)) {
-      setSignInPasswordError(
-        "Password must be at least 8 characters long, contain one uppercase letter, one lowercase letter, one number, and one special character."
-      );
+      setSignInPasswordError("Password must be at least 6 characters long");
       validate = false;
     } else {
       setSignInPasswordError("");
     }
 
     if (!validate) {
-      return; // Stop the function if validation fails
+      return;
     }
 
-    axios
-      .post("http://localhost:3001/check-email", { email: signInEmail })
-      .then((response) => {
-        if (response.data.exists) {
-          // Email exists, proceed with login
-          axios
-            .post("http://localhost:3001/university-login", {
+    try {
+      // Check if email exists first
+      const emailCheckResponse = await axios.post("http://localhost:3001/check-email", {
+        email: signInEmail,
+      });
+    
+      if (emailCheckResponse.data.exists) {
+        // Email exists, proceed with login
+        try {
+          const response = await axios.post(
+            "http://localhost:3001/university-login",
+            {
               email: signInEmail,
               password: signInPassword,
-            })
-            .then((result) => console.log(result))
-            .catch((error) => console.log(error));
-        } else {
-          // Email does not exist, show error message
-          setSignInEmailError("Email does not exist.");
+            }
+          );
+          console.log(response.data); // Log the entire response data
+    
+          const token = response.data.token;
+    
+          if (token) {
+            localStorage.setItem("token", token);
+    
+            navigate("/dashboard");
+          } else {
+            console.error("No token received after login.");
+            // Optionally, set an error state to display to the user.
+            setSignInPasswordError("Login failed. No token received.");
+          }
+        } catch (loginError) {
+          console.error("Signin error:", loginError);
+          if (loginError.response) {
+            console.error("Signin error data:", loginError.response.data);
+            setSignInPasswordError(loginError.response.data.message || "Login failed.");
+          } else {
+            setSignInPasswordError("Network error. Please try again.");
+          }
         }
-      })
-      .catch((error) => console.log(error));
-  };
+      } else {
+        setSignInEmailError("Email does not exist.");
+      }
+    } catch (emailCheckError) {
+      console.error("Email check error:", emailCheckError);
+      setSignInEmailError("Error checking email. Please try again.");
+    }
+    };
 
   const handleResize = () => {
     const content = document.getElementById("content");
