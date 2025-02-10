@@ -67,14 +67,12 @@ deploy:
     - test
   image: alpine:latest
   before_script:
-    - apk add --no-cache openssh-client
-    - echo "$SSH_PRIVATE_KEY" > id_rsa
-    - chmod 600 id_rsa
-    - export SSH_OPTIONS="-o StrictHostKeyChecking=no"
+    - apk add --no-cache openssh-client sshpass
   script:
-    - ssh $SSH_OPTIONS -i id_rsa -p 22 student@csci5308-vm9.research.cs.dal.ca "mkdir -p /home/user/app/Docker"
-    - scp $SSH_OPTIONS -i id_rsa -P 22 -r Docker student@csci5308-vm9.research.cs.dal.ca:/home/user/app/Docker
-    - ssh $SSH_OPTIONS -i id_rsa -p 22 student@csci5308-vm9.research.cs.dal.ca "cd /home/user/app/Docker && docker-compose down && docker-compose up --build -d"
+    - export SSH_OPTIONS="-o StrictHostKeyChecking=no"
+    - sshpass -p "$SSH_PASSWORD" ssh $SSH_OPTIONS -p 22 student@csci5308-vm9.research.cs.dal.ca "mkdir -p /home/user/app/Docker"
+    - sshpass -p "$SSH_PASSWORD" scp $SSH_OPTIONS -P 22 -r Docker student@csci5308-vm9.research.cs.dal.ca:/home/user/app/Docker
+    - sshpass -p "$SSH_PASSWORD" ssh $SSH_OPTIONS -p 22 student@csci5308-vm9.research.cs.dal.ca "cd /home/user/app/Docker && docker-compose down && docker-compose up --build -d"
   only:
     - master
     - development
