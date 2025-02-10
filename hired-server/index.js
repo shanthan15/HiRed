@@ -40,55 +40,47 @@ app.use(express.static(path.join(__dirname, '../hired/build')));
 passport.serializeUser((user, done) => done(null, user));
 passport.deserializeUser((obj, done) => done(null, obj));
 
-// Google OAuth Strategy
-passport.use(new GoogleStrategy({
-  clientID: google_client_id,
-  clientSecret: google_secret_key,
-  callbackURL: "/auth/google/callback"
-},
-async (accessToken, refreshToken, profile, done) => {
-  try {
-      console.log("Profile:", profile);
-      let user = await UniversityModel.findOne({ email: profile.emails[0].value });
+passport.use("university", new GoogleStrategy({
+    clientID: google_client_id,
+    clientSecret: google_secret_key,
+    callbackURL: "/auth/google/callback"
+  },
+  async (accessToken, refreshToken, profile, done) => {
+    try {
+        let user = await UniversityModel.findOne({ email: profile.emails[0].value });
 
-      if (!user) {
-          console.log("User not found, creating a new user...");
-          user = await UniversityModel.create({
-              name: profile.displayName,
-              email: profile.emails[0].value,
-              googleId: profile.id,
-              password: null // No password needed for Google users
-          });
-          console.log("User created:", user);
-      } else {
-          console.log("User already exists:", user);
-      }
+        if (!user) {
+            user = await UniversityModel.create({
+                name: profile.displayName,
+                email: profile.emails[0].value,
+                googleId: profile.id,
+                password: null
+            });
+        }
 
-      return done(null, user);
-  } catch (err) {
-      console.error("Error during user creation:", err);
-      return done(err, null);
+        return done(null, user);
+    } catch (err) {
+        return done(err, null);
+    }
   }
-}));
+));
 
-
-passport.use(new GoogleStrategy({
+// Google OAuth Strategy for Student
+passport.use("student", new GoogleStrategy({
     clientID: google_client_id,
     clientSecret: google_secret_key,
     callbackURL: "/student/auth/google/callback"
   },
   async (accessToken, refreshToken, profile, done) => {
     try {
-        // Check if the user already exists in the database
         let user = await StudentModel.findOne({ email: profile.emails[0].value });
 
         if (!user) {
-            // Create a new user if they don’t exist
             user = await StudentModel.create({
                 name: profile.displayName,
                 email: profile.emails[0].value,
-                googleId: profile.id, // Store Google ID
-                password: null // No password needed for Google users
+                googleId: profile.id,
+                password: null
             });
         }
 
@@ -142,10 +134,12 @@ var transporter = nodemailer.createTransport({
 });
 
 // Google Auth Route
-app.get('/auth/google', passport.authenticate('google', { scope: ['profile', 'email'] }));
+app.get('/auth/google', passport.authenticate('university', { scope: ['profile', 'email'] }));
+
+app.get('/student/auth/google', passport.authenticate('student', { scope: ['profile', 'email'] }));
 
 app.get('/auth/google/callback', 
-    passport.authenticate('google', { failureRedirect: '/' }),
+    passport.authenticate('university', { failureRedirect: '/' }),
     async (req, res) => {
         console.log("User from Google Auth:", req.user);
         if (!req.user) {
@@ -158,7 +152,7 @@ app.get('/auth/google/callback',
   );
 
 app.get('/student/auth/google/callback', 
-    passport.authenticate('google', { failureRedirect: '/' }),
+    passport.authenticate('student', { failureRedirect: '/' }),
     async (req, res) => {
         console.log("User from Google Auth:", req.user);
         if (!req.user) {
@@ -494,7 +488,9 @@ app.get("/jobs/:id", verifyToken, async (req, res) => {
 // POST a new job (Protected Route)
 app.post("/jobs", verifyToken, async (req, res) => {
   try {
+    console.log(r);
     const newJob = new JobModel(req.body);
+    console.log(newJob)
     const savedJob = await newJob.save();
     res
       .status(201)

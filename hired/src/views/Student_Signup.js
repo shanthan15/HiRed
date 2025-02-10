@@ -167,7 +167,7 @@ const StudentSignup = () => {
           </button>
         </form>
         <div className={styles["google-login"]}>
-          <a href="http://localhost:3001/auth/google"
+          <a href="http://localhost:3001/student/auth/google"
             className={styles["common-button"]}
             // onClick={handleGoogleSignup}
             disabled={loading}
