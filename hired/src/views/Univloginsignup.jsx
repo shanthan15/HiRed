@@ -235,28 +235,10 @@ const Univloginsignup = () => {
                 </button>
               </div>
               <div className="input-group">
-                <div
-                  className="btn google-btn fs-6 border-red-500 d-flex align-items-center justify-content-center"
-                  type="button"
-                  style={{
-                    backgroundColor: "white",
-                    color: "black",
-                    cursor: "pointer",
-                    transition: "transform 0.2s",
-                  }}
-                  onClick={() =>
-                    (window.location.href = "http://localhost:3001/auth/google")
-                  }
-                  onMouseEnter={(e) =>
-                    (e.currentTarget.style.transform = "scale(1.05)")
-                  }
-                  onMouseLeave={(e) =>
-                    (e.currentTarget.style.transform = "scale(1)")
-                  }
-                >
+                <a href="http://localhost:3001/auth/google">
                   <span className="google-icon me-2"></span> Continue with
                   Google
-                </div>
+                </a>
               </div>
             </form>
           </div>
@@ -328,28 +310,10 @@ const Univloginsignup = () => {
                 </button>
               </div>
               <div className="input-group">
-                <div
-                  className="btn google-btn fs-6 border-red-500 d-flex align-items-center justify-content-center"
-                  type="button"
-                  style={{
-                    backgroundColor: "white",
-                    color: "black",
-                    cursor: "pointer",
-                    transition: "transform 0.2s",
-                  }}
-                  onClick={() =>
-                    (window.location.href = "http://localhost:3001/auth/google")
-                  }
-                  onMouseEnter={(e) =>
-                    (e.currentTarget.style.transform = "scale(1.05)")
-                  }
-                  onMouseLeave={(e) =>
-                    (e.currentTarget.style.transform = "scale(1)")
-                  }
-                >
+              <a href="http://localhost:3001/auth/google">
                   <span className="google-icon me-2"></span> Continue with
                   Google
-                </div>
+                </a>
               </div>
             </form>
           </div>
