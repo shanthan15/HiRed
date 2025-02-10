@@ -1,6 +1,6 @@
 import express from "express";
 import cors from "cors";
-import dotenv from 'dotenv';
+import dotenv from "dotenv";
 import mongoose from "mongoose";
 import UniversityModel from "./models/University.js";
 import jwt from "jsonwebtoken";
@@ -8,206 +8,388 @@ import bcrypt from "bcrypt";
 import session from "express-session";
 import passport from "passport";
 import GoogleStrategy from "passport-google-oauth20";
+import JobModel from "./models/Job.js";
 import StudentModel from "./models/Students.js";
 import path from "path";
 import { fileURLToPath } from "url";
+import nodemailer from "nodemailer";
 
 dotenv.config();
 
 const app = express();
-const PORT = process.env.PORT;
+const PORT = process.env.PORT || 3001; // Use a default port if not in .env
 const DBURL = process.env.DBURL;
 const session_secret = process.env.SECRET_KEY;
 const google_client_id = process.env.GOOGLE_CLIENT_ID;
 const google_secret_key = process.env.GOOGLE_CLIENT_SECRET;
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
 
 // middlerwares
 // covert the data to json format
 app.use(express.json());
-app.use(cors());
-app.use(session({ secret: session_secret, resave: false, saveUninitialized: true }));
+app.use(
+  cors({
+    origin: "http://localhost:3000", // Replace with your frontend's origin
+    credentials: true, // If you're using cookies for authentication
+  })
+);
+app.use(
+  session({ secret: session_secret, resave: false, saveUninitialized: true })
+);
 app.use(passport.initialize());
 app.use(passport.session());
-app.use(express.static(path.join(__dirname, '../hired/build')));
 
 // Serialize and Deserialize user
 passport.serializeUser((user, done) => done(null, user));
 passport.deserializeUser((obj, done) => done(null, obj));
 
 // Google OAuth Strategy
-passport.use(new GoogleStrategy({
-    clientID: google_client_id,
-    clientSecret: google_secret_key,
-    callbackURL: "/auth/google/callback"
-  },
-  async (accessToken, refreshToken, profile, done) => {
-    try {
+passport.use(
+  new GoogleStrategy(
+    {
+      clientID: google_client_id,
+      clientSecret: google_secret_key,
+      callbackURL: "/auth/google/callback",
+    },
+    async (accessToken, refreshToken, profile, done) => {
+      try {
         // Check if the user already exists in the database
-        let user = await UniversityModel.findOne({ email: profile.emails[0].value });
+        let user = await UniversityModel.findOne({
+          email: profile.emails[0].value,
+        });
 
         if (!user) {
-            // Create a new user if they don’t exist
-            user = await UniversityModel.create({
-                name: profile.displayName,
-                email: profile.emails[0].value,
-                googleId: profile.id, // Store Google ID
-                password: null // No password needed for Google users
-            });
+          // Create a new user if they don’t exist
+          user = await UniversityModel.create({
+            name: profile.displayName,
+            email: profile.emails[0].value,
+            googleId: profile.id, // Store Google ID
+            password: null, // No password needed for Google users
+          });
         }
 
         return done(null, user);
-    } catch (err) {
+      } catch (err) {
         return done(err, null);
+      }
     }
-  }
-));
+  )
+);
 
 // Middleware for authentication
 const verifyToken = (req, res, next) => {
-    let token = req.headers["authorization"];
+  let token = req.headers["authorization"];
 
-    // Check if token is in URL (fallback)
-    if (!token && req.query.token) {
-        token = `Bearer ${req.query.token}`;
+  // Check if token is in URL (fallback)
+  if (!token && req.query.token) {
+    token = `Bearer ${req.query.token}`;
+  }
+
+  if (!token || !token.startsWith("Bearer")) {
+    return res
+      .status(403)
+      .json({ message: "Access denied, no token provided" });
+  }
+
+  token = token.split(" ")[1]; // Extract token after "Bearer "
+
+  jwt.verify(token, process.env.SECRET_KEY, (err, decoded) => {
+    if (err) {
+      return res.status(401).json({ message: "Invalid token" });
     }
-
-    if (!token || !token.startsWith("Bearer")) {
-        return res.status(403).json({ message: "Access denied, no token provided" });
-    }
-
-    token = token.split(" ")[1]; // Extract token after "Bearer "
-    
-    jwt.verify(token, process.env.SECRET_KEY, (err, decoded) => {
-        if (err) {
-            return res.status(401).json({ message: "Invalid token" });
-        }
-        req.user = decoded;
-        next();
-    });
+    req.user = decoded;
+    next();
+  });
 };
 
 // create connection
-mongoose.connect(DBURL)
+mongoose
+  .connect(DBURL)
   .then(() => {
     console.log("Connected to MongoDB successfully!");
   })
-  .catch(err => {
+  .catch((err) => {
     console.error("MongoDB connection error:", err);
   });
 
+// logic to send email
+var transporter = nodemailer.createTransport({
+    service: 'gmail',
+    auth: {
+        user: process.env.EMAIL,
+        pass: process.env.PASSWORD
+    }
+});
 
 // Google Auth Route
-app.get('/auth/google', passport.authenticate('google', { scope: ['profile', 'email'] }));
+app.get(
+  "/auth/google",
+  passport.authenticate("google", { scope: ["profile", "email"] })
+);
 
-app.get('/auth/google/callback', 
-    passport.authenticate('google', { failureRedirect: '/' }),
-    async (req, res) => {
-        console.log("User from Google Auth:", req.user);
-        if (!req.user) {
-            return res.status(401).json({ message: "Google authentication failed" });
-        }
-        // Generate JWT token
-        const token = jwt.sign({ id: req.user._id, email: req.user.email }, process.env.SECRET_KEY, { expiresIn: "1h" });
-        res.redirect(`http://localhost:3001/dashboard?token=${token}`);
+app.get(
+  "/auth/google/callback",
+  passport.authenticate("google", { failureRedirect: "/" }),
+  async (req, res) => {
+    console.log("User from Google Auth:", req.user);
+    if (!req.user) {
+      return res.status(401).json({ message: "Google authentication failed" });
     }
-  );
+    // Generate JWT token
+    const token = jwt.sign(
+      { id: req.user._id, email: req.user.email },
+      process.env.SECRET_KEY,
+      { expiresIn: "1h" }
+    );
+    res.redirect(`http://localhost:3000/dashboard?token=${token}`); //Frontend is 3000 not 3001
+  }
+);
 
-app.get("*", (req, res) => {
-    res.sendFile(path.join(__dirname, "../hired/build", "index.html"));
+app.get("/", (req, res) => {
+    res.sendFile(path.join(__dirname, "../hired/build", "index.html"))
+});
+
+app.get("/login", (req, res) => {
+    res.sendFile(path.join(__dirname, "../hired/build", "index.html"))
+});
+
+app.get("/signup", (req, res) => {
+    res.sendFile(path.join(__dirname , "../hired/build", "index.html"));
+});
+
+app.get("/reset-password", (req, res) => {
+    res.sendFile(path.join(__dirname , "../hired/build", "index.html"));
+});
+
+app.get("/forget-password", (req, res) => {
+    res.sendFile(path.join(__dirname , "../hired/build", "index.html"));
+});
+
+app.get("/resetpassword", verifyToken, (req, res) => {
+    res.sendFile(path.join(__dirname , "../hired/build", "index.html"));
+});
+
+app.post("/resetpassword", async(req, res) => {
+    const token = req.body.token || req.query.token;
+    const { newPassword } = req.body;
+
+    if (!token) {
+        return res.status(400).json({ message: "Token is required" });
+    }
+
+    try {
+        // Verify the token
+        const decoded = jwt.verify(token, process.env.SECRET_KEY);
+        const userEmail = decoded.email;
+
+        // Hash the new password
+        const hashedPassword = await bcrypt.hash(newPassword, 10);
+
+        // Update the password in the database
+        await UniversityModel.findOneAndUpdate({ email: userEmail }, { password: hashedPassword });
+
+        res.json({ message: "Password has been reset successfully!" });
+    } catch (error) {
+        console.error("Error resetting password:", error);
+        res.status(400).json({ message: "Invalid or expired token" });
+    }
+})
+app.post("/university-reset-password", async (req, res) => {
+    const {email} = req.body;
+    try{
+        const user = await UniversityModel.findOne({email: email});
+        if(!user){
+            return res.status(404).json({
+                message: "The email ID is not registered with us!"
+            });
+        }
+
+        const token = jwt.sign({
+            email: user.email
+        }, process.env.SECRET_KEY, {expiresIn: "15m"});
+
+        // sending an email logic
+        var mailOptions = {
+            from: process.env.EMAIL,
+            to: email,
+            subject: 'OTP for password reset',
+            text: `You can reset the password at http://localhost:3001/resetpassword?token=${token}`
+        };
+
+        transporter.sendMail(mailOptions, function(error, info){
+            if(error){
+                console.log(error);
+            } else {
+                res.status(200).json({
+                    message: "A recovery code has been sent to your email."
+                });
+            }
+        }); 
+    } catch (error) {
+        console.log("Error in password:", error);
+        res.status(500).json({
+            message: "Internal Server Error"
+        })
+    }
+});
+
+app.get("/dashboard", verifyToken, (req, res) => {
+    res.sendFile(path.join(__dirname + "../hired/build", "index.html"));
 });
 
 app.post("/university-signup", async (req, res) => {
-    try {
-        const university = await UniversityModel.create(req.body);
+  try {
+    const { name, email, password } = req.body; // Get password from the body
 
-        // Generate JWT token for the newly registered university
-        const token = jwt.sign(
-            { id: university._id, email: university.email },
-            process.env.SECRET_KEY, // Ensure SECRET_KEY is set in your .env file
-            { expiresIn: "1h" }
-        );
+    // Hash the password
+    const hashedPassword = await bcrypt.hash(password, 10);
 
-        res.json({ 
-            message: "University registered successfully!", 
-            university, 
-            token 
-        });
-    } catch (err) {
-        console.error(err);
-        res.status(500).json({ message: "Error signing up", error: err.message });
-    }
+    const university = await UniversityModel.create({
+      name,
+      email,
+      password: hashedPassword, // Store the hashed password
+    });
+
+    // Generate JWT token for the newly registered university
+    const token = jwt.sign(
+      { id: university._id, email: university.email },
+      process.env.SECRET_KEY, // Ensure SECRET_KEY is set in your .env file
+      { expiresIn: "1h" }
+    );
+
+    res.json({
+      message: "University registered successfully!",
+      university,
+      token,
+    });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ message: "Error signing up", error: err.message });
+  }
 });
 
 // University Login (Verify password using bcrypt)
 app.post("/university-login", async (req, res) => {
-    const { email, password } = req.body;
-    console.log(email)
-    console.log(password)
+  const { email, password } = req.body;
 
-    try {
-        const user = await UniversityModel.findOne({ email });
-        console.log(user)
-        if (!user) {
-            return res.status(404).json({ message: "User not found" });
-        }
-
-        // Compare entered password with hashed password in DB
-        const isMatch = await bcrypt.compare(password, user.password);
-        if (!isMatch) {
-            return res.status(401).json({ message: "Incorrect password" });
-        }
-
-        // Generate JWT token
-        const token = jwt.sign({ id: user._id, email: user.email }, process.env.SECRET_KEY, {
-            expiresIn: "1h",
-        });
-
-        return res.json({ message: "Login successful", token });
-    } catch (err) {
-        console.error(err);
-        return res.status(500).json({ message: "Internal server error" });
+  try {
+    const user = await UniversityModel.findOne({ email });
+    if (!user) {
+      return res.status(404).json({ message: "User not found" });
     }
+
+    // Compare entered password with hashed password in DB
+    const isMatch = await bcrypt.compare(password, user.password);
+    if (!isMatch) {
+      return res.status(401).json({ message: "Incorrect password" });
+    }
+
+    // Generate JWT token
+    const token = jwt.sign(
+      { id: user._id, email: user.email },
+      process.env.SECRET_KEY,
+      {
+        expiresIn: "1h",
+      }
+    );
+
+    return res.json({ message: "Login successful", token });
+  } catch (err) {
+    console.error(err);
+    return res.status(500).json({ message: "Internal server error" });
+  }
 });
 
 // Protected Route
 app.get("/dashboard", verifyToken, (req, res) => {
-    res.json({ message: `Welcome to the dashboard, ${req.user.email}` });
+  res.json({ message: `Welcome to the dashboard, ${req.user.email}` });
 });
 
 // Logout
-app.get('/logout', (req, res) => {
+app.get("/logout", (req, res) => {
   req.logout(() => {
-    res.redirect('/');
+    res.redirect("/");
   });
 });
 
-app.post("/student-signup", async (req, res) => {
-    try{
-        const student = await StudentModel.create(req.body);
-        const student_token = jwt.sign({
-            id: student._id,
-            email: student.email}, session_secret, 
-        {expiresIn: "1h"});
+app.post("/student-signup", (req, res) => {});
 
-        res.json({
-            message: "Student successfully registered!",
-            student,
-            student_token
-        });
-    } catch (err) {
-        res.status(500).json({
-            message: "Error Signing Up",
-            error: err.message
-        });
-    }
+app.post("/student-login", (req, res) => {});
+
+// app.use(verifyToken);
+
+// GET all jobs (Protected Route)
+app.get("/jobs", verifyToken, async (req, res) => {
+  try {
+    const jobs = await JobModel.find();
+    res.json(jobs);
+  } catch (err) {
+    console.error(err);
+    res
+      .status(500)
+      .json({ message: "Error fetching jobs", error: err.message });
+  }
 });
 
-app.post("/student-login", (req, res) => {
-    
+// GET a specific job by ID (Protected Route)
+app.get("/jobs/:id", verifyToken, async (req, res) => {
+  try {
+    const job = await JobModel.findById(req.params.id);
+    if (!job) {
+      return res.status(404).json({ message: "Job not found" });
+    }
+    res.json(job);
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ message: "Error fetching job", error: err.message });
+  }
+});
+
+// POST a new job (Protected Route)
+app.post("/jobs", verifyToken, async (req, res) => {
+  try {
+    const newJob = new JobModel(req.body);
+    const savedJob = await newJob.save();
+    res
+      .status(201)
+      .json({ message: "Job created successfully", job: savedJob });
+  } catch (err) {
+    console.error(err);
+    res.status(400).json({ message: "Error creating job", error: err.message });
+  }
+});
+
+// PUT (Update) a job (Protected Route)
+app.put("/jobs/:id", verifyToken, async (req, res) => {
+  try {
+    const updatedJob = await JobModel.findByIdAndUpdate(
+      req.params.id,
+      req.body,
+      { new: true }
+    );
+    if (!updatedJob) {
+      return res.status(404).json({ message: "Job not found" });
+    }
+    res.json({ message: "Job updated successfully", job: updatedJob });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ message: "Error updating job", error: err.message });
+  }
+});
+
+// DELETE a job (Protected Route)
+app.delete("/jobs/:id", verifyToken, async (req, res) => {
+  try {
+    const deletedJob = await JobModel.findByIdAndDelete(req.params.id);
+    if (!deletedJob) {
+      return res.status(404).json({ message: "Job not found" });
+    }
+    res.json({ message: "Job deleted successfully" });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ message: "Error deleting job", error: err.message });
+  }
 });
 
 app.listen(PORT, () => {
-    console.log(`Server is running on ${PORT}.`)
+  console.log(`Server is running on ${PORT}.`);
 });
