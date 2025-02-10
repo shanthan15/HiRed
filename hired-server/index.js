@@ -364,15 +364,6 @@ app.post("/university-signup", async (req, res) => {
         const university = new UniversityModel({name, email, password: hashedPassword});
         await university.save();
 
-    // Hash the password
-    const hashedPassword = await bcrypt.hash(password, 10);
-
-    const university = await UniversityModel.create({
-      name,
-      email,
-      password: hashedPassword, // Store the hashed password
-    });
-
     // Generate JWT token for the newly registered university
     const token = jwt.sign(
       { id: university._id, email: university.email },
@@ -487,27 +478,6 @@ app.post("/student-login", async (req, res) => {
         console.error(err);
         return res.status(500). json({message: "Internal server error"});
     }
-
-    // Compare entered password with hashed password in DB
-    const isMatch = await bcrypt.compare(password, user.password);
-    if (!isMatch) {
-      return res.status(401).json({ message: "Incorrect password" });
-    }
-
-    // Generate JWT token
-    const token = jwt.sign(
-      { id: user._id, email: user.email },
-      process.env.SECRET_KEY,
-      {
-        expiresIn: "1h",
-      }
-    );
-
-    return res.json({ message: "Login successful", token });
-  } catch (err) {
-    console.error(err);
-    return res.status(500).json({ message: "Internal server error" });
-  }
 });
 
 // Logout
