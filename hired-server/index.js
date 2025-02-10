@@ -183,8 +183,11 @@ app.get("/reset-password", verifyToken, (req, res) => {
 app.post("/reset-password", async (req, res) => {
     const token = req.body.token || req.query.token;
     const { newPassword } = req.body;
+    console.log(newPassword);
+    console.log(token);
 
     if (!token) {
+        console.log("token not found!");
         return res.status(400).json({ message: "Token is required" });
     }
 
@@ -192,6 +195,7 @@ app.post("/reset-password", async (req, res) => {
         // Verify the token
         const decoded = jwt.verify(token, process.env.SECRET_KEY);
         const userEmail = decoded.email;
+        console.log(userEmail);
 
         // Hash the new password
         const hashedPassword = await bcrypt.hash(newPassword, 10);
@@ -229,7 +233,7 @@ app.post("/forget-password", async (req, res) => {
         var mailOptions = {
             from: process.env.EMAIL,
             to: email,
-            subject: 'OTP for password reset',
+            subject: 'Link for reset password',
             text: `You can reset the password at http://localhost:3001/reset-password?token=${token}`
         };
 
@@ -278,7 +282,7 @@ app.post("/resetpassword", async (req, res) => {
         console.error("Error resetting password:", error);
         res.status(400).json({ message: "Invalid or expired token" });
     }
-})
+});
 app.post("/university-reset-password", async (req, res) => {
     const {email} = req.body;
     try{
@@ -297,7 +301,7 @@ app.post("/university-reset-password", async (req, res) => {
         var mailOptions = {
             from: process.env.EMAIL,
             to: email,
-            subject: 'OTP for password reset',
+            subject: 'Link for reset password',
             text: `You can reset the password at http://localhost:3001/resetpassword?token=${token}`
         };
 
@@ -363,8 +367,6 @@ app.post("/university-signup", async (req, res) => {
 // University Login (Verify password using bcrypt)
 app.post("/university-login", async (req, res) => {
     const { email, password } = req.body;
-    console.log(email);
-    console.log(password);
 
     try {
         const user = await UniversityModel.findOne({ email });
