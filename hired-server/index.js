@@ -183,11 +183,8 @@ app.get("/reset-password", verifyToken, (req, res) => {
 app.post("/reset-password", async (req, res) => {
     const token = req.body.token || req.query.token;
     const { newPassword } = req.body;
-    console.log(newPassword);
-    console.log(token);
 
     if (!token) {
-        console.log("token not found!");
         return res.status(400).json({ message: "Token is required" });
     }
 
@@ -195,7 +192,6 @@ app.post("/reset-password", async (req, res) => {
         // Verify the token
         const decoded = jwt.verify(token, process.env.SECRET_KEY);
         const userEmail = decoded.email;
-        console.log(userEmail);
 
         // Hash the new password
         const hashedPassword = await bcrypt.hash(newPassword, 10);
@@ -233,7 +229,7 @@ app.post("/forget-password", async (req, res) => {
         var mailOptions = {
             from: process.env.EMAIL,
             to: email,
-            subject: 'Link for reset password',
+            subject: 'OTP for password reset',
             text: `You can reset the password at http://localhost:3001/reset-password?token=${token}`
         };
 
