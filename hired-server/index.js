@@ -15,6 +15,7 @@ import nodemailer from "nodemailer";
 import { request } from "http";
 import { error } from "console";
 import JobModel from "./models/Job.js";
+import { resumeRoutes } from "./routes/resumeRoutes.js";
 
 dotenv.config();
 
@@ -537,6 +538,10 @@ app.get('/logout', (req, res) => {
     res.redirect('/');
   });
 });
+
+
+// Resume Routes
+app.use("/resumes", resumeRoutes);
 
 app.listen(PORT, () => {
     console.log(`Server is running on ${PORT}.`)
