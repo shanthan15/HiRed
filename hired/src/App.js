@@ -8,11 +8,13 @@ import Resetpassword from "./views/Resetpassword";
 import P404 from "./views/p404";
 import "./styles/style.css";
 import "./styles/Dashboard.css";
+import "./styles/StudentDashboard.css";
 import Student_Signup from "./views/Student_Signup";
 import Student_Login from "./views/Student_Login";
 import Student_ForgetPassword from "./views/Student_ForgetPassword";
 import Student_ResetPassword from "./views/Student_ResetPassword";
 import CompanyDashboard from "./views/CompanyDashboard";
+import StudentDashboard from "./views/StudentDashboard/StudentDashboard";
 
 const App = () => {
   const [jobs, setJobs] = useState([
@@ -58,6 +60,9 @@ const App = () => {
         {/* Auth Routes - these should have the login page styling */}
         <Route path="/" element={<Univloginsignup />} />
         <Route path="/resetpassword" element={<Resetpassword />} />
+
+        {/* student routes  */}
+        <Route path="/student-dashboard" element={<StudentDashboard />} /> 
         
         {/* Dashboard Routes - these should have the dashboard styling */}
         <Route 

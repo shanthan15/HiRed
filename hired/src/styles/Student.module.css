@@ -53,7 +53,7 @@ label {
 }
 
 /* Input Fields */
-input {
+/* input {
   width: 100%;
   padding: 16px;
   border: 2px solid #ddd;
@@ -67,7 +67,7 @@ input:focus {
   border-color: #ff758c;
   box-shadow: 0 0 10px rgba(255, 117, 140, 0.5);
   outline: none;
-}
+} */
 
 /* Common button styles */
 .common-button {
