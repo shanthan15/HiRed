@@ -165,6 +165,7 @@ const Univloginsignup = () => {
   }, []);
 
   return (
+    <div className="parent-login-cnt">
     <div className="login-page d-flex justify-content-center align-items-center flex-column">
       <div className="login-container">
         <div
@@ -414,6 +415,7 @@ const Univloginsignup = () => {
           <p className="mb-0">Login as Student</p>
         </button>
       </div>
+    </div>
     </div>
   );
 };

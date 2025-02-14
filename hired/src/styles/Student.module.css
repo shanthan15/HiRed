@@ -1,22 +1,7 @@
-body {
-  background-color: #fe8300; /* Fallback color */
-  background-image: url("../assets/background.jpg");
-  background-size: cover; /* or contain or a set size */
-  background-repeat: no-repeat;
-  background-position: center center;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  height: 100vh;
-  color: #333;
-  transition: background 0.5s ease-in-out;
-  /* Remove height: 100vh or replace with min-height: 100vh */
-  min-height: 100vh; /* Allows the body to grow if content is taller */
-  width: 100%; /* Added width to body */
-}
+
 
 /* Container */
-.container {
+.student_signup {
   background: rgba(255, 255, 255, 0.95);
   padding: 60px;
   border-radius: 20px;
@@ -33,9 +18,10 @@ body {
   flex-direction: column;
   /* justify-content: space-between; */
   /* overflow: hidden;  */
+  margin-top:5%;
 }
 
-.container:hover {
+.student_signup:hover {
   transform: scale(1.03);
 }
 

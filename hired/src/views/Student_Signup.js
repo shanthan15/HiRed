@@ -108,7 +108,7 @@ const StudentSignup = () => {
 
   return (
     <div className={styles.wrapper}>
-      <div className={styles.container} style={{ maxWidth: '800px' }}>
+      <div className={styles.student_signup} style={{ maxWidth: '800px' }}>
         <Alert
           message={alertMessage}
           type={alertType}
