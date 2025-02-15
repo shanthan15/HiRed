@@ -69,14 +69,13 @@ deploy:
   before_script:
     - apk add --no-cache openssh-client
     - mkdir -p ~/.ssh
-    - echo "$ID_RSA" | tr -d '\r' > ~/.ssh/id_rsa
+    - echo -e "$ID_RSA" > ~/.ssh/id_rsa
     - chmod 600 ~/.ssh/id_rsa
     - ssh-keyscan -H "$SERVER_IP" >> ~/.ssh/known_hosts
   script:
-    - export SSH_OPTIONS="-o StrictHostKeyChecking=no"
-    - ssh -i ~/.ssh/id_rsa $SSH_OPTIONS $SERVER_USER@$SERVER_IP "mkdir -p /home/user/app/Docker"
-    - scp -i ~/.ssh/id_rsa $SSH_OPTIONS -r Docker $SERVER_USER@$SERVER_IP:/home/user/app/Docker
-    - ssh -i ~/.ssh/id_rsa $SSH_OPTIONS $SERVER_USER@$SERVER_IP "cd /home/user/app/Docker && docker-compose down && docker-compose up --build -d"
+    - ssh -i ~/.ssh/id_rsa -o StrictHostKeyChecking=no $SERVER_USER@$SERVER_IP "mkdir -p /home/user/app/Docker"
+    - scp -i ~/.ssh/id_rsa -o StrictHostKeyChecking=no -r Docker $SERVER_USER@$SERVER_IP:/home/user/app/Docker
+    - ssh -i ~/.ssh/id_rsa -o StrictHostKeyChecking=no $SERVER_USER@$SERVER_IP "cd /home/user/app/Docker && docker-compose down && docker-compose up --build -d"
   only:
     - master
     - development
