@@ -2,3 +2,5 @@
 /hired/node_modules
 /hired-server/.env
 /hired/build
+/hired-server/controllers/resume.pdf
+/hired-server/texput.log
