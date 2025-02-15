@@ -67,15 +67,14 @@ deploy:
     - test
   image: alpine:latest
   before_script:
-    - apk add --no-cache openssh-client
-    - mkdir -p ~/.ssh
-    - echo -e "$ID_RSA" > ~/.ssh/id_rsa
-    - chmod 600 ~/.ssh/id_rsa
-    - ssh-keyscan -H "$SERVER_IP" >> ~/.ssh/known_hosts
+    - apk update && apk add openssh-client
+    - eval $(ssh-agent -s)
+    - chmod 600 $ID_RSA
+    - ssh-add $ID_RSA
   script:
-    - ssh -i ~/.ssh/id_rsa -o StrictHostKeyChecking=no $SERVER_USER@$SERVER_IP "mkdir -p /home/user/app/Docker"
-    - scp -i ~/.ssh/id_rsa -o StrictHostKeyChecking=no -r Docker $SERVER_USER@$SERVER_IP:/home/user/app/Docker
-    - ssh -i ~/.ssh/id_rsa -o StrictHostKeyChecking=no $SERVER_USER@$SERVER_IP "cd /home/user/app/Docker && docker-compose down && docker-compose up --build -d"
+    - ssh -i $ID_RSA -o StrictHostKeyChecking=no $SERVER_USER@$SERVER_IP "mkdir -p /home/user/app/Docker"
+    - scp -i $ID_RSA -o StrictHostKeyChecking=no -r Docker $SERVER_USER@$SERVER_IP:/home/user/app/Docker
+    - ssh -i $ID_RSA -o StrictHostKeyChecking=no $SERVER_USER@$SERVER_IP "cd /home/user/app/Docker && docker-compose down && docker-compose up --build -d"
   only:
     - master
     - development
