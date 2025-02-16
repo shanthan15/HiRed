@@ -71,7 +71,7 @@ deploy:
     - apk update && apk add --no-cache openssh-client
     # Prepare SSH configuration
     - mkdir -p ~/.ssh
-    - echo "$ID_RSA" > ~/.ssh/id_rsa
+    - cp "$ID_RSA" ~/.ssh/id_rsa
     - chmod 600 ~/.ssh/id_rsa
     - echo -e "Host *\n\tStrictHostKeyChecking no\n" > ~/.ssh/config
   script:
