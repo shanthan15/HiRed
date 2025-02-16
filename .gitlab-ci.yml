@@ -78,7 +78,7 @@ deploy:
     - ssh-add ~/.ssh/id_rsa
   script:
     # Test connection first
-    - sshpass -p "$SSH_PAS" ssh -o StrictHostKeyChecking=no "$SERVER_USER@$SERVER_IP" "echo 'SSH connection successful'"
+    - sshpass -p "$SSH_PASS" ssh -o StrictHostKeyChecking=no "$SERVER_USER@$SERVER_IP" "echo 'SSH connection successful'"
     - ssh -i $ID_RSA -o StrictHostKeyChecking=no "$SERVER_USER@$SERVER_IP" "echo 'Connection test successful!'"
     
     # Create app directory
