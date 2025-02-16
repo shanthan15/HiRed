@@ -63,22 +63,30 @@ sonarqube:
 ####################################################################
 deploy:
   stage: deploy
+  image: alpine:latest
   dependencies:
     - build
     - test
-  image: alpine:latest
   before_script:
-    - apk add --no-cache openssh-client sshpass
+    - apk update && apk add openssh-client
+    - eval $(ssh-agent -s)
+    - chmod 600 $ID_RSA
+    - ssh-add $ID_RSA
   script:
-    # Add verbose flags for better debugging
-    - echo "Starting deployment to ${SERVER_IP}..."
-    - export SSH_OPTIONS="-o StrictHostKeyChecking=no -v"
-    # Test SSH connection first
-    - sshpass -p "$SSH_PASS" ssh $SSH_OPTIONS $SERVER_USER@$SERVER_IP "echo 'SSH connection successful'"
-    # If connection successful, proceed with deployment
-    - sshpass -p "$SSH_PASS" ssh $SSH_OPTIONS $SERVER_USER@$SERVER_IP "mkdir -p /home/deployer/app/Docker"
-    - sshpass -p "$SSH_PASS" scp $SSH_OPTIONS -r Docker $SERVER_USER@$SERVER_IP:/home/deployer/app/Docker
-    - sshpass -p "$SSH_PASS" ssh $SSH_OPTIONS $SERVER_USER@$SERVER_IP "cd /home/deployer/app/Docker && docker-compose down && docker-compose up --build -d"
+    # Test connection first
+    - ssh -i $ID_RSA -o StrictHostKeyChecking=no "$SERVER_USER@$SERVER_IP" "echo 'Connection test successful!'"
+    
+    # Create app directory
+    - ssh -i $ID_RSA -o StrictHostKeyChecking=no "$SERVER_USER@$SERVER_IP" "mkdir -p /home/deployer/app/Docker"
+    
+    # Copy Docker files
+    - scp -i $ID_RSA -o StrictHostKeyChecking=no -r Docker $SERVER_USER@$SERVER_IP:/home/deployer/app/
+    
+    # Stop and remove existing containers (if any)
+    - ssh -i $ID_RSA -o StrictHostKeyChecking=no "$SERVER_USER@$SERVER_IP" "cd /home/deployer/app/Docker && docker-compose down || true"
+    
+    # Start new containers
+    - ssh -i $ID_RSA -o StrictHostKeyChecking=no "$SERVER_USER@$SERVER_IP" "cd /home/deployer/app/Docker && docker-compose up --build -d"
   only:
     - master
     - development
