@@ -73,28 +73,25 @@ deploy:
     - chmod 600 ~/.ssh/id_rsa
     - eval $(ssh-agent -s)
     - ssh-add ~/.ssh/id_rsa
+    - ssh-add -l  # Debug: List added keys
   script:
     # Test connection first
-    - sshpass -p "$SSH_PASS" ssh -o StrictHostKeyChecking=no "$SERVER_USER@$SERVER_IP" "echo 'SSH connection successful'"
-    
-    # Debug SSH key connection
-    - echo "Testing SSH key connection..."
     - ssh -v -i ~/.ssh/id_rsa -o StrictHostKeyChecking=no "$SERVER_USER@$SERVER_IP" "echo 'SSH key connection successful'"
     
     # Create app directory on the VM
-    - sshpass -p "$SSH_PASS" ssh -o StrictHostKeyChecking=no "$SERVER_USER@$SERVER_IP" "mkdir -p /home/deployer/app/hired /home/deployer/app/hired-server"
+    - ssh -i ~/.ssh/id_rsa -o StrictHostKeyChecking=no "$SERVER_USER@$SERVER_IP" "mkdir -p /home/deployer/app/hired /home/deployer/app/hired-server"
     
     # Copy the `hired` folder (frontend) to the VM
-    - sshpass -p "$SSH_PASS" scp -o StrictHostKeyChecking=no -r hired/build/* $SERVER_USER@$SERVER_IP:/home/deployer/app/hired/
+    - scp -i ~/.ssh/id_rsa -o StrictHostKeyChecking=no -r hired/build/* $SERVER_USER@$SERVER_IP:/home/deployer/app/hired/
     
     # Copy the `hired-server` folder (backend) to the VM
-    - sshpass -p "$SSH_PASS" scp -o StrictHostKeyChecking=no -r hired-server/* $SERVER_USER@$SERVER_IP:/home/deployer/app/hired-server/
+    - scp -i ~/.ssh/id_rsa -o StrictHostKeyChecking=no -r hired-server/* $SERVER_USER@$SERVER_IP:/home/deployer/app/hired-server/
     
     # Install dependencies and start the backend (Node.js)
-    - sshpass -p "$SSH_PASS" ssh -o StrictHostKeyChecking=no "$SERVER_USER@$SERVER_IP" "cd /home/deployer/app/hired-server && npm install && npm start &"
+    - ssh -i ~/.ssh/id_rsa -o StrictHostKeyChecking=no "$SERVER_USER@$SERVER_IP" "cd /home/deployer/app/hired-server && npm install && npm start &"
     
     # Install dependencies and start the frontend (React)
-    - sshpass -p "$SSH_PASS" ssh -o StrictHostKeyChecking=no "$SERVER_USER@$SERVER_IP" "cd /home/deployer/app/hired && npm install && npm start &"
+    - ssh -i ~/.ssh/id_rsa -o StrictHostKeyChecking=no "$SERVER_USER@$SERVER_IP" "cd /home/deployer/app/hired && npm install && npm start &"
   only:
     - master
     - development
