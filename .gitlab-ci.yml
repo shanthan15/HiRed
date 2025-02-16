@@ -62,9 +62,9 @@ sonarqube:
 ####################################################################
 deploy:
   stage: deploy
-  dependencies:
-    - build
-    - test
+  # dependencies:
+  #   - build
+  #   - test
   image: alpine:latest
   before_script:
     - apk add --no-cache openssh-client
