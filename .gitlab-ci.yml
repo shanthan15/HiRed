@@ -76,10 +76,7 @@ deploy:
     - ssh -i "$ID_RSA" -o StrictHostKeyChecking=no "$SERVER_USER@$SERVER_IP" "echo 'SSH connection successful'"
     
     # Check if npm is available, and if not, install Node.js and npm (requires sudo without password)
-    - ssh -i "$ID_RSA" -o StrictHostKeyChecking=no "$SERVER_USER@$SERVER_IP" \
-  "if ! command -v npm > /dev/null 2>&1; then \
-    echo \"${SSH_PASS}\" | sudo -S apt-get update && \
-    echo \"${SSH_PASS}\" | sudo -S apt-get install -y nodejs npm; \
+    - ssh -i "$ID_RSA" -o StrictHostKeyChecking=no "$SERVER_USER@$SERVER_IP" \"if ! command -v npm > /dev/null 2>&1; then \echo \"${SSH_PASS}\" | sudo -S apt-get update && \echo \"${SSH_PASS}\" | sudo -S apt-get install -y nodejs npm; \
   fi"
     
     # Prepare remote environment: install PM2 and create necessary directories
