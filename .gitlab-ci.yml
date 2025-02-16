@@ -64,8 +64,6 @@ variables:
 deploy:
   stage: deploy
   image: alpine:latest
-  tags:
-  - atsdTest
   # dependencies:
   #   - build
   #   - test
@@ -79,8 +77,7 @@ deploy:
   script:
     # Test connection first
     - sshpass -p "$SSH_PASS" ssh -o StrictHostKeyChecking=no "$SERVER_USER@$SERVER_IP" "echo 'SSH connection successful'"
-    - ssh -i $ID_RSA -o StrictHostKeyChecking=no "$SERVER_USER@$SERVER_IP" "echo 'Connection test successful!'"
-    
+   
     # Create app directory
     - ssh -i $ID_RSA -o StrictHostKeyChecking=no "$SERVER_USER@$SERVER_IP" "mkdir -p /home/deployer/app/Docker"
     
