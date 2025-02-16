@@ -64,6 +64,8 @@ variables:
 deploy:
   stage: deploy
   image: alpine:latest
+  tags:
+  - atsdTest
   # dependencies:
   #   - build
   #   - test
