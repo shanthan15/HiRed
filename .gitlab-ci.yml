@@ -18,45 +18,45 @@ variables:
 #############################
 # Build Stage: Build the App
 #############################
-# build:
-#   stage: build
-#   image: node:20.18.0
-#   script:
-#     - echo "build done"
-#     # - chmod +x scripts/build.sh
-#     # - scripts/build.sh
-#   artifacts:
-#     paths:
-#       - hired/build/
+build:
+  stage: build
+  image: node:20.18.0
+  script:
+    - echo "build done"
+    # - chmod +x scripts/build.sh
+    # - scripts/build.sh
+  artifacts:
+    paths:
+      - hired/build/
 
 #############################
 # Test Stage: (Placeholder)
 #############################
-# test:
-#   stage: test
-#   dependencies:
-#     - build
-#   script:
-#     - echo "Testing the test stage"
+test:
+  stage: test
+  dependencies:
+    - build
+  script:
+    - echo "Testing the test stage"
 
 ####################################################
 # SonarQube Stage: Code Analysis (for master/dev)
 ####################################################
-# sonarqube:
-#   stage: code smells
-#   image: sonarsource/sonar-scanner-cli:latest
-#   cache:
-#     key: "${CI_JOB_NAME}"
-#     paths:
-#       - .sonar/cache
-#   dependencies:
-#     - build
-#     - test
-#   script:
-#     - scripts/sonarqube.sh
-#   only:
-#     - master
-#     - development
+sonarqube:
+  stage: code smells
+  image: sonarsource/sonar-scanner-cli:latest
+  cache:
+    key: "${CI_JOB_NAME}"
+    paths:
+      - .sonar/cache
+  dependencies:
+    - build
+    - test
+  script:
+    - scripts/sonarqube.sh
+  only:
+    - master
+    - development
 
 ####################################################################
 # Deploy Stage: Deploy Dockerized App to VM via SSH (for master/dev)
@@ -65,10 +65,7 @@ deploy:
   stage: deploy
   image: alpine:latest
   tags:
-  - atsdTest
-  # dependencies:
-  #   - build
-  #   - test
+    - atsdTest
   before_script:
     - apk update && apk add --no-cache openssh-client sshpass
     - mkdir -p ~/.ssh
@@ -79,18 +76,21 @@ deploy:
   script:
     # Test connection first
     - sshpass -p "$SSH_PASS" ssh -o StrictHostKeyChecking=no "$SERVER_USER@$SERVER_IP" "echo 'SSH connection successful'"
-   
-    # Create app directory
-    - ssh -i $ID_RSA -o StrictHostKeyChecking=no "$SERVER_USER@$SERVER_IP" "mkdir -p /home/deployer/app/Docker"
     
-    # Copy Docker files
-    - scp -i $ID_RSA -o StrictHostKeyChecking=no -r Docker $SERVER_USER@$SERVER_IP:/home/deployer/app/
+    # Create app directory on the VM
+    - ssh -i $ID_RSA -o StrictHostKeyChecking=no "$SERVER_USER@$SERVER_IP" "mkdir -p /home/deployer/app/hired /home/deployer/app/hired-server"
     
-    # Stop and remove existing containers (if any)
-    - ssh -i $ID_RSA -o StrictHostKeyChecking=no "$SERVER_USER@$SERVER_IP" "cd /home/deployer/app/Docker && docker-compose down || true"
+    # Copy the `hired` folder (frontend) to the VM
+    - scp -i $ID_RSA -o StrictHostKeyChecking=no -r hired/build/* $SERVER_USER@$SERVER_IP:/home/deployer/app/hired/
     
-    # Start new containers
-    - ssh -i $ID_RSA -o StrictHostKeyChecking=no "$SERVER_USER@$SERVER_IP" "cd /home/deployer/app/Docker && docker-compose up --build -d"
+    # Copy the `hired-server` folder (backend) to the VM
+    - scp -i $ID_RSA -o StrictHostKeyChecking=no -r hired-server/* $SERVER_USER@$SERVER_IP:/home/deployer/app/hired-server/
+    
+    # Install dependencies and start the backend (Node.js)
+    - ssh -i $ID_RSA -o StrictHostKeyChecking=no "$SERVER_USER@$SERVER_IP" "cd /home/deployer/app/hired-server && npm install && npm start &"
+    
+    # Install dependencies and start the frontend (React)
+    - ssh -i $ID_RSA -o StrictHostKeyChecking=no "$SERVER_USER@$SERVER_IP" "cd /home/deployer/app/hired && npm install && npm start &"
   only:
     - master
     - development
