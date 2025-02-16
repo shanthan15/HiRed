@@ -65,28 +65,30 @@ deploy:
   stage: deploy
   image: alpine:latest
   tags:
-    - atsdTest  # Ensure this tag matches your registered runner
+    - atsdTest  # Make sure this tag matches your registered runner's tag
   before_script:
     - apk update && apk add --no-cache openssh-client
     - mkdir -p ~/.ssh
     - chmod og= "$ID_RSA"
     - echo -e "Host *\n\tStrictHostKeyChecking no\n" > ~/.ssh/config
   script:
-    # Verify SSH connection using the private key directly
+    # Verify SSH connection
     - ssh -i "$ID_RSA" -o StrictHostKeyChecking=no "$SERVER_USER@$SERVER_IP" "echo 'SSH connection successful'"
     
-    # Stop any running PM2 processes and create needed directories
-    - ssh -i "$ID_RSA" -o StrictHostKeyChecking=no "$SERVER_USER@$SERVER_IP" "pm2 delete all || true; mkdir -p ~/app/frontend ~/app/backend"
+    # On remote server: Install PM2 globally, update PATH, delete any running PM2 processes, and create directories
+    - ssh -i "$ID_RSA" -o StrictHostKeyChecking=no "$SERVER_USER@$SERVER_IP" "npm install -g pm2 || true; export PATH=\$PATH:\$(npm bin -g); pm2 delete all || true; mkdir -p ~/app/hired ~/app/hired-server"
     
-    # Copy built frontend and backend code to the remote server
-    - scp -i "$ID_RSA" -o StrictHostKeyChecking=no -r hired/build/* "$SERVER_USER@$SERVER_IP:~/app/frontend/"
-    - scp -i "$ID_RSA" -o StrictHostKeyChecking=no -r hired-server/* "$SERVER_USER@$SERVER_IP:~/app/backend/"
+    # Copy the frontend code (directly from the hired folder) to the remote server
+    - scp -i "$ID_RSA" -o StrictHostKeyChecking=no -r hired/* "$SERVER_USER@$SERVER_IP:~/app/hired/"
     
-    # On the remote server, install dependencies and start the backend using PM2
-    - ssh -i "$ID_RSA" -o StrictHostKeyChecking=no "$SERVER_USER@$SERVER_IP" "cd ~/app/backend && npm install && npm install -g pm2 && pm2 start npm --name backend -- start"
+    # Copy the backend code (from hired-server folder) to the remote server
+    - scp -i "$ID_RSA" -o StrictHostKeyChecking=no -r hired-server/* "$SERVER_USER@$SERVER_IP:~/app/hired-server/"
     
-    # On the remote server, install dependencies and start the frontend using PM2
-    - ssh -i "$ID_RSA" -o StrictHostKeyChecking=no "$SERVER_USER@$SERVER_IP" "cd ~/app/frontend && npm install && pm2 start npm --name frontend -- start && pm2 save"
+    # On remote server: For the backend, install dependencies and start the app using PM2
+    - ssh -i "$ID_RSA" -o StrictHostKeyChecking=no "$SERVER_USER@$SERVER_IP" "cd ~/app/hired-server && npm install && npm install -g pm2 && export PATH=\$PATH:\$(npm bin -g) && pm2 start npm --name backend -- start"
+    
+    # On remote server: For the frontend, install dependencies and start the app using PM2
+    - ssh -i "$ID_RSA" -o StrictHostKeyChecking=no "$SERVER_USER@$SERVER_IP" "cd ~/app/hired && npm install && export PATH=\$PATH:\$(npm bin -g) && pm2 start npm --name frontend -- start && pm2 save"
   only:
     - master
     - development
