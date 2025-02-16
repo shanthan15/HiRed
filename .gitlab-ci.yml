@@ -67,14 +67,17 @@ deploy:
     - test
   image: alpine:latest
   before_script:
-    - apk update && apk add openssh-client
-    - eval $(ssh-agent -s)
-    - chmod 600 $ID_RSA
-    - ssh-add $ID_RSA
+    - apk add --no-cache openssh-client sshpass
   script:
-    - ssh -i $ID_RSA -o StrictHostKeyChecking=no $SERVER_USER@$SERVER_IP "mkdir -p /home/user/app/Docker"
-    - scp -i $ID_RSA -o StrictHostKeyChecking=no -r Docker $SERVER_USER@$SERVER_IP:/home/user/app/Docker
-    - ssh -i $ID_RSA -o StrictHostKeyChecking=no $SERVER_USER@$SERVER_IP "cd /home/user/app/Docker && docker-compose down && docker-compose up --build -d"
+    # Add verbose flags for better debugging
+    - echo "Starting deployment to ${SERVER_IP}..."
+    - export SSH_OPTIONS="-o StrictHostKeyChecking=no -v"
+    # Test SSH connection first
+    - sshpass -p "$SSH_PASSWORD" ssh $SSH_OPTIONS -p 22 $SERVER_USER@$SERVER_IP "echo 'SSH connection successful'"
+    # If connection successful, proceed with deployment
+    - sshpass -p "$SSH_PASSWORD" ssh $SSH_OPTIONS -p 22 $SERVER_USER@$SERVER_IP "mkdir -p /home/user/app/Docker"
+    - sshpass -p "$SSH_PASSWORD" scp $SSH_OPTIONS -P 22 -r Docker $SERVER_USER@$SERVER_IP:/home/user/app/Docker
+    - sshpass -p "$SSH_PASSWORD" ssh $SSH_OPTIONS -p 22 $SERVER_USER@$SERVER_IP "cd /home/user/app/Docker && docker-compose down && docker-compose up --build -d"
   only:
     - master
     - development
