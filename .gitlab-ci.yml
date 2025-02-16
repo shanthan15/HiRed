@@ -67,42 +67,21 @@ deploy:
   tags:
     - atsdTest
   before_script:
-    - apk update && apk add --no-cache openssh-client sshpass nodejs npm
+    - apk update && apk add --no-cache openssh-client sshpass
     - mkdir -p ~/.ssh
     - chmod 700 ~/.ssh
     - echo "$ID_RSA" > ~/.ssh/id_rsa
     - chmod 600 ~/.ssh/id_rsa
     - echo -e "Host *\n\tStrictHostKeyChecking no\n\n" > ~/.ssh/config
+    # Debug steps
+    - echo "First few lines of the key file (sanitized):"
+    - head -n 1 ~/.ssh/id_rsa
+    - echo "Key file permissions:"
+    - ls -la ~/.ssh/id_rsa
+    - echo "SSH directory permissions:"
+    - ls -la ~/.ssh
   script:
-    # Verify SSH connection
-    - ssh -i ~/.ssh/id_rsa "$SERVER_USER@$SERVER_IP" "echo 'SSH connection successful'"
-    
-    # Stop existing processes if any
-    - |
-      ssh -i ~/.ssh/id_rsa "$SERVER_USER@$SERVER_IP" '
-        pm2 delete all || true
-        mkdir -p ~/app/hired ~/app/hired-server
-      '
-    
-    # Copy frontend and backend files
-    - scp -i ~/.ssh/id_rsa -r hired/build/* "$SERVER_USER@$SERVER_IP:~/app/hired/"
-    - scp -i ~/.ssh/id_rsa -r hired-server/* "$SERVER_USER@$SERVER_IP:~/app/hired-server/"
-    
-    # Install PM2 globally and setup applications
-    - |
-      ssh -i ~/.ssh/id_rsa "$SERVER_USER@$SERVER_IP" '
-        cd ~/app/hired-server
-        npm install
-        npm install -g pm2
-        pm2 start npm --name "backend" -- start
-        
-        cd ~/app/hired
-        npm install
-        pm2 start npm --name "frontend" -- start
-        
-        pm2 save
-        pm2 startup
-      '
+    - ssh -v -i ~/.ssh/id_rsa "$SERVER_USER@$SERVER_IP" "echo 'SSH connection successful'"
   only:
     - master
     - development
