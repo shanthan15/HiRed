@@ -65,7 +65,7 @@ deploy:
   stage: deploy
   image: alpine:latest
   tags:
-    - atsdTest  # Make sure this tag matches your registered runner's tag
+    - atsdTest
   before_script:
     - apk update && apk add --no-cache openssh-client
     - mkdir -p ~/.ssh
@@ -75,19 +75,20 @@ deploy:
     # Verify SSH connection
     - ssh -i "$ID_RSA" -o StrictHostKeyChecking=no "$SERVER_USER@$SERVER_IP" "echo 'SSH connection successful'"
     
-    # On remote server: Install PM2 globally, update PATH, delete any running PM2 processes, and create directories
+    # Check if npm is available, and if not, install Node.js and npm (requires sudo without password)
+    - ssh -i "$ID_RSA" -o StrictHostKeyChecking=no "$SERVER_USER@$SERVER_IP" "if ! command -v npm > /dev/null 2>&1; then sudo apt-get update && sudo apt-get install -y nodejs npm; fi"
+    
+    # Prepare remote environment: install PM2 and create necessary directories
     - ssh -i "$ID_RSA" -o StrictHostKeyChecking=no "$SERVER_USER@$SERVER_IP" "npm install -g pm2 || true; export PATH=\$PATH:\$(npm bin -g); pm2 delete all || true; mkdir -p ~/app/hired ~/app/hired-server"
     
-    # Copy the frontend code (directly from the hired folder) to the remote server
+    # Copy the frontend (from hired folder) and backend (from hired-server folder)
     - scp -i "$ID_RSA" -o StrictHostKeyChecking=no -r hired/* "$SERVER_USER@$SERVER_IP:~/app/hired/"
-    
-    # Copy the backend code (from hired-server folder) to the remote server
     - scp -i "$ID_RSA" -o StrictHostKeyChecking=no -r hired-server/* "$SERVER_USER@$SERVER_IP:~/app/hired-server/"
     
-    # On remote server: For the backend, install dependencies and start the app using PM2
+    # Deploy backend: install dependencies and start using PM2
     - ssh -i "$ID_RSA" -o StrictHostKeyChecking=no "$SERVER_USER@$SERVER_IP" "cd ~/app/hired-server && npm install && npm install -g pm2 && export PATH=\$PATH:\$(npm bin -g) && pm2 start npm --name backend -- start"
     
-    # On remote server: For the frontend, install dependencies and start the app using PM2
+    # Deploy frontend: install dependencies and start using PM2
     - ssh -i "$ID_RSA" -o StrictHostKeyChecking=no "$SERVER_USER@$SERVER_IP" "cd ~/app/hired && npm install && export PATH=\$PATH:\$(npm bin -g) && pm2 start npm --name frontend -- start && pm2 save"
   only:
     - master
