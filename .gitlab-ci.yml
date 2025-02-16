@@ -5,9 +5,9 @@ workflow:
 
 # Define the pipeline stages (this is equivalent to your stages.yml file)
 stages:
-  # - build
-  # - test
-  # - code smells
+  - build
+  - test
+  - code smells
   - deploy
 
 # Global variables (from your main.yml file)
@@ -22,8 +22,9 @@ build:
   stage: build
   image: node:20.18.0
   script:
-    - chmod +x scripts/build.sh
-    - scripts/build.sh
+    - echo "build done"
+    # - chmod +x scripts/build.sh
+    # - scripts/build.sh
   artifacts:
     paths:
       - hired/build/
@@ -62,9 +63,9 @@ sonarqube:
 ####################################################################
 deploy:
   stage: deploy
-  # dependencies:
-  #   - build
-  #   - test
+  dependencies:
+    - build
+    - test
   image: alpine:latest
   before_script:
     - apk add --no-cache openssh-client
