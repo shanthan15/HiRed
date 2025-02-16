@@ -64,11 +64,13 @@ variables:
 deploy:
   stage: deploy
   image: alpine:latest
+  tags:
+  - atsdTest
   # dependencies:
   #   - build
   #   - test
   before_script:
-    - apk update && apk add openssh-client
+    - apk update && apk add openssh-client sshpass
     - mkdir -p ~/.ssh
     - echo "$SSH_PRIVATE_KEY" > ~/.ssh/id_rsa
     - chmod 600 ~/.ssh/id_rsa
@@ -76,6 +78,7 @@ deploy:
     - ssh-add ~/.ssh/id_rsa
   script:
     # Test connection first
+    - sshpass -p $SSH_PAS ssh developer@csci53080-vm9.research.cs.dal.ca
     - ssh -i $ID_RSA -o StrictHostKeyChecking=no "$SERVER_USER@$SERVER_IP" "echo 'Connection test successful!'"
     
     # Create app directory
