@@ -68,7 +68,7 @@ deploy:
     - atsdTest  # Ensure this tag matches your registered runner
   before_script:
     - apk update && apk add --no-cache openssh-client
-    # Set permissions on the file-type variable so that only the owner can read it
+    - mkdir -p ~/.ssh
     - chmod og= "$ID_RSA"
     - echo -e "Host *\n\tStrictHostKeyChecking no\n" > ~/.ssh/config
   script:
