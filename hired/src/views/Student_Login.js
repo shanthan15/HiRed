@@ -101,7 +101,7 @@ const StudentLogin = () => {
   };
 
   return (
-    <div className={styles.container}>
+    <div className={styles.student_signup}>
        <Alert message={alertMessage} type={alertType} onClose={handleCloseAlert} />
       <h2>Login</h2>
       <form onSubmit={handleSubmit}>
