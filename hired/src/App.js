@@ -15,6 +15,8 @@ import Student_ForgetPassword from "./views/Student_ForgetPassword";
 import Student_ResetPassword from "./views/Student_ResetPassword";
 import CompanyDashboard from "./views/CompanyDashboard";
 import StudentDashboard from "./views/StudentDashboard/StudentDashboard";
+import ApplyJob from "./views/StudentDashboard/components/ApplyJob";
+import AppliedJobs from "./views/StudentDashboard/components/AppliedJobs";
 
 const App = () => {
   const [jobs, setJobs] = useState([
@@ -63,6 +65,10 @@ const App = () => {
 
         {/* student routes  */}
         <Route path="/student-dashboard" element={<StudentDashboard />} /> 
+
+        <Route path="/apply-job" element={<ApplyJob />} /> 
+
+        <Route path="/applied-jobs" element={<AppliedJobs />} />
         
         {/* Dashboard Routes - these should have the dashboard styling */}
         <Route 

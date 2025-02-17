@@ -14,7 +14,7 @@ const StudentSidebar = () => {
             <div className="student-sidebar">
                 <ul>
                     <li>
-                        <Link to="/">
+                        <Link to="/student-dashboard">
                         <Button className="w-100 active" style={{
                             background: "#f0f5ff"
                         }}> 
@@ -36,7 +36,7 @@ const StudentSidebar = () => {
                     </li>
 
                     <li>
-                    <Link to="/">
+                    <Link to="/applied-jobs">
                         <Button className="w-100"> 
                             <span className="icon"><MdDashboard /></span>Applied Jobs
                             {/* <span className="arrow"> <FaAngleRight /></span> */}
