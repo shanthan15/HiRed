@@ -1,3 +1,7 @@
+#root {
+  width: 100vw;
+}
+
 /* Login/Signup specific styles */
 .login-page {
   font-family: 'Poppins', sans-serif;

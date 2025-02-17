@@ -62,6 +62,19 @@ const JobModal = ({ job, isEditing, onClose, onSave }) => {
                 />
               </div>
               <div className="mb-3">
+                <label className="form-label">Salary Range:</label>
+                <input
+                    type="text"
+                    name="salary"
+                    className="form-control"
+                    value={editData.salary}
+                    onChange={handleChange}
+                    placeholder="e.g., $50,000 - $70,000"
+                    required
+                />
+                </div>
+
+              <div className="mb-3">
                 <label className="form-label">Job Description:</label>
                 <textarea
                   name="description"
@@ -98,6 +111,7 @@ const JobModal = ({ job, isEditing, onClose, onSave }) => {
               <p><strong>Company:</strong> {job.company}</p>
               <p><strong>Required Skills:</strong> {job.skills}</p>
               <p><strong>Location:</strong> {job.location}</p>
+              <p><strong>Salary Range:</strong> {job.salary}</p>
               <p><strong>Description:</strong></p>
               <p className="job-description">{job.description}</p>
               <div className="modal-buttons">
