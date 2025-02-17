@@ -1,4 +1,5 @@
 import React from "react";
+import { Link } from "react-router-dom";
 import Button from "@mui/material/Button";
 import { MdDashboard } from "react-icons/md";
 import { FaAngleRight } from "react-icons/fa6";
@@ -13,43 +14,55 @@ const StudentSidebar = () => {
             <div className="student-sidebar">
                 <ul>
                     <li>
-                        <Button className="w-100"> 
+                        <Link to="/">
+                        <Button className="w-100 active" style={{
+                            background: "#f0f5ff"
+                        }}> 
                             <span className="icon"><MdDashboard /></span>Dashboard
                             {/* <span className="arrow"> <FaAngleRight /></span> */}
                             
                         </Button>
+                        </Link>
                     </li>
 
                     <li>
+                    <Link to="/">
                         <Button className="w-100"> 
                             <span className="icon"><IoDocumentAttachSharp /></span>Resume Creation
                             {/* <span className="arrow"> <FaAngleRight /></span> */}
                             
                         </Button>
+                        </Link>
                     </li>
 
                     <li>
+                    <Link to="/">
                         <Button className="w-100"> 
                             <span className="icon"><MdDashboard /></span>Applied Jobs
                             {/* <span className="arrow"> <FaAngleRight /></span> */}
                             
                         </Button>
+                        </Link>
                     </li>
 
                     <li>
+                    <Link to="/">
                         <Button className="w-100"> 
                             <span className="icon"><MdCreditScore /></span>ATS Score
                             {/* <span className="arrow"> <FaAngleRight /></span> */}
                             
                         </Button>
+                        </Link>
                     </li>
 
                     <li>
+                    <Link to="/">
                         <Button className="w-100"> 
                             <span className="icon"><FaUserAlt /></span>Profile
                             {/* <span className="arrow"> <FaAngleRight /></span> */}
                             
                         </Button>
+                        </Link>
                     </li>
                 </ul>
             </div>
