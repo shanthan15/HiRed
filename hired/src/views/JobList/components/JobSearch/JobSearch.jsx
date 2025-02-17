@@ -1,5 +1,4 @@
 import React from 'react';
-import { Search } from 'lucide-react';
 import { FaSearch } from "react-icons/fa";
 
 
