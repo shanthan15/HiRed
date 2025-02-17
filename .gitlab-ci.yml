@@ -1,79 +1,9 @@
-# Global workflow rules: Trigger the pipeline for master, development, or feature branches
+## Global rules to trigger pipeline for specific branches
 workflow:
   rules:
-    - if: '$CI_COMMIT_BRANCH =~ /^(master|development|.*feature.*)$/'
+    - if: '$CI_COMMIT_BRANCH =~ /^master$|^development$|^.*feature.*$/'
 
-# Define the pipeline stages
-stages:
-  - build
-  - test
-  - code smells
-  - deploy
-
-# Global variables
-variables:
-  SONAR_USER_HOME: "${CI_PROJECT_DIR}/.sonar"
-  GIT_DEPTH: "0"
-
-#############################
-# Build Stage
-#############################
-build:
-  stage: build
-  image: node:20.18.0
-  script:
-    - chmod +x scripts/build.sh
-    - scripts/build.sh
-  artifacts:
-    paths:
-      - hired/build/
-
-#############################
-# Test Stage
-#############################
-test:
-  stage: test
-  dependencies:
-    - build
-  script:
-    - echo "Testing the test stage"
-
-####################################################
-# SonarQube Stage: Code Analysis
-####################################################
-sonarqube:
-  stage: code smells
-  image: sonarsource/sonar-scanner-cli:latest
-  cache:
-    key: "${CI_JOB_NAME}"
-    paths:
-      - .sonar/cache
-  dependencies:
-    - build
-    - test
-  script:
-    - scripts/sonarqube.sh
-  only:
-    - master
-    - development
-
-####################################################################
-# Deploy Stage: Deploy Dockerized App to VM via SSH
-####################################################################
-deploy:
-  stage: deploy
-  image: alpine:latest
-  tags:
-    - atsdTest
-  before_script:
-    - apk update && apk add --no-cache openssh-client
-    - chmod +x scripts/deploy.sh
-  script:
-    - scripts/deploy.sh
-  only:
-    - master
-    - development
-    - PP-feature/32
-  environment:
-    name: production
-    url: http://$SERVER_IP:3000
+## Including the files
+include:
+  - .gitlab-ci/stages.yml
+  - .gitlab-ci/main.yml

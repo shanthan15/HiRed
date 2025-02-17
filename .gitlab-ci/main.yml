@@ -41,9 +41,18 @@ sonarqube:
 # Test stage
 deploy:
   stage: deploy
-  dependencies:
-    - build
-    - test
-    - sonarqube
+  image: alpine:latest
+  tags:
+    - atsdTest
+  before_script:
+    - apk update && apk add --no-cache openssh-client
+    - chmod +x scripts/deploy.sh
   script:
-    - echo "Testing the deploy stage"
+    - scripts/deploy.sh
+  only:
+    - master
+    - development
+    - PP-feature/32
+  environment:
+    name: production
+    url: http://$SERVER_IP:3000
