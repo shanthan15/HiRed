@@ -5,7 +5,8 @@ const JobSchema = new mongoose.Schema({
   company: { type: String, required: true },
   skills: { type: String, required: true },
   description: { type: String, required: true },
-  location: { type: String, required: true }
+  location: { type: String, required: true },
+  university: { type: mongoose.Schema.Types.ObjectId, ref: 'universities', required: false }
 });
 
 const JobModel = mongoose.model("jobs", JobSchema);
