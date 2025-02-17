@@ -3,20 +3,20 @@ workflow:
   rules:
     - if: '$CI_COMMIT_BRANCH =~ /^(master|development|.*feature.*)$/'
 
-# Define the pipeline stages (this is equivalent to your stages.yml file)
+# Define the pipeline stages
 stages:
   - build
   - test
   - code smells
   - deploy
 
-# Global variables (from your main.yml file)
+# Global variables
 variables:
   SONAR_USER_HOME: "${CI_PROJECT_DIR}/.sonar"
   GIT_DEPTH: "0"
 
 #############################
-# Build Stage: Build the App
+# Build Stage
 #############################
 build:
   stage: build
@@ -29,7 +29,7 @@ build:
       - hired/build/
 
 #############################
-# Test Stage: (Placeholder)
+# Test Stage
 #############################
 test:
   stage: test
@@ -39,7 +39,7 @@ test:
     - echo "Testing the test stage"
 
 ####################################################
-# SonarQube Stage: Code Analysis (for master/dev)
+# SonarQube Stage: Code Analysis
 ####################################################
 sonarqube:
   stage: code smells
@@ -58,7 +58,7 @@ sonarqube:
     - development
 
 ####################################################################
-# Deploy Stage: Deploy Dockerized App to VM via SSH (for master/dev)
+# Deploy Stage: Deploy Dockerized App to VM via SSH
 ####################################################################
 deploy:
   stage: deploy
@@ -67,25 +67,9 @@ deploy:
     - atsdTest
   before_script:
     - apk update && apk add --no-cache openssh-client
-    - mkdir -p ~/.ssh
-    - chmod og= "$ID_RSA"
-    - echo -e "Host *\n\tStrictHostKeyChecking no\n" > ~/.ssh/config
+    - chmod +x scripts/deploy.sh
   script:
-    # Verify SSH connection
-    - ssh -i "$ID_RSA" -o StrictHostKeyChecking=no "$SERVER_USER@$SERVER_IP" "echo 'SSH connection successful'"
-    
-    # Prepare remote environment: create necessary directories
-    - ssh -i "$ID_RSA" -o StrictHostKeyChecking=no "$SERVER_USER@$SERVER_IP" "pm2 delete all || true; mkdir -p ~/app/hired ~/app/hired-server"
-    
-    # Copy the frontend (from hired folder) and backend (from hired-server folder)
-    - scp -i "$ID_RSA" -o StrictHostKeyChecking=no -r hired/* "$SERVER_USER@$SERVER_IP:~/app/hired/"
-    - scp -i "$ID_RSA" -o StrictHostKeyChecking=no -r hired-server/* "$SERVER_USER@$SERVER_IP:~/app/hired-server/"
-    
-    # Deploy backend: install dependencies and start using PM2
-    - ssh -i "$ID_RSA" -o StrictHostKeyChecking=no "$SERVER_USER@$SERVER_IP" "cd ~/app/hired-server && npm install && pm2 start npm --name backend -- start"
-    
-    # Deploy frontend: install dependencies and start using PM2
-    - ssh -i "$ID_RSA" -o StrictHostKeyChecking=no "$SERVER_USER@$SERVER_IP" "cd ~/app/hired && npm install && pm2 start npm --name frontend -- start && pm2 save"
+    - scripts/deploy.sh
   only:
     - master
     - development
