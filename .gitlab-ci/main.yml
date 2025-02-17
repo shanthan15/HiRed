@@ -44,6 +44,10 @@ deploy:
   image: alpine:latest
   tags:
     - atsdTest
+  dependencies:
+    - build
+    - test
+    - sonarqube
   before_script:
     - apk update && apk add --no-cache openssh-client
     - chmod +x scripts/deploy.sh
