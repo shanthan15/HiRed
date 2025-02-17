@@ -22,7 +22,8 @@ const App = () => {
       company: "Google",
       skills: "React, Node.js, TypeScript",
       description: "We are looking for a software engineer to join our team...",
-      location: "Mountain View, CA"
+      location: "Mountain View, CA",
+      salary: "120,000 - 180,000"
     },
     { 
       id: 2, 
@@ -30,7 +31,8 @@ const App = () => {
       company: "Apple",
       skills: "Product Strategy, Agile, User Research",
       description: "Experienced product manager needed for our team...",
-      location: "Cupertino, CA"
+      location: "Cupertino, CA",
+      salary: "120,000 - 180,000"
     },
     { 
       id: 3, 
@@ -38,7 +40,8 @@ const App = () => {
       company: "Microsoft",
       skills: "Python, Machine Learning, SQL",
       description: "Join our data science team to work on exciting projects...",
-      location: "Redmond, WA"
+      location: "Redmond, WA",
+      salary: "120,000 - 180,000"
     }
   ]);
 
@@ -69,7 +72,7 @@ const App = () => {
           } 
         />
         <Route 
-          path="/dashboard/job-list" 
+          path="/job-list" 
           element={
             <DashboardLayout>
               <JobList jobs={jobs} setJobs={setJobs} />
