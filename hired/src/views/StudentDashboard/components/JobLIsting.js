@@ -21,7 +21,7 @@ const Job = ({ title, company, location, skills, description }) => {
   };
 
   return (
-    <div className="row job-list-row-1">
+    <div className="row job-list-row-1" data-aos="fade-right">
       <div className="col-md-5 col-12 col-sm-12 col-lg-5">
         <h1 className="job-name">{title}</h1>
         <p className="job-location">{location}</p>
@@ -89,7 +89,7 @@ const JobListing = () => {
   return (
     <>
       <div className="right-content">
-        <div className="right-content-header">
+        <div className="right-content-header" data-aos="fade-right">
           <div className="container">
             <div className="row job-listing-row">
               <div className="col-md-3 col-12 col-sm-12 col-lg-3">

@@ -10,8 +10,8 @@
   /* max-width: 800px !important;  */
   width: 40rem;
   text-align: center;
-  animation: fadeIn 1s ease-in-out;
-  transition: transform 0.3s ease;
+  /* animation: fadeIn 1s ease-in-out;
+  transition: transform 0.3s ease; */
   margin: 0 auto;
   /* height: 720px;  */
   display: flex;
@@ -83,13 +83,14 @@ input:focus {
 
 /* Apply to specific buttons */
 .primary-button {
-  background: linear-gradient(135deg, #ff758c, #ff7eb3);
+  background: #36B6FF;
   color: white;
     margin-top: 10px;
 }
 
 .primary-button:hover {
-  background: linear-gradient(135deg, #ff7eb3, #ff758c);
+  background: black;
+  color:white;
   transform: translateY(-2px);
 }
 
@@ -117,14 +118,19 @@ input:focus {
 .forgot-password {
   display: block;
   margin-top: 20px;
-  color: #ff758c;
+  color: #36B6FF;
   text-decoration: none;
   font-size: 16px;
   transition: color 0.3s ease;
 }
 
+.student-h2{
+  color:#36B6FF;
+}
+
 .forgot-password:hover {
-  color: #ff4d4d;
+  color: black;
+  cursor: pointer;
 }
 
 /* Google Login Button */
@@ -212,4 +218,15 @@ input:focus {
   width: 100%;
   max-width: 800px;
   margin: 0 auto;
+}
+
+.Student_primary-button__hNOxC{
+  background:#36B6FF;
+}
+
+.forget-row{
+  text-align: center;
+  display: flex;
+  justify-content: center;
+  margin-top:50%;
 }

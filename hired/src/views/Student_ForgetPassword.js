@@ -64,16 +64,27 @@ const StudentForgetPassword = () => {
     };
 
     return (
-        <div className={styles.container}>
-            <h2>Forgot Password</h2>
+        <div className={styles.container} data-aos="zoom-in">
+            <div className='row forget-row' style={{marginTop:"10%"}}>
+                <div className='col-md-4 col-sm-12 col-lg-4 col-12'>
+
+                </div>
+                <div className='col-md-4 col-sm-12 col-lg-4 col-12'>
+                <h2 className='student-h2' style={{
+                            textAlign: "center"
+                        }}>Forgot Password</h2>
              <Alert message={alertMessage} type={alertType} onClose={handleCloseAlert} />
             <form onSubmit={handleSubmit}>
                 <div>
-                    <label>Email:</label>
+                    <label className='student-label' style={{
+                            textAlign: "center"
+                        }}>Email:</label>
                     <input
                         type="email"
                         name="email"
                         value={email}
+                        className='student-input'
+                       
                         onChange={handleChange}
                         required
                     />
@@ -84,6 +95,12 @@ const StudentForgetPassword = () => {
                     {loading ? 'Loading...' : 'Submit'}
                 </button>
             </form>
+                    </div>
+                    <div className='col-md-4 col-sm-12 col-lg-4 col-12'>
+                    
+                    </div>
+            </div>
+            
         </div>
     );
 };

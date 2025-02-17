@@ -226,3 +226,22 @@ header .logo span{
   margin-left:10px;
   background-color: #6C757D;
 }
+
+.student-input{
+  width:100%;
+  padding:10px;
+  border-radius:10px;
+  border:1px solid black;
+  margin-bottom:10px;
+}
+.student-label{
+  margin-top:10px;
+}
+.student-h2{
+  color:#36B6FF;
+}
+.student-row{
+  text-align: center;
+  display: flex;
+  justify-content: center;
+}

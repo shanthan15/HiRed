@@ -56,12 +56,12 @@ const ResumeUpload = () => {
             <div className="row job-listing-row">
               <div className="col-md-2 col-12 col-sm-12 col-lg-2"></div>
               <div className="col-md-8 col-12 col-sm-12 col-lg-8 resume-btns">
-                <Button className="button1">
+                <Button className="button1" data-aos="zoom-in">
                   <IoDocumentAttachOutline className="resume-icon" />
                   Create new Resume
                 </Button>
 
-                <Button className="button2" onClick={handleFileUpload}>
+                <Button className="button2" onClick={handleFileUpload} data-aos="zoom-in">
                   <IoDocumentAttachSharp className="resume-icon" />
                   <span>Upload Resume</span>
                 </Button>

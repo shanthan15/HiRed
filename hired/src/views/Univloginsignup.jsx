@@ -167,7 +167,7 @@ const Univloginsignup = () => {
   return (
     <div className="parent-login-cnt">
     <div className="login-page d-flex justify-content-center align-items-center flex-column">
-      <div className="login-container">
+      <div className="login-container" data-aos="zoom-in">
         <div
           className={`content d-flex justify-content-center shadow-lg ${
             isRegisterActive ? "active" : ""
@@ -351,7 +351,7 @@ const Univloginsignup = () => {
             <div className="modal-overlay">
               <div className="modal-content flex justify-content-center align-items-center">
                 <div>
-                  <h2>Reset Password</h2>
+                  <h2 style={{color:"#36B6FF"}}>Reset Password</h2>
                 </div>
                 <div className="input-group ">
                   {" "}
@@ -409,9 +409,9 @@ const Univloginsignup = () => {
         <button
           className="btn border-red-500 text-white d-flex align-items-center"
           onClick={handleStudentLogin}
-          style={{ backgroundColor: "#fe8300", color: "black" }}
+          style={{ backgroundColor: "#36B6FF", color: "black" }}
         >
-          <i className="bi bi-person-badge-fill text-black h4 me-2 mb-0"></i>{" "}
+          <i className="bi bi-person-badge-fill text-black h4 me-2 mb-0" style={{color: "white"}}></i>{" "}
           <p className="mb-0">Login as Student</p>
         </button>
       </div>

@@ -1,5 +1,5 @@
-import React, { useState } from "react";
-import { Routes, Route, BrowserRouter } from "react-router-dom";
+import React, { useState, useEffect } from "react";
+import { Routes, Route, BrowserRouter, useLocation } from "react-router-dom";
 import Sidebar from "./views/JobList/components/Sidebar/Sidebar";
 import CreateJob from "./views/CreateJob/CreateJob";
 import JobList from "./views/JobList/JobList";
@@ -19,6 +19,7 @@ import ApplyJob from "./views/StudentDashboard/components/ApplyJob";
 import AppliedJobs from "./views/StudentDashboard/components/AppliedJobs";
 
 const App = () => {
+
   const [jobs, setJobs] = useState([
     { 
       id: 1, 
@@ -56,8 +57,43 @@ const App = () => {
     </div>
   );
 
+  const AppContent = () => {
+    const location = useLocation(); // Now inside BrowserRouter context
+  
+    useEffect(() => {
+      switch (location.pathname) {
+        case "/":
+          document.title = "University Signup/Login";
+          break;
+        case "/resetpassword":
+          document.title = "University Reset Password";
+          break;
+        case "/dashboard":
+          document.title = "Admin Dashboard";
+          break;
+        case "/dashboard/job-list":
+          document.title = "Job Lists";
+          break;
+        case "/signup":
+          document.title = "Student Signup";
+          break;
+        case "/login":
+          document.title = "Student Login";
+          break;
+        case "/forget-password":
+          document.title = "Student Forget Password";
+          break;
+        case "/reset-password":
+          document.title = "Student Reset Password";
+          break;
+        default:
+          document.title = "Student Portal";
+      }
+    }, [location.pathname]);}
+
   return (
     <BrowserRouter>
+     <AppContent />
        <Routes>
         {/* Auth Routes - these should have the login page styling */}
         <Route path="/" element={<Univloginsignup />} />
