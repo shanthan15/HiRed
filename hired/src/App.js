@@ -72,7 +72,7 @@ const App = () => {
           } 
         />
         <Route 
-          path="job-list" 
+          path="/job-list" 
           element={
             <DashboardLayout>
               <JobList jobs={jobs} setJobs={setJobs} />
