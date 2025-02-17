@@ -1,5 +1,4 @@
 import React, { useState, useEffect } from 'react';
-import { Search, Eye, Edit, Trash2 } from 'lucide-react';
 import DeleteConfirmation from "./components/DeleteConfirmation/DeleteConfirmation";
 import JobModal from "./components/JobModal/JobModal";
 import JobSearch from './components/JobSearch/JobSearch'; // Add this import at the top
