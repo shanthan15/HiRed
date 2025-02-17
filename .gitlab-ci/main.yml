@@ -52,7 +52,6 @@ deploy:
   only:
     - master
     - development
-    - PP-feature/32
   environment:
     name: production
     url: http://$SERVER_IP:3000
