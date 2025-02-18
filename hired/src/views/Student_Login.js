@@ -101,16 +101,17 @@ const StudentLogin = () => {
   };
 
   return (
-    <div className={styles.student_signup}>
+    <div className={styles.student_signup} data-aos="zoom-in">
        <Alert message={alertMessage} type={alertType} onClose={handleCloseAlert} />
-      <h2>Login</h2>
+      <h2 className="student-h2">Login</h2>
       <form onSubmit={handleSubmit}>
         {authError && <div className={styles.error}>{authError}</div>}
         <div>
-          <label>Email:</label>
+          <label className="student-label">Email:</label>
           <input
             type="email"
             name="email"
+            className="student-input"
             value={formData.email}
             onChange={handleChange}
             required
@@ -118,10 +119,11 @@ const StudentLogin = () => {
           {errors.email && <div className={styles.error}>{errors.email}</div>}
         </div>
         <div className={styles["password-container"]}>
-          <label>Password:</label>
+          <label className="student-label">Password:</label>
           <input
             type="password"
             name="password"
+            className="student-input"
             value={formData.password}
             onChange={handleChange}
             required
@@ -133,7 +135,10 @@ const StudentLogin = () => {
           {errors.password && <div className={styles.error}>{errors.password}</div>}
         </div>
 
-        <button type="submit"  className={`${styles["common-button"]} ${styles["primary-button"]}`}  disabled={isLoading}>
+        <button type="submit"  className={`${styles["common-button"]} ${styles["primary-button"]}`}  style={{
+              marginTop:"20px",
+              background:"#36B6FF"
+            }}  disabled={isLoading}>
           {isLoading ? "Logging in..." : "Login"}
         </button>
       </form>

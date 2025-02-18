@@ -93,15 +93,21 @@ const StudentResetPassword = () => {
 
 
     return (
-        <div className={styles.container}>
-            <h2>Reset Password</h2>
+        <div className={styles.container} data-aos="zoom-in">
+            <div className="row" style={{marginTop:"10%", textAlign:"center"}}>
+                <div className="col-md-4 col-12 col-sm-12 col-lg-4">
+
+                </div>
+                <div className="col-md-4 col-12 col-sm-12 col-lg-4">
+                <h2 className="student-h2">Reset Password</h2>
              <Alert message={alertMessage} type={alertType} onClose={handleCloseAlert} />
             <form onSubmit={handleSubmit}>
                 <div className={styles["password-container"]}>
-                    <label>New Password:</label>
+                    <label className="student-label">New Password:</label>
                     <input
                         type="password"
                         name="password"
+                        className="student-input"
                         value={formData.password}
                         onChange={handleChange}
                         required
@@ -117,6 +123,7 @@ const StudentResetPassword = () => {
                     <input
                         type="password"
                         name="confirmPassword"
+                        className="student-input"
                         value={formData.confirmPassword}
                         onChange={handleChange}
                         required
@@ -133,6 +140,12 @@ const StudentResetPassword = () => {
                     {loading ? "Loading..." : "Reset Password"}
                 </button>
             </form>
+                </div>
+                <div className="col-md-4 col-12 col-sm-12 col-lg-4">
+                    
+                </div>
+            </div>
+           
         </div>
     );
 };

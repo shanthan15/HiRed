@@ -107,7 +107,7 @@ const StudentSignup = () => {
   };
 
   return (
-    <div className={styles.wrapper}>
+    <div className={styles.wrapper} data-aos="zoom-in">
       <div className={styles.student_signup} style={{ maxWidth: '800px' }}>
         <Alert
           message={alertMessage}
@@ -116,37 +116,40 @@ const StudentSignup = () => {
           show={showAlert}
         />{" "}
         {/*Show prop is essential here*/}
-        <h2>Signup</h2>
+        <h2 className="student-h2">Signup</h2>
         <form onSubmit={handleSubmit}>
           <div>
-            <label>Name:</label>
+            <label className="student-label">Name:</label>
             <input
               type="text"
               name="name"
               value={formData.name}
               onChange={handleChange}
+              className="student-input"
               required
             />
             {errors.name && <div className={styles.error}>{errors.name}</div>}
           </div>
           <div>
-            <label>Email:</label>
+            <label className="student-label">Email:</label>
             <input
               type="email"
               name="email"
               value={formData.email}
               onChange={handleChange}
+              className="student-input"
               required
             />
             {errors.email && <div className={styles.error}>{errors.email}</div>}
           </div>
           <div className={styles["password-container"]}>
-            <label>Password:</label>
+            <label className="student-label">Password:</label>
             <input
               type="password"
               name="password"
               value={formData.password}
               onChange={handleChange}
+              className="student-input"
               required
             />
             <div className={styles["password-hint"]}>
@@ -162,6 +165,10 @@ const StudentSignup = () => {
             type="submit"
             className={`${styles["common-button"]} ${styles["primary-button"]}`}
             disabled={loading}
+            style={{
+              marginTop:"20px",
+              background:"#36B6FF"
+            }}
           >
             {loading ? "Signing up..." : "Signup"}
           </button>

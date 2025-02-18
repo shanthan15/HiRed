@@ -52,9 +52,9 @@ const Resetpassword = () => {
     };
 
     return (
-        <div className="d-flex align-items-center justify-content-center min-vh-100 bg-gray-100 text-black">
+        <div className="d-flex align-items-center justify-content-center min-vh-100 bg-gray-100 text-black" data-aos="zoom-in">
             <div className="p-5 text-center bg-white bg-opacity-20 backdrop-filter backdrop-blur-lg p-10 rounded-lg shadow-lg glass-effect" style={{ borderRadius: '20px' }}>
-                <h1 className="display-1 font-weight-bold">Reset Password</h1>
+                <h1 style={{color:"#36B6FF"}} className="display-1 font-weight-bold">Reset Password</h1>
                 <form onSubmit={handleSubmit} className="mt-4">
                     <div className="form-group mt-3">
                         <label htmlFor="newPassword">New Password</label>
