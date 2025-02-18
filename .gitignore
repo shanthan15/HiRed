@@ -2,5 +2,12 @@
 /hired/node_modules
 /hired-server/.env
 /hired/build
-/hired-server/controllers/resume.pdf
+
+
+/hired-server/assets/*.pdf
 /hired-server/texput.log
+/hired-server/assets/*.aux
+/hired-server/assets/*.log
+/hired-server/assets/*.out
+/hired-server/assets/*.tex
+!/hired-server/assets/resume.tex
