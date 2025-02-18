@@ -1,0 +1,15 @@
+FROM node:16-alpine
+WORKDIR /app
+
+# Copy package files and install dependencies
+COPY ../hired-server/package*.json ./
+RUN npm install
+
+# Copy backend source code
+COPY ../hired-server .
+
+# Expose the port your NodeJS app listens on (e.g., 3000)
+EXPOSE 3000
+
+# Start the NodeJS application (adjust if your start command is different)
+CMD ["npm", "start"]
