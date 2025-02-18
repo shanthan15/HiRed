@@ -14,4 +14,13 @@ router.get('/', async (req, res) => {
     }
 });
 
+router.post('/generate', async (req, res) => {
+    try {
+        await resumeController.generateResume(req, res);
+    } catch (error) {
+        console.error(tag, error.message);
+        res.status(500).send('Internal Server Error');
+    }
+});
+
 export { router as resumeRoutes };

@@ -1,27 +1,23 @@
-import mongoose from 'mongoose';
 import OpenAI from 'openai';
 import dotenv from 'dotenv';
-import axios from 'axios';
 import fs from 'fs';
 import latex from 'node-latex';
-
+import path from 'path';
 
 
 
 const tag = "[resumeController]:";
-// const Resume = mongoose.model('Resume');
 dotenv.config();
 const key = process.env.OPENAI_API_KEY;
 
 
-//TODO:CICD - # Install pdflatex using TeX Live (for Linux) - sudo apt-get install texlive-latex-base
-
+//TODO:CICD - # Install pdflatex using TeX Live (for Linux) - sudo apt-get install texlive
 // make sure to install pdflatex from : https://miktex.org/download
-const generatePDF = async () => {
+const generatePDF = async (name) => {
   console.log(tag,"Generating PDF...");
 
-  const input = fs.createReadStream('controllers/resume.tex');
-  const output = fs.createWriteStream('controllers/resume.pdf');
+  const input = fs.createReadStream(`assets/${name}_resume.tex`);
+  const output = fs.createWriteStream(`assets/${name}_resume.pdf`);
   const pdf = latex(input);
   pdf.pipe(output);
   pdf.on('error', err => console.error(err));
@@ -29,18 +25,80 @@ const generatePDF = async () => {
 
 }
 
+const updateResumeTex = (body) => {
+    const userFilePath = `assets/${body.user.replace(/\s+/g, '_').toLowerCase()}_resume.tex`;
+    fs.copyFileSync('assets/resume.tex', userFilePath);
+    const filePath = `assets/${body.user}_resume.tex`;
+    let content = fs.readFileSync(filePath, 'utf8');
+
+    // Replace placeholders with data from the request body
+    content = content.replace(/\\textbf{\\Huge \\scshape .+}/, `\\textbf{\\Huge \\scshape ${body.name}}`);
+    content = content.replace(/\\small \+1 \d{3}-\d{3}-\d{4}/, `\\small ${body.phone}`);
+    content = content.replace(/\\href{mailto:[^}]+}{[^}]+}/, `\\href{mailto:${body.email}}{${body.email}}`);
+    content = content.replace(/linkedin\.com\/in\/[^}]+/, body.linkedin);
+    content = content.replace(/\\small Halifax/, `\\small ${body.location}`);
+    content = content.replace(/\\section\{Professional Summary\}[^}]+\}/, `\\section{Professional Summary}\n{${body.summary}}`);
+
+    // Update education section
+    let educationSection = '\\section{Education}\n  \\resumeSubHeadingListStart\n \\resumeSubheading\n';
+    body.education.forEach(edu => {
+        educationSection += `    \ {${edu.institution}}{${edu.location}}\n{}{${edu.dates}}\n`;
+    });
+    educationSection += '  \\resumeSubHeadingListEnd';
+    content = content.replace(/\\section\{Education\}\s+\\resumeSubHeadingListStart\s+\\resumeSubheading\s+\{[^}]+\}\{[^}]+\}\s+\{\}\{[^}]+\}\s+\\resumeSubHeadingListEnd/, educationSection);
+
+    // Update experience section
+    let experienceSection = '\\section{Experience}\n  \\resumeSubHeadingListStart\n';
+    body.experience.forEach(exp => {
+        experienceSection += `    \\resumeSubheading\n      {${exp.organization}}{${exp.dates}}\n      {${exp.role}}{${exp.location}}\n      \\resumeItemListStart\n`;
+        exp.responsibilities.forEach(resp => {
+            experienceSection += `        \\resumeItem{${resp}}\n`;
+        });
+        experienceSection += '      \\resumeItemListEnd\n';
+    });
+    experienceSection += '  \\resumeSubHeadingListEnd';
+    content = content.replace(/\\section\{Experience\}/, experienceSection);
+
+    // Update projects section
+    let projectsSection = '\\section{Projects}\n  \\resumeSubHeadingListStart\n';
+    body.projects.forEach(proj => {
+        projectsSection += `    \\resumeSubheading\n      {${proj.title}}{${proj.dates}}\n      {${proj.technologies}}{}\n      \\resumeItemListStart\n`;
+        proj.description.forEach(des => {
+            projectsSection += `        \\resumeItem{${des}}\n`;
+        });
+        projectsSection += '      \\resumeItemListEnd\n';
+    });
+    projectsSection += '  \\resumeSubHeadingListEnd';
+    content = content.replace(/\\section\{Projects\}/, projectsSection);
+
+    // Update skills section    
+    let skillsSection = `\\section{Skills}\n  \\resumeSubHeadingListStart\n    {${body.skills.join(', ')}}\n  \\resumeSubHeadingListEnd`;
+    content = content.replace(/\{ Probability Theory, Web Design, Microsoft Excel, Microsoft Office\} \\\\/, `{${body.skills.join(', ')}} \\\\`);
+    fs.writeFileSync(filePath, content, 'utf8');
+}
+
 
 const resumeController = {
     getResumeATS: async (req, res) => {
         try {
-        await generatePDF();
         res.status(200).json({ message: key});
         } catch (error) {
         res.status(500).json({ message: error.message });
         }
     },
-
-
+    generateResume: async (req, res) => {
+        try {
+        updateResumeTex(req.body);
+        await generatePDF(req.body.user);
+        const pdf = path.resolve(`assets/${req.body.user}_resume.pdf`);
+        await new Promise(resolve => setTimeout(resolve, 3000));
+        res.sendFile(pdf);
+        console.log(tag,"Resume sent successfully!");
+        } catch (error) {
+        res.status(500).json({ message: error.message });
+        console.log(tag,"Error: ",error);
+        }
+    },
     };
 
 // const openai = new OpenAI({
