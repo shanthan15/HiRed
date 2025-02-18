@@ -74,7 +74,7 @@ const App = () => {
         case "/dashboard":
           document.title = "Admin Dashboard";
           break;
-        case "/dashboard/job-list":
+        case "/job-list":
           document.title = "Job Lists";
           break;
         case "/signup":
