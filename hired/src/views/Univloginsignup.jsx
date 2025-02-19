@@ -63,6 +63,8 @@ const Univloginsignup = () => {
     }
   };
 
+  const [serverError, setServerError] = useState("");
+
   const handleSubmit = async (e) => {
     e.preventDefault();
 
@@ -102,18 +104,22 @@ const Univloginsignup = () => {
 
       setShowSuccessModal(true); // Show success modal
       setIsRegisterActive(false); // Switch to sign-in panel
-      setSignInEmail(email); //Pre-populate sign-in email
+      setSignInEmail(email); // Pre-populate sign-in email
+      setServerError(""); // Clear any previous server error
 
-    
-        setShowSuccessModal(false);
-        navigate("/dashboard");
+      setShowSuccessModal(false);
+      navigate("/dashboard");
     } catch (error) {
       console.error("Signup error:", error);
-      if (error.response) {
+      if (error.response && error.response.data) {
         console.error("Signup error data:", error.response.data);
+        setServerError(error.response.data.message || "Signup failed. Please try again.");
+      } else {
+        setServerError("An unknown error occurred.");
       }
     }
   };
+
 
   const handleSignInSubmit = async (e) => {
     e.preventDefault();
@@ -138,16 +144,30 @@ const Univloginsignup = () => {
       return;
     }
 
-    axios.post("http://localhost:3001/university-login", { email: signInEmail, password: signInPassword })
-      .then((result) => {
+    try {
+        const response = await axios.post("http://localhost:3001/university-login", { email: signInEmail, password: signInPassword });
         navigate("/dashboard");
-        console.log(result)})
-      .catch((error) => console.log(error));
+        console.log(response.data);
+    } catch (error) {
+        if (error.response) {
+            // If the error is from the backend, display the message
+            if (error.response.status === 404) {
+                setSignInEmailError(error.response.data.message);  // Display email error
+            } else if (error.response.status === 401) {
+                setSignInPasswordError(error.response.data.message);  // Display password error
+            } else {
+                setSignInEmailError("An unknown error occurred.");
+                setSignInPasswordError("An unknown error occurred.");
+            }
+        } else {
+            // In case there is no response from the backend
+            setSignInEmailError("Unable to connect to server.");
+            setSignInPasswordError("Unable to connect to server.");
+        }
+        console.log(error);
+    }
+};
 
-    // if (validateEmail(signInEmail) && validatePassword(signInPassword)) {
-    //   alert('Sign-in successful!');
-    // }
-  };
 
   const handleResize = () => {
     const content = document.getElementById("content");
@@ -229,6 +249,11 @@ const Univloginsignup = () => {
                   </small>
                 )}
               </div>
+                      {serverError && (
+            <div style={{ color: "red", marginTop: "10px" }}>
+              {serverError}
+            </div>
+          )}
               <div className="input-group">
                 <button className="btn border-white-500  fs-6 submit-btn">
                   Submit
@@ -259,14 +284,14 @@ const Univloginsignup = () => {
                 />
               </div>
               <div className="px-3">
-                {signInEmailError && (
-                  <small
-                    className="text-danger d-block mt-1"
-                    style={{ fontSize: "0.875rem" }}
-                  >
-                    {signInEmailError}
-                  </small>
-                )}
+              {signInEmailError && (
+        <small
+          className="text-danger d-block mt-1"
+          style={{ fontSize: "0.875rem" }}
+        >
+          {signInEmailError}
+        </small>
+      )}
               </div>
               <div className="input-group">
                 <input
@@ -277,14 +302,17 @@ const Univloginsignup = () => {
                   name="password"
                   onChange={(e) => setSignInPassword(e.target.value)}
                 />
+                <div className="px-3">
                 {signInPasswordError && (
-                  <small
-                    className="text-danger d-block mt-1"
-                    style={{ fontSize: "0.875rem" }}
-                  >
-                    {signInPasswordError}
-                  </small>
-                )}
+        <small
+          className="text-danger d-block mt-1"
+          style={{ fontSize: "0.875rem" }}
+        >
+          {signInPasswordError}
+        </small>
+      )}
+                </div>
+                
               </div>
               {/* <div className="input-group d-flex align-items-center">
                 <div className="form-check me-2">

@@ -1,6 +1,7 @@
 import React from "react";
 import { NavLink } from "react-router-dom";
 import { FaPlus, FaList } from "react-icons/fa";
+import { IoLogOut } from "react-icons/io5";
 
 // In Sidebar.js
 const Sidebar = () => {
@@ -17,6 +18,11 @@ const Sidebar = () => {
             <li>
               <NavLink to="/job-list" className={({ isActive }) => (isActive ? "active" : "")}>
                 <FaList /> Job List
+              </NavLink>
+            </li>
+            <li>
+              <NavLink to="/job-list" className={({ isActive }) => (isActive ? "active" : "")}>
+                <IoLogOut /> LogOut
               </NavLink>
             </li>
           </ul>
