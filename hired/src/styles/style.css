@@ -307,3 +307,7 @@ max-width:  90vh !important;
 .modal-close:hover {
   background-color: #db4437;
 }
+
+.filter-box{
+  padding:10px;
+}
