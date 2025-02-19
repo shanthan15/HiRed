@@ -22,11 +22,13 @@
     "jsonwebtoken": "^9.0.2",
     "mongoose": "^8.10.0",
     "mongoose-sequence": "^6.0.1",
+    "node-latex": "^3.1.0",
     "nodemailer": "^6.10.0",
     "nodemon": "^3.1.9",
+    "openai": "^4.84.0",
     "passport": "^0.7.0",
     "passport-google-oauth20": "^2.0.0"
   },
   "description": "",
-    "sonarqube-scanner": "^4.2.6"
+  "sonarqube-scanner": "^4.2.6"
 }
