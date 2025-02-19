@@ -54,10 +54,7 @@ const CompanyDashboard = () => {
               </a>
             </li>
             <li>
-              <a
-                href="/logout"
-                onClick={() => localStorage.removeItem("token")}
-              >
+              <a href="/" onClick={() => localStorage.removeItem("token")}>
                 <i className="fas fa-sign-out-alt"></i> Logout
               </a>
             </li>
