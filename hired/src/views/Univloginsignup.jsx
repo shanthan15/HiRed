@@ -42,6 +42,8 @@ const Univloginsignup = () => {
     return re.test(password);
   };
 
+  
+
   const sendRecoveryCode = () => {
     if (validateEmail(resetEmail)) {
       axios.post("http://localhost:3001/university-reset-password", {email: resetEmail})
@@ -97,10 +99,17 @@ const Univloginsignup = () => {
           name,
           email,
           password,
+        },{
+          headers: {
+            Authorization: `Bearer ${localStorage.getItem("authToken")}`
+          }
         }
       );
 
       console.log(response.data); // Log the response from the server
+
+      // Store token in localStorage
+      localStorage.setItem("authToken", response.data.token);
 
       setShowSuccessModal(true); // Show success modal
       setIsRegisterActive(false); // Switch to sign-in panel
@@ -146,8 +155,13 @@ const Univloginsignup = () => {
 
     try {
         const response = await axios.post("http://localhost:3001/university-login", { email: signInEmail, password: signInPassword });
+
+        // Store token in localStorage
+        localStorage.setItem("authToken", response.data.token);
+        
+        // Redirect to the dashboard
         navigate("/dashboard");
-        console.log(response.data);
+        
     } catch (error) {
         if (error.response) {
             // If the error is from the backend, display the message

@@ -30,7 +30,11 @@ const __dirname = path.dirname(__filename);
 // middlerwares
 // covert the data to json format
 app.use(express.json());
-app.use(cors());
+app.use(cors({
+    origin: "http://localhost:3000", // Allow frontend domain
+    credentials: true,
+    allowedHeaders: ["Content-Type", "Authorization"] // Ensure Authorization is allowed
+}));
 app.use(session({ secret: session_secret, resave: false, saveUninitialized: true }));
 app.use(passport.initialize());
 app.use(passport.session());
@@ -93,19 +97,18 @@ passport.use("student", new GoogleStrategy({
 
 // Middleware for authentication
 const verifyToken = (req, res, next) => {
+    console.log("Headers received:", req.headers); // Debugging
+
     let token = req.headers["authorization"];
 
-    // Check if token is in URL (fallback)
-    if (!token && req.query.token) {
-        token = `Bearer ${req.query.token}`;
-    }
+    console.log("Extracted Token:", token); // Debugging
 
-    if (!token || !token.startsWith("Bearer")) {
+    if (!token || !token.startsWith("Bearer ")) {
         return res.status(403).json({ message: "Access denied, no token provided" });
     }
 
     token = token.split(" ")[1]; // Extract token after "Bearer "
-    
+
     jwt.verify(token, process.env.SECRET_KEY, (err, decoded) => {
         if (err) {
             return res.status(401).json({ message: "Invalid token" });
@@ -114,6 +117,7 @@ const verifyToken = (req, res, next) => {
         next();
     });
 };
+
 
 // create connection
 mongoose.connect(DBURL)
@@ -147,7 +151,7 @@ app.get('/auth/google/callback',
         }
         // Generate JWT token
         const token = jwt.sign({ id: req.user._id, email: req.user.email }, process.env.SECRET_KEY, { expiresIn: "1h" });
-        res.redirect(`http://localhost:3001/dashboard?token=${token}`);
+        res.redirect(`http://localhost:3000/dashboard?token=${token}`);
     }
   );
 
@@ -160,7 +164,7 @@ app.get('/student/auth/google/callback',
         }
         // Generate JWT token
         const token = jwt.sign({ id: req.user._id, email: req.user.email }, process.env.SECRET_KEY, { expiresIn: "1h" });
-        res.redirect(`http://localhost:3001/dashboard?token=${token}`);
+        res.redirect(`http://localhost:3000/dashboard?token=${token}/`);
     }
   );
 
@@ -230,7 +234,7 @@ app.post("/forget-password", async (req, res) => {
             from: process.env.EMAIL,
             to: email,
             subject: 'OTP for password reset',
-            text: `You can reset the password at http://localhost:3001/reset-password?token=${token}`
+            text: `You can reset the password at http://localhost:3000/reset-password?token=${token}`
         };
 
         transporter.sendMail(mailOptions, function(error, info){
@@ -298,7 +302,7 @@ app.post("/university-reset-password", async (req, res) => {
             from: process.env.EMAIL,
             to: email,
             subject: 'Link for reset password',
-            text: `You can reset the password at http://localhost:3001/resetpassword?token=${token}`
+            text: `You can reset the password at http://localhost:3000/resetpassword?token=${token}`
         };
 
         transporter.sendMail(mailOptions, function(error, info){
