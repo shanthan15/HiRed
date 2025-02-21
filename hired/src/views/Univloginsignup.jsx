@@ -97,7 +97,7 @@ const Univloginsignup = () => {
           password,
         }
       );
-
+      localStorage.setItem("token", response.data.token); // Store the token here
       console.log(response.data); // Log the response from the server
 
       setShowSuccessModal(true); // Show success modal
@@ -140,6 +140,7 @@ const Univloginsignup = () => {
 
     axios.post("http://localhost:3001/university-login", { email: signInEmail, password: signInPassword })
       .then((result) => {
+        localStorage.setItem("token", result.data.token); // Store the token here
         navigate("/dashboard");
         console.log(result)})
       .catch((error) => console.log(error));
