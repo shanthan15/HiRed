@@ -117,7 +117,7 @@ const Univloginsignup = () => {
       setServerError(""); // Clear any previous server error
 
       setShowSuccessModal(false);
-      navigate("/dashboard");
+      // navigate("/dashboard");
     } catch (error) {
       console.error("Signup error:", error);
       if (error.response && error.response.data) {
@@ -298,14 +298,13 @@ const Univloginsignup = () => {
                 />
               </div>
               <div className="px-3">
-              {signInEmailError && (
-        <small
-          className="text-danger d-block mt-1"
-          style={{ fontSize: "0.875rem" }}
-        >
-          {signInEmailError}
-        </small>
-      )}
+                {signInEmailError && (
+                <small
+                  className="text-danger d-block mt-1"
+                  style={{ fontSize: "0.875rem" }}>
+                  {signInEmailError}
+                </small>
+              )}
               </div>
               <div className="input-group">
                 <input
@@ -316,6 +315,7 @@ const Univloginsignup = () => {
                   name="password"
                   onChange={(e) => setSignInPassword(e.target.value)}
                 />
+                </div>
                 <div className="px-3">
                 {signInPasswordError && (
         <small
@@ -327,7 +327,7 @@ const Univloginsignup = () => {
       )}
                 </div>
                 
-              </div>
+              
               {/* <div className="input-group d-flex align-items-center">
                 <div className="form-check me-2">
                   <input type="checkbox" className="form-check-input" />

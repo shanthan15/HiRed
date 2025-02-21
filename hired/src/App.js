@@ -28,19 +28,18 @@ const App = () => {
 
         // Get the token from the URL query parameters
         if(urlToken){
-            console.log("Talking from inside function!");
             localStorage.setItem('authToken', urlToken);
 
             // Remove the token from the URL (to clean up the URL)
             urlParams.delete('token'); // Delete the 'token' parameter
             window.history.replaceState({}, document.title, window.location.pathname + urlParams.toString());
         }
-        
+
     const token = localStorage.getItem("authToken");
     
     if (!token) {
       // Redirect to login if no token is found
-      return <Navigate to="/login" />;
+      return <Navigate to="/" />;
     }
 
     return children;
