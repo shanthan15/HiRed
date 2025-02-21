@@ -1,37 +1,42 @@
 import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import axios from "axios";
 
 const Dashboard = () => {
     const [message, setMessage] = useState("");
+    const navigate = useNavigate();
+    const [user, setUser] = useState(null);
+    const [error, setError] = useState("");
+    const [loading, setLoading] = useState(true); // Loading state
 
     useEffect(() => {
-        // Check if token is in URL
-        const urlToken = new URLSearchParams(window.location.search).get("token");
-
-        if (urlToken) {
-            // Store token in localStorage for future requests
-            localStorage.setItem("token", urlToken);
-        }
-
-        // Retrieve token from localStorage
-        const storedToken = localStorage.getItem("token");
-
-        if (storedToken) {
-            // Fetch data from the protected dashboard route
-            fetch("http://localhost:3001/dashboard", {  // Ensure backend runs on port 5000
-                headers: {
-                    "Authorization": `Bearer ${storedToken}`
-                }
-            })
-            .then(res => res.json())
-            .then(data => setMessage(data.message))
-            .catch(err => {
-                console.error("Error fetching dashboard:", err);
-                setMessage("Failed to load dashboard.");
-            });
-        } else {
-            setMessage("No token found, please log in.");
-        }
-    }, []);
+        const token = localStorage.getItem("authToken");
+        // console.log("The token = ", token);
+    
+        // if (!token) {
+        //     console.log("No token found in localStorage"); // Debugging
+        //     setError("No token found, please login!");
+        //     navigate("/login");
+        //     return;
+        // }
+    
+        // console.log("Token from LocalStorage:", token); // Debugging
+        // console.log(token);
+        
+        axios.get("http://localhost:3001/dashboard", {
+            headers: { Authorization: `Bearer ${token}` }
+        })
+        .then((response) => {
+            console.log("Server Response:", response.data);
+            setUser(response.data.user); // Assuming backend sends user data
+        })
+        .catch((err) => {
+            console.error("Error in Axios request:", err);
+            setError("Invalid or expired token, please login again!");
+            localStorage.removeItem("token");
+            navigate("/login");
+        });
+    }, [navigate]);
 
     return (
         <div>

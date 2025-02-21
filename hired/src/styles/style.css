@@ -308,6 +308,10 @@ max-width:  90vh !important;
   background-color: #db4437;
 }
 
-.filter-box{
-  padding:10px;
+.input-group {
+  margin-bottom: 1rem;  /* Space between input fields and their error messages */
+}
+
+small.text-danger {
+  margin-top: 0.5rem;  /* Space between input and error message */
 }
