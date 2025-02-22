@@ -131,7 +131,6 @@ const verifyToken = (req, res, next) => {
     });
 };
 
-
 // create connection
 mongoose
   .connect(DBURL)
@@ -187,36 +186,6 @@ app.get('/student/auth/google/callback',
         res.redirect(`http://localhost:3000/dashboard?token=${token}/`);
     }
   );
-  
-// Add a 404 handler for unknown routes
-app.use((req, res) => {
-  res.status(404).json({ message: 'Route not found' });
-});app.use((err, req, res, next) => {
-  console.error(err.stack);
-  res.status(500).json({ message: 'Internal Server Error' });
-});
-
-app.use((req, res) => {
-  res.status(404).json({ message: 'Route not found' });
-});
-    async (req, res) => {
-        console.log("User from Google Auth:", req.user);
-        if (!req.user) {
-            return res.status(401).json({ message: "Google authentication failed" });
-        }
-        // Generate JWT token
-        const token = jwt.sign({ id: req.user._id, email: req.user.email }, process.env.SECRET_KEY, { expiresIn: "1h" });
-        res.redirect(`http://localhost:3000/dashboard?token=${token}/`);
-    }
-    // Generate JWT token
-    const token = jwt.sign(
-      { id: req.user._id, email: req.user.email },
-      process.env.SECRET_KEY,
-      { expiresIn: "1h" }
-    );
-    res.redirect(`http://localhost:3001/dashboard?token=${token}`);
-  }
-);
 
 app.get("/", (req, res) => {
   res.sendFile(path.join(__dirname, "../hired/build", "index.html"));
@@ -322,6 +291,7 @@ app.post("/forget-password", async (req, res) => {
       text: `You can reset the password at http://localhost:3001/reset-password?token=${token}`,
     };
 
+    try{
     transporter.sendMail(mailOptions, function (error, info) {
       if (error) {
         console.log(error);
@@ -338,6 +308,7 @@ app.post("/forget-password", async (req, res) => {
     });
   }
 });
+
 
 app.get("/resetpassword", verifyToken, (req, res) => {
   res.sendFile(path.join(__dirname, "../hired/build", "index.html"));
@@ -425,6 +396,7 @@ app.post("/university-reset-password", async (req, res) => {
       text: `You can reset the password at http://localhost:3001/resetpassword?token=${token}`,
     };
 
+    try{
     transporter.sendMail(mailOptions, function (error, info) {
       if (error) {
         console.log(error);
