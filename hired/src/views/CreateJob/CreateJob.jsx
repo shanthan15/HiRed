@@ -41,13 +41,28 @@ const CreateJob = ({ setJobs }) => {
         }));
     };
 
+    // Function to retrieve token from cookies or headers
+    // const getTokenFromCookie = () => {
+    //     const match = document.cookie.match(/(^| )token=([^;]+)/);
+    //     if (match) {
+    //         return match[2]; // Return token value
+    //     }
+    //     return null;
+    // };
+
+    // Function to retrieve token from localStorage
+    const getTokenFromLocalStorage = () => {
+      return localStorage.getItem("authToken");
+    };
+
     const handleSubmit = async (e) => {
         e.preventDefault();
         console.log(jobData);
         console.log("Submitting job:", jobData);
 
-        // Retrieve the token from localStorage
-        const token = localStorage.getItem('token');
+       // Retrieve the token from cookies
+       const token = getTokenFromLocalStorage(); // Get token from cookies or headers
+       console.log("Retrieved Token:", token);
 
         console.log("Retrieved Token:", token);
 

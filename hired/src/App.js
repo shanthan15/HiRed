@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { Routes, Route, BrowserRouter, useLocation } from "react-router-dom";
+import { Routes, Route, BrowserRouter, useLocation, Navigate } from "react-router-dom";
 import Sidebar from "./views/JobList/components/Sidebar/Sidebar";
 import CreateJob from "./views/CreateJob/CreateJob";
 import JobList from "./views/JobList/JobList";
@@ -19,6 +19,31 @@ import ApplyJob from "./views/StudentDashboard/components/ApplyJob";
 import AppliedJobs from "./views/StudentDashboard/components/AppliedJobs";
 
 const App = () => {
+
+  // Protected Route Component
+  const ProtectedRoute = ({ children }) => {
+    const urlParams = new URLSearchParams(window.location.search);
+        const urlToken = urlParams.get('token')
+        console.log(urlToken);
+
+        // Get the token from the URL query parameters
+        if(urlToken){
+            localStorage.setItem('authToken', urlToken);
+
+            // Remove the token from the URL (to clean up the URL)
+            urlParams.delete('token'); // Delete the 'token' parameter
+            window.history.replaceState({}, document.title, window.location.pathname + urlParams.toString());
+        }
+
+    const token = localStorage.getItem("authToken");
+    
+    if (!token) {
+      // Redirect to login if no token is found
+      return <Navigate to="/" />;
+    }
+
+    return children;
+  };
 
   const [jobs, setJobs] = useState([
     { 
@@ -113,9 +138,11 @@ const App = () => {
         <Route 
           path="/dashboard" 
           element={
+            <ProtectedRoute>
             <DashboardLayout>
               <CreateJob setJobs={setJobs} />
             </DashboardLayout>
+            </ProtectedRoute>
           } 
         />
         <Route 

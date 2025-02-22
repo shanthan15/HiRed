@@ -15,6 +15,7 @@ import nodemailer from "nodemailer";
 import { request } from "http";
 import { error } from "console";
 import JobModel from "./models/Job.js";
+import { resumeRoutes } from "./routes/resumeRoutes.js";
 
 dotenv.config();
 
@@ -30,10 +31,12 @@ const __dirname = path.dirname(__filename);
 // middlerwares
 // covert the data to json format
 app.use(express.json());
-app.use(cors());
-app.use(
-  session({ secret: session_secret, resave: false, saveUninitialized: true })
-);
+app.use(cors({
+    origin: "http://localhost:3000", // Allow frontend domain
+    credentials: true,
+    allowedHeaders: ["Content-Type", "Authorization"] // Ensure Authorization is allowed
+}));
+app.use(session({ secret: session_secret, resave: false, saveUninitialized: true }));
 app.use(passport.initialize());
 app.use(passport.session());
 app.use(express.static(path.join(__dirname, "../hired/build")));
@@ -107,29 +110,27 @@ passport.use(
 
 // Middleware for authentication
 const verifyToken = (req, res, next) => {
-  let token = req.headers["authorization"];
+    console.log("Headers received:", req.headers); // Debugging
 
-  // Check if token is in URL (fallback)
-  if (!token && req.query.token) {
-    token = `Bearer ${req.query.token}`;
-  }
+    let token = req.headers["authorization"];
 
-  if (!token || !token.startsWith("Bearer")) {
-    return res
-      .status(403)
-      .json({ message: "Access denied, no token provided" });
-  }
+    console.log("Extracted Token:", token); // Debugging
 
-  token = token.split(" ")[1]; // Extract token after "Bearer "
-
-  jwt.verify(token, process.env.SECRET_KEY, (err, decoded) => {
-    if (err) {
-      return res.status(401).json({ message: "Invalid token" });
+    if (!token || !token.startsWith("Bearer ")) {
+        return res.status(403).json({ message: "Access denied, no token provided" });
     }
-    req.user = decoded;
-    next();
-  });
+
+    token = token.split(" ")[1]; // Extract token after "Bearer "
+
+    jwt.verify(token, process.env.SECRET_KEY, (err, decoded) => {
+        if (err) {
+            return res.status(401).json({ message: "Invalid token" });
+        }
+        req.user = decoded;
+        next();
+    });
 };
+
 
 // create connection
 mongoose
@@ -161,31 +162,51 @@ app.get(
   passport.authenticate("student", { scope: ["profile", "email"] })
 );
 
-app.get(
-  "/auth/google/callback",
-  passport.authenticate("university", { failureRedirect: "/" }),
-  async (req, res) => {
-    console.log("User from Google Auth:", req.user);
-    if (!req.user) {
-      return res.status(401).json({ message: "Google authentication failed" });
-    }
-    // Generate JWT token
-    const token = jwt.sign(
-      { id: req.user._id, email: req.user.email },
-      process.env.SECRET_KEY,
-      { expiresIn: "1h" }
-    );
-    res.redirect(`http://localhost:3001/dashboard?token=${token}`);
-  }
+app.get('/auth/google/callback', 
+    passport.authenticate('university', { failureRedirect: '/' }),
+    async (req, res) => {
+        console.log("User from Google Auth:", req.user);
+        if (!req.user) {
+            return res.status(401).json({ message: "Google authentication failed" });
+        }
+        // Generate JWT token
+        const token = jwt.sign({ id: req.user._id, email: req.user.email }, process.env.SECRET_KEY, { expiresIn: "1h" });
+        res.redirect(`http://localhost:3000/dashboard?token=${token}`);
+    }  
 );
 
-app.get(
-  "/student/auth/google/callback",
-  passport.authenticate("student", { failureRedirect: "/" }),
-  async (req, res) => {
-    console.log("User from Google Auth:", req.user);
-    if (!req.user) {
-      return res.status(401).json({ message: "Google authentication failed" });
+app.get('/student/auth/google/callback',
+    passport.authenticate('student', { failureRedirect: '/' }),
+    async (req, res) => {
+        console.log("User from Google Auth:", req.user);
+        if (!req.user) {
+            return res.status(401).json({ message: "Google authentication failed" });
+        }
+        // Generate JWT token
+        const token = jwt.sign({ id: req.user._id, email: req.user.email }, process.env.SECRET_KEY, { expiresIn: "1h" });
+        res.redirect(`http://localhost:3000/dashboard?token=${token}/`);
+    }
+  );
+  
+// Add a 404 handler for unknown routes
+app.use((req, res) => {
+  res.status(404).json({ message: 'Route not found' });
+});app.use((err, req, res, next) => {
+  console.error(err.stack);
+  res.status(500).json({ message: 'Internal Server Error' });
+});
+
+app.use((req, res) => {
+  res.status(404).json({ message: 'Route not found' });
+});
+    async (req, res) => {
+        console.log("User from Google Auth:", req.user);
+        if (!req.user) {
+            return res.status(401).json({ message: "Google authentication failed" });
+        }
+        // Generate JWT token
+        const token = jwt.sign({ id: req.user._id, email: req.user.email }, process.env.SECRET_KEY, { expiresIn: "1h" });
+        res.redirect(`http://localhost:3000/dashboard?token=${token}/`);
     }
     // Generate JWT token
     const token = jwt.sign(
@@ -247,14 +268,42 @@ app.get("/forget-password", (req, res) => {
 });
 
 app.post("/forget-password", async (req, res) => {
-  const { email } = req.body;
-  console.log(email);
-  try {
-    const student = await StudentModel.findOne({ email: email });
-    if (!student) {
-      return res.status(404).json({
-        message: "The email ID is not registered with us!",
-      });
+    const {email} = req.body;
+    console.log(email)
+    try{
+        const student = await StudentModel.findOne({email: email});
+        if(!student){
+            return res.status(404).json({
+                message: "The email ID is not registered with us!"
+            });
+        }
+
+        const token = jwt.sign({
+            email: student.email
+        }, process.env.SECRET_KEY, {expiresIn: "15m"});
+
+        // sending an email logic
+        var mailOptions = {
+            from: process.env.EMAIL,
+            to: email,
+            subject: 'OTP for password reset',
+            text: `You can reset the password at http://localhost:3000/reset-password?token=${token}`
+        };
+
+        transporter.sendMail(mailOptions, function(error, info){
+            if(error){
+                console.log(error);
+            } else {
+                res.status(200).json({
+                    message: "A recovery email has been sent to your email."
+                });
+            }
+        }); 
+    } catch (error) {
+        console.log("Error in password:", error);
+        res.status(500).json({
+            message: "Internal Server Error"
+        })
     }
 
     const token = jwt.sign(
@@ -323,13 +372,41 @@ app.post("/resetpassword", async (req, res) => {
   }
 });
 app.post("/university-reset-password", async (req, res) => {
-  const { email } = req.body;
-  try {
-    const user = await UniversityModel.findOne({ email: email });
-    if (!user) {
-      return res.status(404).json({
-        message: "The email ID is not registered with us!",
-      });
+    const {email} = req.body;
+    try{
+        const user = await UniversityModel.findOne({email: email});
+        if(!user){
+            return res.status(404).json({
+                message: "The email ID is not registered with us!"
+            });
+        }
+
+        const token = jwt.sign({
+            email: user.email
+        }, process.env.SECRET_KEY, {expiresIn: "15m"});
+
+        // sending an email logic
+        var mailOptions = {
+            from: process.env.EMAIL,
+            to: email,
+            subject: 'Link for reset password',
+            text: `You can reset the password at http://localhost:3000/resetpassword?token=${token}`
+        };
+
+        transporter.sendMail(mailOptions, function(error, info){
+            if(error){
+                console.log(error);
+            } else {
+                res.status(200).json({
+                    message: "A recovery code has been sent to your email."
+                });
+            }
+        }); 
+    } catch (error) {
+        console.log("Error in password:", error);
+        res.status(500).json({
+            message: "Internal Server Error"
+        })
     }
 
     const token = jwt.sign(
@@ -683,6 +760,10 @@ app.get("/logout", (req, res) => {
     res.redirect("/");
   });
 });
+
+
+// Resume Routes
+app.use("/resumes", resumeRoutes);
 
 app.listen(PORT, () => {
   console.log(`Server is running on ${PORT}.`);
