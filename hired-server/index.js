@@ -20,7 +20,7 @@ import { resumeRoutes } from "./routes/resumeRoutes.js";
 dotenv.config();
 
 const app = express();
-const PORT = process.env.PORT;
+const PORT = process.env.PORT || 3001;
 const DBURL = process.env.DBURL;
 const session_secret = process.env.SECRET_KEY;
 const google_client_id = process.env.GOOGLE_CLIENT_ID;
@@ -131,7 +131,6 @@ const verifyToken = (req, res, next) => {
     });
 };
 
-
 // create connection
 mongoose
   .connect(DBURL)
@@ -172,18 +171,10 @@ app.get('/auth/google/callback',
         // Generate JWT token
         const token = jwt.sign({ id: req.user._id, email: req.user.email }, process.env.SECRET_KEY, { expiresIn: "1h" });
         res.redirect(`http://localhost:3000/dashboard?token=${token}`);
-    }
-    // Generate JWT token
-    const token = jwt.sign(
-      { id: req.user._id, email: req.user.email },
-      process.env.SECRET_KEY,
-      { expiresIn: "1h" }
-    );
-    res.redirect(`http://localhost:3001/dashboard?token=${token}`);
-  }
+    }  
 );
 
-app.get('/student/auth/google/callback', 
+app.get('/student/auth/google/callback',
     passport.authenticate('student', { failureRedirect: '/' }),
     async (req, res) => {
         console.log("User from Google Auth:", req.user);
@@ -194,15 +185,7 @@ app.get('/student/auth/google/callback',
         const token = jwt.sign({ id: req.user._id, email: req.user.email }, process.env.SECRET_KEY, { expiresIn: "1h" });
         res.redirect(`http://localhost:3000/dashboard?token=${token}/`);
     }
-    // Generate JWT token
-    const token = jwt.sign(
-      { id: req.user._id, email: req.user.email },
-      process.env.SECRET_KEY,
-      { expiresIn: "1h" }
-    );
-    res.redirect(`http://localhost:3001/dashboard?token=${token}`);
-  }
-);
+  );
 
 app.get("/", (req, res) => {
   res.sendFile(path.join(__dirname, "../hired/build", "index.html"));
@@ -308,6 +291,7 @@ app.post("/forget-password", async (req, res) => {
       text: `You can reset the password at http://localhost:3001/reset-password?token=${token}`,
     };
 
+    try{
     transporter.sendMail(mailOptions, function (error, info) {
       if (error) {
         console.log(error);
@@ -324,6 +308,7 @@ app.post("/forget-password", async (req, res) => {
     });
   }
 });
+
 
 app.get("/resetpassword", verifyToken, (req, res) => {
   res.sendFile(path.join(__dirname, "../hired/build", "index.html"));
@@ -411,6 +396,7 @@ app.post("/university-reset-password", async (req, res) => {
       text: `You can reset the password at http://localhost:3001/resetpassword?token=${token}`,
     };
 
+    try{
     transporter.sendMail(mailOptions, function (error, info) {
       if (error) {
         console.log(error);
@@ -472,7 +458,7 @@ app.post("/university-signup", async (req, res) => {
 
 // University Login (Verify password using bcrypt)
 app.post("/university-login", async (req, res) => {
-  const { email, password } = req.body;
+    const { email, password } = req.body;
 
   try {
     const user = await UniversityModel.findOne({ email });
@@ -504,6 +490,20 @@ app.post("/university-login", async (req, res) => {
   }
 });
 
+app.get('/universities', async (req, res) => {
+  try {
+      const universities = await UniversityModel.find({}, 'name'); // Fetch only name and id (implicitly)
+      const universitiesWithId = universities.map(university => ({
+          id: university._id,  // Mongoose uses _id by default
+          name: university.name,
+      }));
+      res.json(universitiesWithId);
+  } catch (error) {
+      console.error("Error fetching universities:", error);
+      res.status(500).json({ message: 'Failed to fetch universities' });
+  }
+});
+
 app.post("/student-signup", async (req, res) => {
   try {
     // const name = req.body.name;
@@ -519,10 +519,27 @@ app.post("/student-signup", async (req, res) => {
         message: "Email already registered!",
       });
     }
+
+    // Find the university by ID (using universityId)
+    const university = await UniversityModel.findById(universityId);
+    console.log("Found university:", university);
+
+    if (!university) {
+      return res.status(400).json({
+        message: "University not found!",
+      });
+    }
+
     const salt = await bcrypt.genSalt(10);
     const hashedPassword = await bcrypt.hash(password, salt);
 
-    const student = new StudentModel({ name, email, password: hashedPassword, university: universityId});
+    const student = new StudentModel({
+      name,
+      email,
+      password: hashedPassword,
+      university: university._id, // Referencing the _id from database now
+    });
+
     await student.save();
 
     const token = jwt.sign(
@@ -542,14 +559,11 @@ app.post("/student-signup", async (req, res) => {
       token,
     });
   } catch (err) {
-    console.log(err);
-    res.status(
-      500,
-      json({
-        message: "Error signing up",
-        error: err.message,
-      })
-    );
+    console.error(err); // Use console.error for errors
+    res.status(500).json({
+      message: "Error signing up",
+      error: err.message,
+    });
   }
 });
 
@@ -612,12 +626,27 @@ app.get("/jobs/:id", verifyToken, async (req, res) => {
   }
 });
 
-// POST a new job (Protected Route)
-app.post("/jobs", verifyToken, async (req, res) => {
+app.post("/createjobs", verifyToken, async (req, res) => {
   try {
-    // console.log();
-    const newJob = new JobModel(req.body);
-    console.log(newJob);
+    const { universityName, ...jobDetails } = req.body;
+
+    let universityId = null;  // Initialize universityId to null
+
+    if (universityName) {  // Only look up the university if a name is provided
+      const university = await UniversityModel.findOne({ name: universityName });
+
+      if (!university) {
+        return res.status(400).json({ message: "University not found!" });
+      }
+
+      universityId = university._id;
+    }
+
+    const newJob = new JobModel({
+      ...jobDetails,
+      university: universityId,  // universityId will be null if no universityName
+    });
+
     const savedJob = await newJob.save();
     res
       .status(201)
@@ -696,21 +725,6 @@ app.get("/student/jobs", verifyToken, async (req, res) => {
       .json({ message: "Error fetching jobs", error: error.message });
   }
 });
-
-//   app.get("/applications", verifyToken, async (req, res) => {
-//     try {
-//         const studentId = req.user.id;
-
-//         const applications = await ApplicationModel.find({ student: studentId })
-//             .populate('job', 'title company') // Populate job details
-//             .populate('resume', 'filename'); // Populate resume details
-
-//         res.json(applications);
-//     } catch (err) {
-//         console.error(err);
-//         res.status(500).json({ message: "Error fetching applications", error: err.message });
-//     }
-// });
 
 // Logout
 app.get("/logout", (req, res) => {

@@ -105,7 +105,7 @@ const Univloginsignup = () => {
           }
         }
       );
-
+      localStorage.setItem("token", response.data.token); // Store the token here
       console.log(response.data); // Log the response from the server
 
       // Store token in localStorage
