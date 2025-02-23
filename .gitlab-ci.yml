@@ -1,7 +1,6 @@
 ## Global rules to trigger pipeline for specific branches
 workflow:
-  rules:
-    - if: '$CI_COMMIT_BRANCH =~ /^master$|^development$|^.*feature.*$/'
+  rules: []
 
 ## Including the files
 include:
