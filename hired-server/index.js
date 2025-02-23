@@ -1087,9 +1087,24 @@ app.get("/api/student/profile", verifyToken, async (req, res) => {
   app.put("/api/student/profile", verifyToken, async (req, res) => {
     try {
       const studentId = req.user.id;
-      const updates = req.body;
+      const updates = { ...req.body };
   
-      // If password is being updated, hash it
+      // If university name is provided, look up the university ID
+      if (updates.university) {
+        // First, try to find the university by name
+        const university = await UniversityModel.findOne({ name: updates.university });
+        
+        if (!university) {
+          return res.status(400).json({ 
+            message: "University not found. Please provide a valid university name." 
+          });
+        }
+        
+        // Replace the university name with the university ObjectId
+        updates.university = university._id;
+      }
+  
+      // Handle password update if needed
       if (updates.password) {
         const salt = await bcrypt.genSalt(10);
         updates.password = await bcrypt.hash(updates.password, salt);
@@ -1110,7 +1125,7 @@ app.get("/api/student/profile", verifyToken, async (req, res) => {
         return res.status(404).json({ message: "Student not found" });
       }
   
-      // Transform the response to ensure university is properly formatted
+      // Format the response
       const formattedStudent = {
         ...student.toObject(),
         university: student.university ? student.university.name : null
