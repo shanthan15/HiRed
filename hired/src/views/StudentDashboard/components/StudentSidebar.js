@@ -29,6 +29,9 @@ const StudentSidebar = () => {
             case "/profile":
                 document.title = "Student Profile";
                 break;
+            case "/create-resume":
+                document.title = "Create Resume";
+                break;
             default:
                 document.title = "Student Portal";
         }

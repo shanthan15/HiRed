@@ -28,10 +28,10 @@ const Job = ({ title, company, location, skills, description }) => {
       </div>
       <div className="col-md-4 col-12 col-sm-12 col-lg-4"></div>
       <div className="col-md-3 col-12 col-sm-12 col-lg-3 job-apply-btn">
-        <Button variant="contained" onClick={handleOpen}>
+        <Button style={{borderRadius:"0px"}} variant="contained" onClick={handleOpen}>
           View
         </Button>
-        <Button variant="contained" className="consideration btn btn-secondary">
+        <Button style={{borderRadius:"0px"}} variant="contained" className="consideration btn btn-secondary">
           Under Consideration
         </Button>
       </div>
