@@ -73,7 +73,7 @@ const StudentSidebar = () => {
                     </li>
 
                     <li>
-                    <Link to="/">
+                    <Link to="/ats-score">
                         <Button className="w-100" style={getButtonStyle("/ats-score")}> 
                             <span className="icon"><MdCreditScore /></span>ATS Score
                             {/* <span className="arrow"> <FaAngleRight /></span> */}
