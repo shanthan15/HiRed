@@ -40,7 +40,8 @@ const StudentLogin = () => {
       const response = await axios.post("/student-login", { email, password });
 
       if (response.data.success) {
-        navigate("/dashboard");
+        localStorage.setItem("authToken", response.data.token);
+        navigate("/student-dashboard");
         return { success: true, data: response.data };
       } else {
         return { success: false, message: response.data.message };

@@ -61,7 +61,9 @@ const StudentSignup = () => {
         setAlertType("success");
         setAlertMessage(response.data.message || "Sign up successful");
         setShowAlert(true);
-        console.log("Signup success:", response.data);
+        
+        localStorage.setItem("authToken", response.data.token);
+
 
         // Removed localStorage.setItem and token handling, as it's not needed for redirect to login
 
