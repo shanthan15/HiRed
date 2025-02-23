@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import styles from "../styles/Student.module.css";
 import axios from "axios";
@@ -10,8 +10,10 @@ const StudentSignup = () => {
     name: "",
     email: "",
     password: "",
+    universityId: "", 
   });
-  const [loading, setLoading] = useState(false); // Indicate API call in progress.
+  const [universities, setUniversities] = useState([]); 
+  const [loading, setLoading] = useState(false);
   const [errors, setErrors] = useState({});
   const [showAlert, setShowAlert] = useState(false);
   const [alertMessage, setAlertMessage] = useState("");
@@ -26,16 +28,33 @@ const StudentSignup = () => {
   const handleChange = (e) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
     setErrors({ ...errors, [e.target.name]: "" });
-    setShowAlert(false); // Clear alert on input change
+    setShowAlert(false);
   };
+
+  // useEffect hook to fetch university data on component mount
+  useEffect(() => {
+    const fetchUniversities = async () => {
+      try {
+        const response = await axios.get("http://localhost:3001/universities"); // Adjust the endpoint to fetch universities
+        setUniversities(response.data); // Assuming the API returns an array of university objects
+      } catch (error) {
+        console.error("Error fetching universities:", error);
+        setAlertType("error");
+        setAlertMessage("Failed to load universities. Please try again.");
+        setShowAlert(true);
+      }
+    };
+
+    fetchUniversities();
+  }, []); // Empty dependency array ensures this runs only once on mount
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setLoading(true);
-    setErrors({}); // Clear any existing client-side errors
-    setShowAlert(false); // Clear previous alert.
-    setAlertMessage(""); // Reset alert message.
-    setAlertType(""); // Reset alert type.
+    setErrors({});
+    setShowAlert(false);
+    setAlertMessage("");
+    setAlertType("");
 
     const newErrors = {};
 
@@ -44,6 +63,7 @@ const StudentSignup = () => {
     if (!/\S+@\S+\.\S+/.test(formData.email))
       newErrors.email = "Invalid email address";
     if (!formData.password) newErrors.password = "Password is required";
+    if (!formData.universityId) newErrors.universityId = "University is required"; // Validation for universityId
 
     if (Object.keys(newErrors).length > 0) {
       setErrors(newErrors);
@@ -52,51 +72,41 @@ const StudentSignup = () => {
     }
 
     try {
-      const response = await axios.post("/student-signup", formData);
+      const response = await axios.post("http://localhost:3001/student-signup", formData);
 
-      // Check the HTTP status code for success.  2xx codes indicate success.
       if (response.status >= 200 && response.status < 300) {
-        // Standard success range
-        // Success!
         setAlertType("success");
         setAlertMessage(response.data.message || "Sign up successful");
+        localStorage.setItem("token", response.data.token);
         setShowAlert(true);
         
         localStorage.setItem("authToken", response.data.token);
 
 
-        // Removed localStorage.setItem and token handling, as it's not needed for redirect to login
-
-        setTimeout(() => navigate("/login"), 2000); // Redirect to login after 2 seconds
+        setTimeout(() => navigate("/login"), 2000);
       } else {
-        // Even if the API returns *something*, it might indicate an error via status code
         setAlertType("error");
         setAlertMessage(
           response.data.message || "Signup failed. Please try again."
-        ); // Use the API message if available
+        );
         setShowAlert(true);
         console.error("Signup failed", response.data);
-        setFormData({ ...formData, password: "" }); // Clear the password for security
+        setFormData({ ...formData, password: "" });
       }
     } catch (error) {
-      // Handle network errors, server errors (5xx), etc.
       console.error("Error during axios call:", error);
 
       let errorMessage = "An error occurred. Please try again later.";
       if (error.response) {
-        // The request was made and the server responded with a status code
-        // that falls out of the range of 2xx
         errorMessage =
           error.response.data.message ||
-          `Signup failed with status: ${error.response.status}`; // Use API's error message
-        console.error("Server responded with error:", error.response.data); //Log the server response
+          `Signup failed with status: ${error.response.status}`;
+        console.error("Server responded with error:", error.response.data);
       } else if (error.request) {
-        // The request was made but no response was received
         errorMessage = "No response from server. Please check your network.";
         console.error("No response received:", error.request);
       } else {
-        // Something happened in setting up the request that triggered an Error
-        errorMessage = error.message; // Use generic error message
+        errorMessage = error.message;
         console.error("Error setting up the request:", error.message);
       }
 
@@ -116,8 +126,7 @@ const StudentSignup = () => {
           type={alertType}
           onClose={handleCloseAlert}
           show={showAlert}
-        />{" "}
-        {/*Show prop is essential here*/}
+        />
         <h2 className="student-h2">Signup</h2>
         <form onSubmit={handleSubmit}>
           <div>
@@ -144,6 +153,29 @@ const StudentSignup = () => {
             />
             {errors.email && <div className={styles.error}>{errors.email}</div>}
           </div>
+
+          {/* University Dropdown */}
+          <div>
+            <label className="student-label">University:</label>
+            <select
+              name="universityId"
+              value={formData.universityId}
+              onChange={handleChange}
+              className="student-input"
+              required
+            >
+              <option value="">Select a University</option>
+              {universities.map((university) => (
+                <option key={university.id} value={university.id}>
+                  {university.name}
+                </option>
+              ))}
+            </select>
+            {errors.universityId && (
+              <div className={styles.error}>{errors.universityId}</div>
+            )}
+          </div>
+
           <div className={styles["password-container"]}>
             <label className="student-label">Password:</label>
             <input
