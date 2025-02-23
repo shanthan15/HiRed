@@ -559,12 +559,12 @@ button:hover {
   }
   
   .dashboard-logo {
-    width: 60px;  /* Adjust this value to make logo smaller/bigger */
+    width: 40px;  /* Adjust this value to make logo smaller/bigger */
     height: auto;
   }
   
   .logo-text {
     color: white;
-    font-size: 40px;
+    font-size: 35px;
     font-weight: bold;
   }
