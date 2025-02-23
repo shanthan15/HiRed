@@ -215,23 +215,6 @@ app.get('/student/auth/google/callback',
   }
 );
 
-
-app.get("/", (req, res) => {
-  res.sendFile(path.join(__dirname, "../hired/build", "index.html"));
-});
-
-app.get("/login", (req, res) => {
-  res.sendFile(path.join(__dirname, "../hired/build", "index.html"));
-});
-
-app.get("/signup", (req, res) => {
-  res.sendFile(path.join(__dirname, "../hired/build", "index.html"));
-});
-
-app.get("/reset-password", verifyToken, (req, res) => {
-  res.sendFile(path.join(__dirname, "../hired/build", "index.html"));
-});
-
 app.post("/reset-password", async (req, res) => {
   const token = req.body.token || req.query.token;
   const { newPassword } = req.body;
@@ -375,16 +358,6 @@ app.post("/university-reset-password", async (req, res) => {
           message: "Internal Server Error"
       })
   }
-});
-
-
-
-app.get("/dashboard", verifyToken, (req, res) => {
-  res.sendFile(path.join(__dirname, "../hired/build", "index.html"));
-});
-
-app.get("/student-dashboard", verifyToken, (req, res) => {
-  res.sendFile(path.join(__dirname, "../hired/build", "index.html"));
 });
 
 app.post("/university-signup", async (req, res) => {
