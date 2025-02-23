@@ -43,9 +43,9 @@ const StudentLogin = () => {
       });
 
       if (response.data.success) {
-        console.log("Login Successful:", response.data);
-        localStorage.setItem("token", response.data.token); // Store the token here
+        localStorage.setItem("authToken", response.data.token);
         navigate("/student-dashboard");
+        return { success: true, data: response.data };
       } else {
         return { success: false, message: response.data.message };
       }
@@ -184,4 +184,3 @@ const StudentLogin = () => {
 };
 
 export default StudentLogin;
-
