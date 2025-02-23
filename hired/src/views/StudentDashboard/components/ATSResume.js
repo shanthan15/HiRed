@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { motion } from "framer-motion";
+import axios from "axios";
 
 export default function ResumeScanner() {
   const [file, setFile] = useState(null);
@@ -13,8 +14,14 @@ export default function ResumeScanner() {
     analyzeResume(uploadedFile);
   };
 
-  const analyzeResume = (file) => {
-    // Mock API Response (Replace with actual API call)
+  const analyzeResume = async (file) => {
+    const formData = new FormData();
+    formData.append("resume", file);
+
+    try {
+      // const response = await axios.post("http://localhost:5000/analyze-resume", formData, {
+      //   headers: { "Content-Type": "multipart/form-data" },
+      // });
     setTimeout(() => {
       setScore(75);
       setImprovements([
@@ -23,7 +30,9 @@ export default function ResumeScanner() {
         "Include a stronger summary statement.",
       ]);
       setReport("Your resume is fairly optimized but can be improved by enhancing keyword density and readability.");
-    }, 2000);
+    }, 2000);} catch (error) {
+      console.error("Error analyzing resume:", error);
+    }
   };
 
   return (
