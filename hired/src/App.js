@@ -15,6 +15,8 @@ import Student_ForgetPassword from "./views/Student_ForgetPassword";
 import Student_ResetPassword from "./views/Student_ResetPassword";
 import CompanyDashboard from "./views/CompanyDashboard";
 import StudentDashboard from "./views/StudentDashboard/StudentDashboard";
+import GenerateResume from "./views/StudentDashboard/GenerateResume";
+import Profile from "./views/StudentDashboard/ProfilePage";
 import ApplyJob from "./views/StudentDashboard/components/ApplyJob";
 import AppliedJobs from "./views/StudentDashboard/components/AppliedJobs";
 
@@ -133,6 +135,10 @@ const App = () => {
         <Route path="/apply-job" element={<ApplyJob />} /> 
 
         <Route path="/applied-jobs" element={<AppliedJobs />} />
+
+        <Route path="/create-resume" element={<GenerateResume />} /> 
+
+        <Route path="/profile" element={<Profile />} />
         
         {/* Dashboard Routes - these should have the dashboard styling */}
         <Route 

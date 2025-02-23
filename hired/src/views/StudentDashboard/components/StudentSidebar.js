@@ -53,8 +53,8 @@ const StudentSidebar = () => {
                     </li>
 
                     <li>
-                    <Link to="/">
-                        <Button className="w-100" style={getButtonStyle("/")}> 
+                    <Link to="/create-resume">
+                        <Button className="w-100" style={getButtonStyle("/create-resume")}> 
                             <span className="icon"><IoDocumentAttachSharp /></span>Resume Creation
                             {/* <span className="arrow"> <FaAngleRight /></span> */}
                             
@@ -83,7 +83,7 @@ const StudentSidebar = () => {
                     </li>
 
                     <li>
-                    <Link to="/">
+                    <Link to="/profile">
                         <Button className="w-100" style={getButtonStyle("/profile")}> 
                             <span className="icon"><FaUserAlt /></span>Profile
                             {/* <span className="arrow"> <FaAngleRight /></span> */}
