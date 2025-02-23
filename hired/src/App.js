@@ -17,6 +17,7 @@ import CompanyDashboard from "./views/CompanyDashboard";
 import StudentDashboard from "./views/StudentDashboard/StudentDashboard";
 import GenerateResume from "./views/StudentDashboard/GenerateResume";
 import Profile from "./views/StudentDashboard/ProfilePage";
+import ATSResume from "./views/StudentDashboard/ATSResumeChecker";
 import ApplyJob from "./views/StudentDashboard/components/ApplyJob";
 import AppliedJobs from "./views/StudentDashboard/components/AppliedJobs";
 
@@ -139,6 +140,8 @@ const App = () => {
         <Route path="/create-resume" element={<GenerateResume />} /> 
 
         <Route path="/profile" element={<Profile />} />
+
+        <Route path="/ats-score" element={<ATSResume />} />
         
         {/* Dashboard Routes - these should have the dashboard styling */}
         <Route 
