@@ -273,6 +273,7 @@ header .logo span{
   margin-top:20px;
   padding:12px 20px;
   border-radius: 0px;
+  color:white;
 }
 .edit-btn{
   background: #6C757D;
@@ -280,6 +281,11 @@ header .logo span{
   margin-top:20px;
   padding:12px 20px;
   border-radius: 0px;
+  color:white;
+}
+.edit-btn:hover, .save-btn:hover{
+  background: #04A96D;
+  color:white;
 }
 .download-btn{
   background:#04A96D;

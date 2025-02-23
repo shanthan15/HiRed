@@ -31,7 +31,7 @@ const Job = ({ title, company, location, salary, skills, description }) => {
       </div>
       <div className="col-md-5 col-12 col-sm-12 col-lg-5"></div>
       <div className="col-md-2 col-12 col-sm-12 col-lg-2 job-apply-btn">
-        <Button className="w-100" variant="contained" onClick={handleOpen}>
+        <Button className="w-100" style={{borderRadius:"0px"}} variant="contained" onClick={handleOpen}>
           Apply
         </Button>
       </div>
@@ -47,10 +47,10 @@ const Job = ({ title, company, location, salary, skills, description }) => {
           <p>{description}</p>
         </DialogContent>
         <DialogActions>
-          <Button onClick={handleClose} class="btn btn-light">
+          <Button onClick={handleClose} class="btn edit-btn">
             Close
           </Button>
-          <Button onClick={handleSubmit} class="btn btn-success">
+          <Button onClick={handleSubmit} class="btn save-btn">
             Submit Application
           </Button>
         </DialogActions>

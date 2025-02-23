@@ -16,6 +16,7 @@ import Student_ResetPassword from "./views/Student_ResetPassword";
 import CompanyDashboard from "./views/CompanyDashboard";
 import StudentDashboard from "./views/StudentDashboard/StudentDashboard";
 import GenerateResume from "./views/StudentDashboard/GenerateResume";
+import LinkedInput from "./views/StudentDashboard/LinkedInput";
 import Profile from "./views/StudentDashboard/ProfilePage";
 import ATSResume from "./views/StudentDashboard/ATSResumeChecker";
 import ApplyJob from "./views/StudentDashboard/components/ApplyJob";
@@ -137,7 +138,9 @@ const App = () => {
 
         <Route path="/applied-jobs" element={<AppliedJobs />} />
 
-        <Route path="/create-resume" element={<GenerateResume />} /> 
+        <Route path="/create-resume" element={<LinkedInput />} /> 
+
+        <Route path="/create-manual-resume" element={<GenerateResume />} /> 
 
         <Route path="/profile" element={<Profile />} />
 
