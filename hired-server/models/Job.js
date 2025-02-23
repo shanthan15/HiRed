@@ -6,6 +6,7 @@ const JobSchema = new mongoose.Schema({
   skills: { type: String, required: true },
   description: { type: String, required: true },
   location: { type: String, required: true },
+  salary: { type: String, required: true },
   university: { type: mongoose.Schema.Types.ObjectId, ref: 'universities', required: false }
 });
 
