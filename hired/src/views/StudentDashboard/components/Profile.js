@@ -1,60 +1,113 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import { FaDownload } from "react-icons/fa";
 
-
 const Profile = () => {
-  const [name, setName] = useState('Retrieve from the database and show here');
-  const [email, setEmail] = useState('Retrieve from the database and show here');
+  const [name, setName] = useState('');
+  const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [university, setUniversity] = useState('Retrieve from the database and show here');
+  const [university, setUniversity] = useState('');
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
   const [isEditable, setIsEditable] = useState(false);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    fetchProfileData();
+  }, []);
+
+  const fetchProfileData = async () => {
+    try {
+      const token = localStorage.getItem('token');
+      
+      if (!token) {
+        setError('No authentication token found. Please log in again.');
+        setLoading(false);
+        return;
+      }
+
+      console.log('Fetching with token:', token); // Debug log
+
+      const response = await axios.get('http://localhost:3001/api/student/profile', {
+        headers: {
+          'Authorization': `Bearer ${token}`,
+          'Content-Type': 'application/json'
+        }
+      });
+
+      console.log('Profile response:', response.data); // Debug log
+
+      const { name, email, university } = response.data;
+      setName(name || '');
+      setEmail(email || '');
+      setUniversity(university || '');
+      setLoading(false);
+      setError('');
+    } catch (error) {
+      console.error('Error fetching profile:', error);
+      
+      if (error.response) {
+        // The request was made and the server responded with a status code
+        // that falls out of the range of 2xx
+        console.error('Error response:', error.response.data);
+        setError(`Server Error: ${error.response.data.message || 'Failed to load profile data'}`);
+      } else if (error.request) {
+        // The request was made but no response was received
+        setError('Network Error: Could not connect to the server');
+      } else {
+        // Something happened in setting up the request that triggered an Error
+        setError(`Error: ${error.message}`);
+      }
+      
+      setLoading(false);
+    }
+  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
 
-    // Basic client-side validation
-    if (!name || !email || !password || !university) {
-      setError('All fields are required.');
+    if (!name || !email || !university) {
+      setError('Name, email, and university are required.');
       return;
     }
 
-    // Email format validation
     const emailPattern = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
     if (!emailPattern.test(email)) {
       setError('Please enter a valid email address.');
       return;
     }
 
-    // Password format validation: at least 8 characters, one uppercase, one special character
-    const passwordPattern = /^(?=.*[A-Z])(?=.*[\W_]).{8,}$/;
-    if (!passwordPattern.test(password)) {
-      setError('Password must be at least 8 characters long, contain one uppercase letter and one special character.');
-      return;
+    if (password) {
+      const passwordPattern = /^(?=.*[A-Z])(?=.*[\W_]).{8,}$/;
+      if (!passwordPattern.test(password)) {
+        setError('Password must be at least 8 characters long, contain one uppercase letter and one special character.');
+        return;
+      }
     }
 
     const profileData = {
       name,
       email,
-      password,
-      university
+      university,
+      ...(password && { password })
     };
 
     try {
-      const response = await axios.post('http://localhost:3000/profile', profileData);
+      const token = localStorage.getItem('token');
+      const response = await axios.put('http://localhost:3001/api/student/profile', profileData, {
+        headers: {
+          'Authorization': `Bearer ${token}`,
+          'Content-Type': 'application/json'
+        }
+      });
 
-      // Check if the response is successful
       if (response.status === 200) {
         setMessage('Profile updated successfully!');
-        setError(''); // Clear any previous errors
-      } else {
-        setMessage('');
-        setError('Failed to update profile. Please try again.');
+        setError('');
+        setIsEditable(false);
+        setPassword('');
       }
     } catch (error) {
-      // Handle network or server errors
       if (error.response) {
         setError('Server error: ' + (error.response.data.message || 'Please try again.'));
       } else if (error.request) {
@@ -62,8 +115,7 @@ const Profile = () => {
       } else {
         setError('Error: ' + error.message);
       }
-
-      setMessage(''); // Clear success message if there's an error
+      setMessage('');
     }
   };
 
@@ -72,36 +124,57 @@ const Profile = () => {
   };
 
   const handleDownloadResume = () => {
-    // Replace with actual file URL from your server
+    const token = localStorage.getItem('token');
     const resumeUrl = 'http://localhost:3000/download-resume';
-    const link = document.createElement('a');
-    link.href = resumeUrl;
-    link.download = 'My_Resume.pdf';
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
+    
+    // Using axios for better error handling
+    axios({
+      url: resumeUrl,
+      method: 'GET',
+      responseType: 'blob',
+      headers: {
+        'Authorization': `Bearer ${token}`
+      }
+    }).then((response) => {
+      const url = window.URL.createObjectURL(new Blob([response.data]));
+      const link = document.createElement('a');
+      link.href = url;
+      link.setAttribute('download', 'My_Resume.pdf');
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.URL.revokeObjectURL(url);
+    }).catch((error) => {
+      setError('Failed to download resume. Please try again later.');
+      console.error('Resume download error:', error);
+    });
   };
+
+  if (loading) {
+    return (
+      <div className="container mt-5">
+        <div className="alert alert-info">Loading profile data...</div>
+      </div>
+    );
+  }
 
   return (
     <div>
       <div className="right-content">
         <div className="right-content-header" data-aos="fade-right">
           <div className="container mt-5">
-            <div className='row'>
-                <div className='col-md-6 col-sm-12 col-12 col-lg-6'>
+            <div className="row">
+              <div className="col-md-6 col-sm-12 col-12 col-lg-6">
                 <h2>Profile Page</h2>
-                </div>
-
-                <div className='col-md-3 col-sm-12 col-12 col-lg-3'>
-                    
-                    </div>
-                <div className='col-md-3 col-sm-12 col-12 col-lg-3 mr-auto download-btn-right'>
+              </div>
+              <div className="col-md-3 col-sm-12 col-12 col-lg-3"></div>
+              <div className="col-md-3 col-sm-12 col-12 col-lg-3 mr-auto download-btn-right">
                 <button className="btn btn-success download-btn" onClick={handleDownloadResume}>
-                <FaDownload /> Download Resume
-          </button>
-                </div>
+                  <FaDownload /> Download Resume
+                </button>
+              </div>
             </div>
-            
+
             <form onSubmit={handleSubmit}>
               <div className="row">
                 <div className="col-md-6 col-12 col-sm-12 col-lg-6">
@@ -159,11 +232,12 @@ const Profile = () => {
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     disabled={!isEditable}
+                    placeholder={isEditable ? "Enter new password" : "••••••••"}
                   />
                 </div>
               </div>
 
-              <button type="submit" className="btn btn-primary save-btn" disabled={!isEditable}>
+              <button type="submit" className="btn btn-primary save-btn me-2" disabled={!isEditable}>
                 Save Profile
               </button>
 
@@ -172,7 +246,6 @@ const Profile = () => {
               </button>
             </form>
 
-            {/* Display error or success message */}
             {message && <div className="alert mt-3 alert-success">{message}</div>}
             {error && <div className="alert mt-3 alert-danger">{error}</div>}
           </div>

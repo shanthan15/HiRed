@@ -1079,6 +1079,84 @@ app.post('/resume/upload', verifyToken, upload.single('resume'), async (req, res
     }
 })
 
+// Add this endpoint in your index.js
+// Add this near your other student-related routes
+app.get("/api/student/profile", verifyToken, async (req, res) => {
+    try {
+      const studentId = req.user.id;
+      console.log("Fetching profile for student:", studentId);
+  
+      const student = await StudentModel.findById(studentId)
+        .select('-password')
+        .populate({
+          path: 'university',
+          select: 'name'  // Explicitly select the name field
+        });
+  
+      if (!student) {
+        return res.status(404).json({ message: "Student not found" });
+      }
+  
+      // Transform the response to ensure university is properly formatted
+      const formattedStudent = {
+        ...student.toObject(),
+        university: student.university ? student.university.name : null
+      };
+  
+      console.log("Found student:", formattedStudent);
+      res.json(formattedStudent);
+    } catch (error) {
+      console.error("Error fetching student profile:", error);
+      res.status(500).json({ message: "Error fetching profile", error: error.message });
+    }
+  });
+
+  app.put("/api/student/profile", verifyToken, async (req, res) => {
+    try {
+      const studentId = req.user.id;
+      const updates = req.body;
+  
+      // If password is being updated, hash it
+      if (updates.password) {
+        const salt = await bcrypt.genSalt(10);
+        updates.password = await bcrypt.hash(updates.password, salt);
+      }
+  
+      const student = await StudentModel.findByIdAndUpdate(
+        studentId,
+        { $set: updates },
+        { new: true }
+      )
+        .select('-password')
+        .populate({
+          path: 'university',
+          select: 'name'
+        });
+  
+      if (!student) {
+        return res.status(404).json({ message: "Student not found" });
+      }
+  
+      // Transform the response to ensure university is properly formatted
+      const formattedStudent = {
+        ...student.toObject(),
+        university: student.university ? student.university.name : null
+      };
+  
+      res.json({
+        message: "Profile updated successfully",
+        student: formattedStudent
+      });
+    } catch (error) {
+      console.error("Error updating student profile:", error);
+      res.status(500).json({ message: "Error updating profile", error: error.message });
+    }
+  });
+
+
+
+
 app.listen(PORT, () => {
 console.log(`Server is running on ${PORT}.`);
 });
+
