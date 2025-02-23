@@ -26,6 +26,14 @@ const Sidebar = () => {
               </NavLink>
             </li>
             <li>
+            <NavLink
+              to="/company"
+              className={({ isActive }) => (isActive ? "active" : "")}
+            >
+              <FaList /> Company Dashboard
+            </NavLink>
+          </li>
+            <li>
               <NavLink to="/" className={({ isActive }) => (isActive ? "active" : "")}>
                 <IoLogOut /> LogOut
               </NavLink>
