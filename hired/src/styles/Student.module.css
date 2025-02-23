@@ -1,22 +1,6 @@
-body {
-  background-color: #fe8300; /* Fallback color */
-  background-image: url("../assets/background.jpg");
-  background-size: cover; /* or contain or a set size */
-  background-repeat: no-repeat;
-  background-position: center center;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  height: 100vh;
-  color: #333;
-  transition: background 0.5s ease-in-out;
-  /* Remove height: 100vh or replace with min-height: 100vh */
-  min-height: 100vh; /* Allows the body to grow if content is taller */
-  width: 100%; /* Added width to body */
-}
 
 /* Container */
-.container {
+.student_signup {
   background: rgba(255, 255, 255, 0.95);
   padding: 60px;
   border-radius: 20px;
@@ -25,17 +9,18 @@ body {
   /* max-width: 800px !important;  */
   width: 40rem;
   text-align: center;
-  animation: fadeIn 1s ease-in-out;
-  transition: transform 0.3s ease;
+  /* animation: fadeIn 1s ease-in-out;
+  transition: transform 0.3s ease; */
   margin: 0 auto;
   /* height: 720px;  */
   display: flex;
   flex-direction: column;
   /* justify-content: space-between; */
   /* overflow: hidden;  */
+  margin-top:5%;
 }
 
-.container:hover {
+.student_signup:hover {
   transform: scale(1.03);
 }
 
@@ -67,7 +52,7 @@ label {
 }
 
 /* Input Fields */
-input {
+/* input {
   width: 100%;
   padding: 16px;
   border: 2px solid #ddd;
@@ -81,7 +66,7 @@ input:focus {
   border-color: #ff758c;
   box-shadow: 0 0 10px rgba(255, 117, 140, 0.5);
   outline: none;
-}
+} */
 
 /* Common button styles */
 .common-button {
@@ -97,13 +82,14 @@ input:focus {
 
 /* Apply to specific buttons */
 .primary-button {
-  background: linear-gradient(135deg, #ff758c, #ff7eb3);
+  background: #36B6FF;
   color: white;
     margin-top: 10px;
 }
 
 .primary-button:hover {
-  background: linear-gradient(135deg, #ff7eb3, #ff758c);
+  background: black;
+  color:white;
   transform: translateY(-2px);
 }
 
@@ -131,14 +117,19 @@ input:focus {
 .forgot-password {
   display: block;
   margin-top: 20px;
-  color: #ff758c;
+  color: #36B6FF;
   text-decoration: none;
   font-size: 16px;
   transition: color 0.3s ease;
 }
 
+.student-h2{
+  color:#36B6FF;
+}
+
 .forgot-password:hover {
-  color: #ff4d4d;
+  color: black;
+  cursor: pointer;
 }
 
 /* Google Login Button */
@@ -226,4 +217,15 @@ input:focus {
   width: 100%;
   max-width: 800px;
   margin: 0 auto;
+}
+
+.Student_primary-button__hNOxC{
+  background:#36B6FF;
+}
+
+.forget-row{
+  text-align: center;
+  display: flex;
+  justify-content: center;
+  margin-top:50%;
 }

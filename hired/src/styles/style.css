@@ -1,3 +1,7 @@
+#root {
+  width: 100vw;
+}
+
 /* Login/Signup specific styles */
 .login-page {
   font-family: 'Poppins', sans-serif;
@@ -30,31 +34,6 @@
 
 /* Rest of your existing login-related styles... */
 /* Make sure to update class names to be login-specific */
-
-body {
-  font-family: 'Poppins', sans-serif;
-  background-color: rgba(0, 0, 0, 0.5); 
-
-
-  backdrop-filter: blur(5px);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  height: 100vh;
-  margin: 0;
-  background-size: cover;
-  background-position: center;
-  background-repeat: no-repeat;
-  background-attachment: fixed;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  height: 100vh;
-  margin: 0;
-
-  position: relative;
-}
-
 .content {
   background-color: #fff;
   border-radius: 40px;
@@ -100,7 +79,7 @@ body {
 }
 
 .content button {
-  background-color: #fe8300;
+  background-color: #36B6FF;
   color: white;
   padding: 10px 20px; 
   border: 1px solid transparent;
@@ -118,7 +97,7 @@ body {
 }
 
 .header-text h1, .forgot a {
-  color: #fe8300;
+  color: #36B6FF;
 }
 
 .switch-content {
@@ -139,7 +118,7 @@ body {
 }
 
 .switch {
-  background-color: #fe8300;
+  background-color: #36B6FF;
   position: relative;
   left: -100%;
   height: 100%;
@@ -327,4 +306,12 @@ max-width:  90vh !important;
 
 .modal-close:hover {
   background-color: #db4437;
+}
+
+.input-group {
+  margin-bottom: 1rem;  /* Space between input fields and their error messages */
+}
+
+small.text-danger {
+  margin-top: 0.5rem;  /* Space between input and error message */
 }

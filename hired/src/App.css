@@ -3,6 +3,10 @@
   width: 100vw;
 }
 
+#root {
+  width: 100vw;
+}
+
 .App-logo {
   height: 40vmin;
   pointer-events: none;
