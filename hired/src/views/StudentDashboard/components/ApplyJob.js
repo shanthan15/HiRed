@@ -2,43 +2,57 @@ import React, { useState, useRef } from 'react';
 import StudentSidebar from './StudentSidebar';
 import Button from '@mui/material/Button';
 import { IoDocumentAttachSharp, IoDocumentAttachOutline } from 'react-icons/io5';
-import { useNavigate } from 'react-router-dom';  // For navigation
+import { useNavigate } from 'react-router-dom';
 import Header from './Header';
 import Dialog from '@mui/material/Dialog';
 import DialogActions from '@mui/material/DialogActions';
 import DialogContent from '@mui/material/DialogContent';
 import DialogTitle from '@mui/material/DialogTitle';
+import axios from 'axios';
 
 const ResumeUpload = () => {
   const [fileName, setFileName] = useState('');
-  const [openDialog, setOpenDialog] = useState(false); // State to handle dialog visibility
-  const fileInputRef = useRef(null); // Reference for the file input
-  const navigate = useNavigate(); // To navigate to the other page
+  const [previewData, setPreviewData] = useState(null);
+  const [openDialog, setOpenDialog] = useState(false);
+  const fileInputRef = useRef(null);
+  const navigate = useNavigate();
 
   const handleFileUpload = () => {
-    fileInputRef.current.click(); // Trigger file input click when button is clicked
+    fileInputRef.current.click();
   };
 
-  const handleFileChange = (e) => {
+  const handleFileChange = async (e) => {
     const file = e.target.files[0];
     if (file) {
-      setFileName(file.name); // Set the file name in state
+      setFileName(file.name);
+      const formData = new FormData();
+      formData.append('resume', file);
+
+      try {
+        
+        const response = await axios.post('http://localhost:3001/resume/upload', formData, {
+          headers: {
+            'Content-Type': 'multipart/form-data',
+            'Authorization': `Bearer ${token}`
+          }
+        });
+        setPreviewData(response.data.extractedInfo);
+      } catch (error) {
+        console.error('Error uploading resume:', error);
+      }
     }
   };
 
   const handleApplyClick = () => {
     if (fileName) {
-      // Show the popup dialog on applying with the resume
       setOpenDialog(true);
-
-      // Optionally, you can navigate to the job apply page after a delay or interaction
-      // navigate('/student-dashboard', { state: { resume: fileName } });
+      // Optionally, delay navigation or perform additional actions
     }
   };
 
   const handleCloseDialog = () => {
-    setOpenDialog(false); // Close the dialog
-    navigate('/student-dashboard', { state: { resume: fileName } }); // Navigate to job apply page
+    setOpenDialog(false);
+    navigate('/student-dashboard', { state: { resume: fileName } });
   };
 
   return (
@@ -54,19 +68,18 @@ const ResumeUpload = () => {
         <div className="right-content-header-2">
           <div className="container">
             <div className="row job-listing-row">
-              <div className="col-md-2 col-12 col-sm-12 col-lg-2"></div>
-              <div className="col-md-8 col-12 col-sm-12 col-lg-8 resume-btns">
-                <Button className="button1" data-aos="zoom-in" onClick={() => navigate('/create-resume')}>
+              <div className="col-md-2"></div>
+              <div className="col-md-8 resume-btns">
+                <Button className="button1" onClick={() => navigate('/create-resume')}>
                   <IoDocumentAttachOutline className="resume-icon" />
                   Create new Resume
                 </Button>
 
-                <Button className="button2" onClick={handleFileUpload} data-aos="zoom-in">
+                <Button className="button2" onClick={handleFileUpload}>
                   <IoDocumentAttachSharp className="resume-icon" />
                   <span>Upload Resume</span>
                 </Button>
 
-                {/* Hidden file input */}
                 <input
                   ref={fileInputRef}
                   type="file"
@@ -76,35 +89,32 @@ const ResumeUpload = () => {
                 />
 
                 <div className="resume-info">
-                  {/* Show the file name if a file is uploaded */}
-                  {fileName && (
-                    <div>
-                      <p>Uploaded Resume: {fileName}</p>
+                  {fileName && <p>Uploaded Resume: {fileName}</p>}
+
+                  {previewData && (
+                    <div className="resume-preview">
+                      <h3>Resume Preview</h3>
+                      <p><strong>Name:</strong> {previewData.name}</p>
+                      <p><strong>Email:</strong> {previewData.email}</p>
+                      {/* Render additional preview fields as necessary */}
                     </div>
                   )}
 
-                  {/* Apply with Resume button, displayed below Upload Resume */}
                   {fileName && (
-                    <div style={{ marginTop: '20px' }}> {/* Adds space between the buttons */}
-                      <Button
-                        onClick={handleApplyClick}
-                        className="apply-btn file-name"
-                        variant="contained"
-                        fullWidth
-                      >
+                    <div style={{ marginTop: '20px' }}>
+                      <Button onClick={handleApplyClick} className="apply-btn file-name" variant="contained" fullWidth>
                         Apply with Resume
                       </Button>
                     </div>
                   )}
                 </div>
               </div>
-              <div className="col-md-2 col-12 col-sm-12 col-lg-2"></div>
+              <div className="col-md-2"></div>
             </div>
           </div>
         </div>
       </div>
 
-      {/* Thank You Popup */}
       <Dialog open={openDialog} onClose={handleCloseDialog}>
         <DialogTitle>Thank You for Applying!</DialogTitle>
         <DialogContent>
