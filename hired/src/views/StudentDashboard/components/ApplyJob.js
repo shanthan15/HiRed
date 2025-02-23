@@ -56,7 +56,7 @@ const ResumeUpload = () => {
             <div className="row job-listing-row">
               <div className="col-md-2 col-12 col-sm-12 col-lg-2"></div>
               <div className="col-md-8 col-12 col-sm-12 col-lg-8 resume-btns">
-                <Button className="button1" data-aos="zoom-in">
+                <Button className="button1" data-aos="zoom-in" onClick={() => navigate('/create-resume')}>
                   <IoDocumentAttachOutline className="resume-icon" />
                   Create new Resume
                 </Button>
