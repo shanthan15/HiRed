@@ -19,9 +19,11 @@ const JobList = ({ jobs, setJobs }) => {
       const fetchJobs = async () => {
           try {
               const token = localStorage.getItem("token");
+              console.log(localStorage.getItem("token"));
               const response = await fetch("http://localhost:3001/jobs", {
                   headers: {
-                      Authorization: `Bearer ${token}`,
+                      "Authorization": `Bearer ${token}`,
+                      "Content-Type": "application/json",
                   },
               });
               if (!response.ok) {
