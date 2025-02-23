@@ -1,25 +1,27 @@
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import { FaSave } from "react-icons/fa";
 import SkillsInput from "./components/SkillsInput";
 import axios from 'axios'; // Import axios
 import { jwtDecode } from "jwt-decode";
 
 const CreateJob = ({ setJobs }) => {
-    const [jobData, setJobData] = useState({
-        title: "",
-        company: "",
-        skills: "",
-        description: "",
-        location: "",
-        salary: ""
-    });
+  console.log("hello from create job")
+  const [jobData, setJobData] = useState({
+    title: "",
+    company: "",
+    skills: "",
+    description: "",
+    location: "",
+    salary: "" 
+  });
 
-    const handleSkillsChange = (skills) => {
-        setJobData(prev => ({
-            ...prev,
-            skills: skills
-        }));
-    };
+
+  const handleSkillsChange = (skills) => {
+    setJobData(prev => ({
+      ...prev,
+      skills: skills
+    }));
+  };
 
   // const handleSubmit = (e) => {
   //   e.preventDefault();
@@ -64,18 +66,16 @@ const CreateJob = ({ setJobs }) => {
        const token = getTokenFromLocalStorage(); // Get token from cookies or headers
        console.log("Retrieved Token:", token);
 
-        console.log("Retrieved Token:", token);
-
-        if (!token) {
-            console.error("No token found, access denied.");
-            return; // Token is missing, don't proceed with the API call
-        }
+       if (!token) {
+           console.error("No token found, access denied.");
+           return; // Token is missing, don't proceed with the API call
+       }
 
         try {
+            // Decode the JWT to get the payload
             const decoded = jwtDecode(token);
             console.log("Decoded Token:", decoded);
-
-            const response = await axios.post('http://localhost:3001/createjobs', jobData, {
+            const response = await axios.post('http://localhost:3001/jobs', jobData, {
                 headers: {
                     'Content-Type': 'application/json',
                     'Authorization': `Bearer ${token}`
@@ -83,92 +83,82 @@ const CreateJob = ({ setJobs }) => {
             });
 
             console.log('Job created:', response.data);
-
+            // Clear form or handle successful response
             setJobData({
                 title: "",
                 company: "",
                 skills: "",
                 description: "",
-                location: "",
-                salary:""
+                location: ""
             });
         } catch (error) {
             console.error('Error creating job:', error.response ? error.response.data : error.message);
+            // Handle API error
         }
 
-    };
+    } 
+    ;
 
-    return (
-        <div>
-            <h1 className="text-2xl font-semibold text-gray-900 mb-4">Create Job</h1>
-             <div className="mb-3">
-                <label className="form-label">Title:</label>
-                <input
-                    type="text"
-                    name="title"
-                    className="form-control"
-                    value={jobData.title}
-                    onChange={handleChange}
-                    required
-                />
-            </div>
-            <div className="mb-3">
-                <label className="form-label">Company:</label>
-                <input
-                    type="text"
-                    name="company"
-                    className="form-control"
-                    value={jobData.company}
-                    onChange={handleChange}
-                    required
-                />
-            </div>
-            <div className="mb-3">
-                <label className="form-label">Required Skills:</label>
-                <SkillsInput
-                    value={jobData.skills}
-                    onChange={handleSkillsChange}
-                />
-            </div>
-            <div className="mb-3">
-                <label className="form-label">Job Description:</label>
-                <textarea
-                    name="description"
-                    className="form-control"
-                    value={jobData.description}
-                    onChange={handleChange}
-                    rows="4"
-                    required
-                />
-            </div>
-            <div className="mb-3">
-                <label className="form-label">Location:</label>
-                <input
-                    type="text"
-                    name="location"
-                    className="form-control"
-                    value={jobData.location}
-                    onChange={handleChange}
-                    required
-                />
-            </div>
-            <div className="mb-3">
-                <label className="form-label">Salary Range:</label>
-                <input
-                    type="text"
-                    name="salary"
-                    className="form-control"
-                    value={jobData.salary}
-                    onChange={handleChange}
-                    placeholder="e.g., $50,000 - $70,000"
-                    required
-                />
-            </div>
-            <button type="submit" className="btn btn-primary" onClick={handleSubmit}>
-                <FaSave /> Create
-            </button>
-        </div>
-    );
+return (
+  <div>
+    <h1 className="text-2xl font-semibold text-gray-900 mb-4">Create Job</h1>
+    <div className="mb-3">
+      <label className="form-label">Company:</label>
+      <input
+        type="text"
+        name="company"
+        className="form-control"
+        value={jobData.company}
+        onChange={handleChange}
+        required
+      />
+    </div>
+    <div className="mb-3">
+      <label className="form-label">Required Skills:</label>
+      <SkillsInput
+        value={jobData.skills}
+        onChange={handleSkillsChange}
+      />
+    </div>
+    <div className="mb-3">
+      <label className="form-label">Job Description:</label>
+      <textarea
+        name="description"
+        className="form-control"
+        value={jobData.description}
+        onChange={handleChange}
+        rows="4"
+        required
+      />
+    </div>
+    <div className="mb-3">
+      <label className="form-label">Location:</label>
+      <input
+        type="text"
+        name="location"
+        className="form-control"
+        value={jobData.location}
+        onChange={handleChange}
+        required
+      />
+    </div>
+    <div className="mb-3">
+      <label className="form-label">Salary Range:</label>
+      <input
+        type="text"
+        name="salary"
+        className="form-control"
+        value={jobData.salary}
+        onChange={handleChange}
+        placeholder="e.g., $50,000 - $70,000"
+        required
+      />
+    </div>
+    <button type="submit" className="btn btn-primary" onClick={handleSubmit}>
+      <FaSave /> Create
+    </button>
+  </div>
+  );
 };
 
 export default CreateJob;
