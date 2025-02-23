@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import DeleteConfirmation from "./components/DeleteConfirmation/DeleteConfirmation";
 import JobModal from "./components/JobModal/JobModal";
-import JobSearch from './components/JobSearch/JobSearch'; // Add this import at the top
+import JobSearch from './components/Search/JobSearch'; // Add this import at the top
 import { FaEdit, FaTrash, FaEye, FaSearch } from "react-icons/fa";
 
 

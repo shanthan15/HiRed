@@ -62,11 +62,13 @@ body {
 }
 
 .sidebar nav ul li a.active {
-  background-color: #281ee0;
+  background-color: #ededf8;
+  color: black;
 }
 
 .sidebar nav ul li a:hover {
-  background-color: #281ee0;
+  background-color: #ededf8;
+  color: black;
 }
 
 .content {
@@ -541,4 +543,28 @@ button:hover {
     .search-container .form-select {
       min-width: 150px;
     }
+  }
+
+  .logo-container {
+    padding: 10px;
+    margin-bottom: 10px;
+    display: flex;
+    justify-content: center;  
+  }
+  
+  .logo-text-wrapper {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  
+  .dashboard-logo {
+    width: 60px;  /* Adjust this value to make logo smaller/bigger */
+    height: auto;
+  }
+  
+  .logo-text {
+    color: white;
+    font-size: 40px;
+    font-weight: bold;
   }
