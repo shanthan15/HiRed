@@ -13,15 +13,15 @@ const StudentLogin = () => {
   const [errors, setErrors] = useState({});
   const [authError, setAuthError] = useState("");
   const [isLoading, setIsLoading] = useState(false);
-   const [setShowAlert] = useState(false);
-    const [alertMessage, setAlertMessage] = useState("");
-    const [alertType, setAlertType] = useState("");
+  const [showAlert, setShowAlert] = useState(false); // Corrected line
+  const [alertMessage, setAlertMessage] = useState("");
+  const [alertType, setAlertType] = useState("");
 
-    const handleCloseAlert = () => {
-        setShowAlert(false);
-        setAlertMessage("");
-        setAlertType("");
-    };
+  const handleCloseAlert = () => {
+    setShowAlert(false);
+    setAlertMessage("");
+    setAlertType("");
+  };
   const handleChange = (e) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
     setErrors({ ...errors, [e.target.name]: "" });
@@ -37,11 +37,15 @@ const StudentLogin = () => {
 
   const authenticateUser = async (email, password) => {
     try {
-      const response = await axios.post("/student-login", { email, password });
+      const response = await axios.post("http://localhost:3001/student-login", {
+        email,
+        password,
+      });
 
       if (response.data.success) {
-        navigate("/dashboard");
-        return { success: true, data: response.data };
+        console.log("Login Successful:", response.data);
+        localStorage.setItem("token", response.data.token); // Store the token here
+        navigate("/student-dashboard");
       } else {
         return { success: false, message: response.data.message };
       }
@@ -55,7 +59,6 @@ const StudentLogin = () => {
     }
   };
 
-  
   const handleSubmit = async (e) => {
     e.preventDefault();
     const newErrors = {};
@@ -80,29 +83,36 @@ const StudentLogin = () => {
 
     setIsLoading(true);
 
-    const authResult = await authenticateUser(formData.email, formData.password);
+    const authResult = await authenticateUser(
+      formData.email,
+      formData.password
+    );
     if (authResult.success) {
       console.log("Login Successful:", authResult.data);
       navigate("/dashboard");
       if (authResult.data.token) {
         localStorage.setItem("token", authResult.data.token);
       }
-        setAlertType("success");
-        setAlertMessage("Login Successful");
-        setShowAlert(true);
+      setAlertType("success");
+      setAlertMessage("Login Successful");
+      setShowAlert(true);
       setTimeout(() => navigate("/dashboard"), 2000);
     } else {
       setAuthError(authResult.message);
-        setAlertType("error");
-        setAlertMessage(authResult.message);
-        setShowAlert(true);
+      setAlertType("error");
+      setAlertMessage(authResult.message);
+      setShowAlert(true);
     }
     setIsLoading(false);
   };
 
   return (
     <div className={styles.student_signup} data-aos="zoom-in">
-       <Alert message={alertMessage} type={alertType} onClose={handleCloseAlert} />
+      <Alert
+        message={alertMessage}
+        type={alertType}
+        onClose={handleCloseAlert}
+      />
       <h2 className="student-h2">Login</h2>
       <form onSubmit={handleSubmit}>
         {authError && <div className={styles.error}>{authError}</div>}
@@ -132,18 +142,29 @@ const StudentLogin = () => {
             Password must be at least 6 characters long and contain an uppercase
             letter, a lowercase letter, a number, and a special character.
           </div>
-          {errors.password && <div className={styles.error}>{errors.password}</div>}
+          {errors.password && (
+            <div className={styles.error}>{errors.password}</div>
+          )}
         </div>
 
-        <button type="submit"  className={`${styles["common-button"]} ${styles["primary-button"]}`}  style={{
-              marginTop:"20px",
-              background:"#36B6FF"
-            }}  disabled={isLoading}>
+        <button
+          type="submit"
+          className={`${styles["common-button"]} ${styles["primary-button"]}`}
+          style={{
+            marginTop: "20px",
+            background: "#36B6FF",
+          }}
+          disabled={isLoading}
+        >
           {isLoading ? "Logging in..." : "Login"}
         </button>
       </form>
       <div className={styles["google-login"]}>
-        <a href="http://localhost:3001/student/auth/google"  className={styles["common-button"]} disabled={isLoading}>
+        <a
+          href="http://localhost:3001/student/auth/google"
+          className={styles["common-button"]}
+          disabled={isLoading}
+        >
           {isLoading ? "Loading..." : "Continue with Google"}
         </a>
       </div>
@@ -152,14 +173,15 @@ const StudentLogin = () => {
       </Link>
       <br></br>
 
-       <div className={styles["signup-section"]}>
-          <p>Don't have an account?</p>
-           <Link to="/signup" className={styles["signup-link"]}>
-              Signup
-            </Link>
-       </div>
+      <div className={styles["signup-section"]}>
+        <p>Don't have an account?</p>
+        <Link to="/signup" className={styles["signup-link"]}>
+          Signup
+        </Link>
+      </div>
     </div>
   );
 };
 
 export default StudentLogin;
+

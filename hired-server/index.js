@@ -540,6 +540,21 @@ app.post("/student-login", async (req, res) => {
   }
 });
 
+app.get('/universities', async (req, res) => {
+  try {
+      const universities = await UniversityModel.find({}, 'name'); // Fetch only name and id (implicitly)
+      const universitiesWithId = universities.map(university => ({
+          id: university._id,  // Mongoose uses _id by default
+          name: university.name,
+      }));
+      res.json(universitiesWithId);
+  } catch (error) {
+      console.error("Error fetching universities:", error);
+      res.status(500).json({ message: 'Failed to fetch universities' });
+  }
+});
+
+
 // GET all jobs (Protected Route)
 app.get("/jobs", verifyToken, async (req, res) => {
   try {
@@ -568,7 +583,7 @@ app.get("/jobs/:id", verifyToken, async (req, res) => {
 });
 
 // POST a new job (Protected Route)
-app.post("/jobs", verifyToken, async (req, res) => {
+app.post("/createjobs", verifyToken, async (req, res) => {
   try {
     // console.log();
     const newJob = new JobModel(req.body);
