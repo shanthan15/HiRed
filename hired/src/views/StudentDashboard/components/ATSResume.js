@@ -27,7 +27,10 @@ export default function ResumeScanner() {
   };
 
   return (
-    <div className="container d-flex flex-column align-items-center p-4">
+    <div>
+       <div className="right-content" style={{background:"none", textAlign:"left"}}>
+       <div className="right-content-header" style={{background:"none"}} data-aos="fade-right">
+       <div className="container d-flex flex-column align-items-center p-4">
       <div className="card shadow-lg w-50 p-4">
         <div className="card-body text-center">
           <h2 className="card-title">ATS Resume Checker</h2>
@@ -46,24 +49,28 @@ export default function ResumeScanner() {
                 <div
                   className="progress-bar"
                   role="progressbar"
-                  style={{ width: `${score}%` }}
+                  style={{ width: `${score}%`, backgroundColor:"black" }}
                   aria-valuenow={score}
                   aria-valuemin="0"
                   aria-valuemax="100"
                 ></div>
               </div>
-              <h3 className="h5">Improvements:</h3>
-              <ul className="list-group list-group-flush">
+              <h3 className="h5" style={{textAlign:"left"}}>Improvements:</h3>
+              <ul className="list-group-flush" style={{textAlign:"left"}}>
                 {improvements.map((imp, index) => (
-                  <li key={index} className="list-group-item">{imp}</li>
+                  <li key={index} className="">{imp}</li>
                 ))}
               </ul>
-              <h3 className="h5 mt-3">Report:</h3>
-              <p className="text-muted">{report}</p>
+              <h3 className="h5 mt-3" style={{textAlign:"left"}}>Report:</h3>
+              <p className="text-muted" style={{textAlign:"left"}}>{report}</p>
             </motion.div>
           )}
         </div>
       </div>
     </div>
+        </div>
+        </div>
+    </div>
+    
   );
 }
