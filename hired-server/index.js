@@ -163,46 +163,32 @@ app.get(
 );
 
 app.get('/auth/google/callback', 
-    passport.authenticate('university', { failureRedirect: '/' }),
-    async (req, res) => {
-        console.log("User from Google Auth:", req.user);
-        if (!req.user) {
-            return res.status(401).json({ message: "Google authentication failed" });
-        }
-        // Generate JWT token
-        const token = jwt.sign({ id: req.user._id, email: req.user.email }, process.env.SECRET_KEY, { expiresIn: "1h" });
-        res.redirect(`http://localhost:3000/dashboard?token=${token}`);
-    }
-    // Generate JWT token
-    const token = jwt.sign(
-      { id: req.user._id, email: req.user.email },
-      process.env.SECRET_KEY,
-      { expiresIn: "1h" }
-    );
-    res.redirect(`http://localhost:3001/dashboard?token=${token}`);
+  passport.authenticate('google', { failureRedirect: '/' }),
+  async (req, res) => {
+      console.log("User from Google Auth:", req.user);
+      if (!req.user) {
+          return res.status(401).json({ message: "Google authentication failed" });
+      }
+      // Generate JWT token
+      const token = jwt.sign({ id: req.user._id, email: req.user.email }, process.env.SECRET_KEY, { expiresIn: "1h" });
+      res.redirect(`http://localhost:3001/dashboard?token=${token}`);
   }
 );
 
+
 app.get('/student/auth/google/callback', 
-    passport.authenticate('student', { failureRedirect: '/' }),
-    async (req, res) => {
-        console.log("User from Google Auth:", req.user);
-        if (!req.user) {
-            return res.status(401).json({ message: "Google authentication failed" });
-        }
-        // Generate JWT token
-        const token = jwt.sign({ id: req.user._id, email: req.user.email }, process.env.SECRET_KEY, { expiresIn: "1h" });
-        res.redirect(`http://localhost:3000/dashboard?token=${token}/`);
-    }
-    // Generate JWT token
-    const token = jwt.sign(
-      { id: req.user._id, email: req.user.email },
-      process.env.SECRET_KEY,
-      { expiresIn: "1h" }
-    );
-    res.redirect(`http://localhost:3001/dashboard?token=${token}`);
+  passport.authenticate('student', { failureRedirect: '/' }),
+  async (req, res) => {
+      console.log("User from Google Auth:", req.user);
+      if (!req.user) {
+          return res.status(401).json({ message: "Google authentication failed" });
+      }
+      // Generate JWT token
+      const token = jwt.sign({ id: req.user._id, email: req.user.email }, process.env.SECRET_KEY, { expiresIn: "1h" });
+      res.redirect(`http://localhost:3001/dashboard?token=${token}`);
   }
 );
+
 
 app.get("/", (req, res) => {
   res.sendFile(path.join(__dirname, "../hired/build", "index.html"));
@@ -254,76 +240,45 @@ app.get("/forget-password", (req, res) => {
 });
 
 app.post("/forget-password", async (req, res) => {
-    const {email} = req.body;
-    console.log(email)
-    try{
-        const student = await StudentModel.findOne({email: email});
-        if(!student){
-            return res.status(404).json({
-                message: "The email ID is not registered with us!"
-            });
-        }
-
-        const token = jwt.sign({
-            email: student.email
-        }, process.env.SECRET_KEY, {expiresIn: "15m"});
-
-        // sending an email logic
-        var mailOptions = {
-            from: process.env.EMAIL,
-            to: email,
-            subject: 'OTP for password reset',
-            text: `You can reset the password at http://localhost:3000/reset-password?token=${token}`
-        };
-
-        transporter.sendMail(mailOptions, function(error, info){
-            if(error){
-                console.log(error);
-            } else {
-                res.status(200).json({
-                    message: "A recovery email has been sent to your email."
-                });
-            }
-        }); 
-    } catch (error) {
-        console.log("Error in password:", error);
-        res.status(500).json({
-            message: "Internal Server Error"
-        })
-    }
-
-    const token = jwt.sign(
-      {
-        email: student.email,
-      },
-      process.env.SECRET_KEY,
-      { expiresIn: "15m" }
-    );
-
-    // sending an email logic
-    var mailOptions = {
-      from: process.env.EMAIL,
-      to: email,
-      subject: "OTP for password reset",
-      text: `You can reset the password at http://localhost:3001/reset-password?token=${token}`,
-    };
-
-    transporter.sendMail(mailOptions, function (error, info) {
-      if (error) {
-        console.log(error);
-      } else {
-        res.status(200).json({
-          message: "A recovery email has been sent to your email.",
-        });
+  const {email} = req.body;
+  console.log(email)
+  try{
+      const student = await StudentModel.findOne({email: email});
+      if(!student){
+          return res.status(404).json({
+              message: "The email ID is not registered with us!"
+          });
       }
-    });
+
+      const token = jwt.sign({
+          email: student.email
+      }, process.env.SECRET_KEY, {expiresIn: "15m"});
+
+      // sending an email logic
+      var mailOptions = {
+          from: process.env.EMAIL,
+          to: email,
+          subject: 'OTP for password reset',
+          text: `You can reset the password at http://localhost:3001/reset-password?token=${token}`
+      };
+
+      transporter.sendMail(mailOptions, function(error, info){
+          if(error){
+              console.log(error);
+          } else {
+              res.status(200).json({
+                  message: "A recovery email has been sent to your email."
+              });
+          }
+      }); 
   } catch (error) {
-    console.log("Error in password:", error);
-    res.status(500).json({
-      message: "Internal Server Error",
-    });
+      console.log("Error in password:", error);
+      res.status(500).json({
+          message: "Internal Server Error"
+      })
   }
 });
+
 
 app.get("/resetpassword", verifyToken, (req, res) => {
   res.sendFile(path.join(__dirname, "../hired/build", "index.html"));
@@ -358,77 +313,51 @@ app.post("/resetpassword", async (req, res) => {
   }
 });
 app.post("/university-reset-password", async (req, res) => {
-    const {email} = req.body;
-    try{
-        const user = await UniversityModel.findOne({email: email});
-        if(!user){
-            return res.status(404).json({
-                message: "The email ID is not registered with us!"
-            });
-        }
-
-        const token = jwt.sign({
-            email: user.email
-        }, process.env.SECRET_KEY, {expiresIn: "15m"});
-
-        // sending an email logic
-        var mailOptions = {
-            from: process.env.EMAIL,
-            to: email,
-            subject: 'Link for reset password',
-            text: `You can reset the password at http://localhost:3000/resetpassword?token=${token}`
-        };
-
-        transporter.sendMail(mailOptions, function(error, info){
-            if(error){
-                console.log(error);
-            } else {
-                res.status(200).json({
-                    message: "A recovery code has been sent to your email."
-                });
-            }
-        }); 
-    } catch (error) {
-        console.log("Error in password:", error);
-        res.status(500).json({
-            message: "Internal Server Error"
-        })
-    }
-
-    const token = jwt.sign(
-      {
-        email: user.email,
-      },
-      process.env.SECRET_KEY,
-      { expiresIn: "15m" }
-    );
-
-    // sending an email logic
-    var mailOptions = {
-      from: process.env.EMAIL,
-      to: email,
-      subject: "Link for reset password",
-      text: `You can reset the password at http://localhost:3001/resetpassword?token=${token}`,
-    };
-
-    transporter.sendMail(mailOptions, function (error, info) {
-      if (error) {
-        console.log(error);
-      } else {
-        res.status(200).json({
-          message: "A recovery code has been sent to your email.",
-        });
+  const {email} = req.body;
+  try{
+      const user = await UniversityModel.findOne({email: email});
+      if(!user){
+          return res.status(404).json({
+              message: "The email ID is not registered with us!"
+          });
       }
-    });
+
+      const token = jwt.sign({
+          email: user.email
+      }, process.env.SECRET_KEY, {expiresIn: "15m"});
+
+      // sending an email logic
+      var mailOptions = {
+          from: process.env.EMAIL,
+          to: email,
+          subject: 'Link for reset password',
+          text: `You can reset the password at http://localhost:3001/resetpassword?token=${token}`
+      };
+
+      transporter.sendMail(mailOptions, function(error, info){
+          if(error){
+              console.log(error);
+          } else {
+              res.status(200).json({
+                  message: "A recovery code has been sent to your email."
+              });
+          }
+      }); 
   } catch (error) {
-    console.log("Error in password:", error);
-    res.status(500).json({
-      message: "Internal Server Error",
-    });
+      console.log("Error in password:", error);
+      res.status(500).json({
+          message: "Internal Server Error"
+      })
   }
 });
 
+
+
 app.get("/dashboard", verifyToken, (req, res) => {
+  res.sendFile(path.join(__dirname, "../hired/build", "index.html"));
+});
+
+app.get("/student-dashboard", verifyToken, (req, res) => {
   res.sendFile(path.join(__dirname, "../hired/build", "index.html"));
 });
 
