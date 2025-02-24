@@ -7,7 +7,6 @@ import jwt from "jsonwebtoken";
 import bcrypt from "bcrypt";
 import session from "express-session";
 import passport from "passport";
-import GoogleStrategy from "passport-google-oauth20";
 import StudentModel from "./models/Students.js";
 import path from "path";
 import { fileURLToPath } from "url";
@@ -16,7 +15,7 @@ import { request } from "http";
 import { error } from "console";
 import JobModel from "./models/Job.js";
 import { resumeRoutes } from "./routes/resumeRoutes.js";
-
+import { Strategy as GoogleStrategy } from "passport-google-oauth20";
 
 import multer from 'multer';
 import { createRequire } from 'module';
@@ -192,7 +191,7 @@ app.get(
 );
 
 app.get('/auth/google/callback', 
-  passport.authenticate('google', { failureRedirect: '/' }),
+  passport.authenticate('university', { failureRedirect: '/' }),
   async (req, res) => {
       console.log("User from Google Auth:", req.user);
       if (!req.user) {
@@ -200,7 +199,7 @@ app.get('/auth/google/callback',
       }
       // Generate JWT token
       const token = jwt.sign({ id: req.user._id, email: req.user.email }, process.env.SECRET_KEY, { expiresIn: "1h" });
-      res.redirect(`${BACK_END_APP_URI}/dashboard?token=${token}`);
+      res.redirect(`${FRONT_END_APP_URI}/dashboard?token=${token}`);
   }
 );
 
@@ -214,7 +213,7 @@ app.get('/student/auth/google/callback',
       }
       // Generate JWT token
       const token = jwt.sign({ id: req.user._id, email: req.user.email }, process.env.SECRET_KEY, { expiresIn: "1h" });
-      res.redirect(`${BACK_END_APP_URI}/dashboard?token=${token}`);
+      res.redirect(`${FRONT_END_APP_URI}/student-dashboard?token=${token}`);
   }
 );
 
@@ -271,7 +270,7 @@ app.post("/forget-password", async (req, res) => {
           from: process.env.EMAIL,
           to: email,
           subject: 'OTP for password reset',
-          text: `You can reset the password at ${BACK_END_APP_URI}/reset-password?token=${token}`
+          text: `You can reset the password at ${FRONT_END_APP_URI}/reset-password?token=${token}`
       };
 
       transporter.sendMail(mailOptions, function(error, info){
@@ -343,7 +342,7 @@ app.post("/university-reset-password", async (req, res) => {
           from: process.env.EMAIL,
           to: email,
           subject: 'Link for reset password',
-          text: `You can reset the password at ${BACK_END_APP_URI}/resetpassword?token=${token}`
+          text: `You can reset the password at ${FRONT_END_APP_URI}/resetpassword?token=${token}`
       };
 
       transporter.sendMail(mailOptions, function(error, info){
