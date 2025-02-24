@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import axios from "axios";
 
 const CreateResume = () => {
+  const BACK_END_URI = process.env.REACT_APP_BACK_END_API_URL
   const [formData, setFormData] = useState({
     user: "testing", //TODO: Need to add user id from authcontext once implemented.
     name: "",
@@ -129,7 +130,7 @@ const CreateResume = () => {
     console.log("Form data", formData);
 
     if (Object.keys(formErrors).length === 0) {
-      await axios.post("http://192.168.4.37:3001/resumes/generate", formData, {
+      await axios.post(`${BACK_END_URI}/resumes/generate`, formData, {
         headers: {
           'Content-Type': 'application/json',
         },

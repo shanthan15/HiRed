@@ -5,6 +5,7 @@ import axios from 'axios'; // Import axios
 import Alert from "../components/Alert"; // Import the Alert component
 
 const StudentResetPassword = () => {
+    const BACK_END_URI = process.env.REACT_APP_BACK_END_API_URL
     const [formData, setFormData] = useState({
         password: "",
         confirmPassword: "",
@@ -53,7 +54,7 @@ const StudentResetPassword = () => {
         setLoading(true);
         try {
 
-              const response = await axios.post('http://localhost:3001/reset-password', {
+              const response = await axios.post(`${BACK_END_URI}/reset-password`, {
                   token,
                   newPassword: formData.password,
               });

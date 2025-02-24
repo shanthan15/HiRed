@@ -3,6 +3,8 @@ import axios from 'axios';
 import { FaDownload } from "react-icons/fa";
 
 const Profile = () => {
+  const BACK_END_URI = process.env.REACT_APP_BACK_END_API_URL
+  const FRONT_END_URI = process.env.REACT_APP_FRONT_END_API_URL
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -28,7 +30,7 @@ const Profile = () => {
 
       console.log('Fetching with token:', token); // Debug log
 
-      const response = await axios.get('http://localhost:3001/api/student/profile', {
+      const response = await axios.get(`${BACK_END_URI}/api/student/profile`, {
         headers: {
           'Authorization': `Bearer ${token}`,
           'Content-Type': 'application/json'
@@ -94,7 +96,7 @@ const Profile = () => {
 
     try {
       const token = localStorage.getItem('token');
-      const response = await axios.put('http://localhost:3001/api/student/profile', profileData, {
+      const response = await axios.put(`${BACK_END_URI}/api/student/profile`, profileData, {
         headers: {
           'Authorization': `Bearer ${token}`,
           'Content-Type': 'application/json'
@@ -125,7 +127,7 @@ const Profile = () => {
 
   const handleDownloadResume = () => {
     const token = localStorage.getItem('token');
-    const resumeUrl = 'http://localhost:3000/download-resume';
+    const resumeUrl = `${FRONT_END_URI}/download-resume`;
     
     // Using axios for better error handling
     axios({

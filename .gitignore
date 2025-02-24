@@ -1,9 +1,8 @@
+/hired/.env
+/hired-server/.env
 /hired-server/node_modules
 /hired/node_modules
-/hired-server/.env
 /hired/build
-
-
 /hired-server/assets/*.pdf
 /hired-server/texput.log
 /hired-server/assets/*.aux
