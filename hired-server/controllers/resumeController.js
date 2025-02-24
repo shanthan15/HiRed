@@ -10,28 +10,29 @@ const openai = new OpenAI({
     apiKey: process.env.OPENAI_API_KEY,
 });
 
-//TODO:CICD - # Install pdflatex using TeX Live (for Linux) - sudo apt-get install texlive
-// make sure to install pdflatex from : https://miktex.org/download
 const generatePDF = async (name) => {
   console.log(tag,"Generating PDF...");
 
-  const input = fs.createReadStream(`assets/${name}_resume.tex`);
-  const output = fs.createWriteStream(`assets/${name}_resume.pdf`);
+  const input = fs.createReadStream(`assets/tresume.tex`);
+  const output = fs.createWriteStream(`assets/tresume.pdf`);
   const pdf = latex(input);
   pdf.pipe(output);
   pdf.on('error', err => console.error(err));
   pdf.on('finish', () => console.log(tag,'PDF generated successfully!'));
 }
 const deleteFiles = (name) => {
-    fs.rmSync(`assets/${name}_resume.tex`, { force: true });
-    fs.rmSync(`assets/${name}_resume.pdf`, { force: true });
+    // fs.rmSync(`assets/${name}_resume.tex`, { force: true });
+    fs.rmSync(`assets/$tresume.tex`, { force: true });
+    fs.rmSync(`assets/$tresume.pdf`, { force: true });
 }
 
 
 const updateResumeTex = (body) => {
-    const userFilePath = `assets/${body.user.replace(/\s+/g, '_').toLowerCase()}_resume.tex`;
+    // const userFilePath = `assets/${body.user.replace(/\s+/g, '_').toLowerCase()}_resume.tex`;
+    const userFilePath = `assets/tresume.tex`;
     fs.copyFileSync('assets/resume.tex', userFilePath);
-    const filePath = `assets/${body.user}_resume.tex`;
+    // const filePath = `assets/${body.user}_resume.tex`;
+    const filePath = `assets/tresume.tex`;
     let content = fs.readFileSync(filePath, 'utf8');
 
     // Replace placeholders with data from the request body
@@ -92,8 +93,8 @@ const resumeController = {
         try {
             updateResumeTex(req.body);
             await generatePDF(req.body.user);
-            const pdf = path.resolve(`assets/${req.body.user}_resume.pdf`);
-            await new Promise(resolve => setTimeout(resolve, 1500));
+            const pdf = path.resolve(`assets/tresume.pdf`);
+            await new Promise(resolve => setTimeout(resolve, 3000));
             res.sendFile(pdf, (err) => {
                 if (err) {
                     console.log(tag, "Error sending file:", err);
@@ -146,3 +147,9 @@ const resumeController = {
 };
 
 export { resumeController };
+
+
+
+
+
+
