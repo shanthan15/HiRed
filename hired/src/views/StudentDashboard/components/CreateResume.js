@@ -7,7 +7,6 @@ const CreateResume = () => {
     name: "",
     phone: "",
     email: "",
-    linkedin: "",
     location: "",
     summary: "",
     education: [{ institution: "", location: "", startDate: "", endDate: "", currentlyStudying: false }],
@@ -35,7 +34,6 @@ const CreateResume = () => {
     if (!formData.email) newErrors.email = "Email is required";
     else if (!emailRegex.test(formData.email)) newErrors.email = "Invalid email format";
 
-    if (!formData.linkedin) newErrors.linkedin = "LinkedIn is required";
     if (!formData.location) newErrors.location = "Location is required";
     if (!formData.summary) newErrors.summary = "Summary is required";
 
@@ -186,13 +184,9 @@ const CreateResume = () => {
               </div>
 
               <div className="row mb-3">
-                <div className="col-md-6 col-12 col-sm-12 col-lg-6">
-                  <label className="form-label create-resume-label">LinkedIn</label>
-                  <input type="text" className="form-control create-resume-input-box" name="linkedin" value={formData.linkedin} onChange={handleChange} />
-                  {errors.linkedin && <div className="text-danger">{errors.linkedin}</div>}
-                </div>
+               
 
-                <div className="col-md-6 col-12 col-sm-12 col-lg-6">
+                <div className="col-md-12 col-12 col-sm-12 col-lg-12">
                   <label className="form-label create-resume-label">Location</label>
                   <input type="text" className="form-control create-resume-input-box" name="location" value={formData.location} onChange={handleChange} />
                   {errors.location && <div className="text-danger">{errors.location}</div>}
@@ -304,7 +298,7 @@ const CreateResume = () => {
                       )}
                     </div>
                   ))}
-                  <button type="button" className="btn btn-secondary create-resume-btn" onClick={() => addField(section)}>Add More</button>
+                  <button type="button" className="btn create-resume-btn edit-btn" onClick={() => addField(section)}>Add More</button>
                 </div>
               ))}
 
@@ -322,10 +316,10 @@ const CreateResume = () => {
                     {errors[`skills-${index}`] && <div className="text-danger">{errors[`skills-${index}`]}</div>}
                   </div>
                 ))}
-                <button type="button" className="btn btn-secondary" onClick={() => setFormData({ ...formData, skills: [...formData.skills, ""] })}>Add Skill</button>
+                <button type="button" className="btn edit-btn" onClick={() => setFormData({ ...formData, skills: [...formData.skills, ""] })}>Add Skill</button>
               </div>
 
-              <button type="submit" className="btn btn-primary">Submit</button>
+              <button type="submit" className="btn save-btn">Generate Resume</button>
             </form>
           </div>
         </div>

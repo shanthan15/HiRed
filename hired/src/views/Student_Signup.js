@@ -79,7 +79,9 @@ const StudentSignup = () => {
         setAlertMessage(response.data.message || "Sign up successful");
         localStorage.setItem("token", response.data.token);
         setShowAlert(true);
-        console.log("Signup success:", response.data);
+        
+        localStorage.setItem("authToken", response.data.token);
+
 
         setTimeout(() => navigate("/login"), 2000);
       } else {
