@@ -5,6 +5,7 @@ import Alert from "../components/Alert";
 
 
 const StudentForgetPassword = () => {
+    const BACK_END_URI = process.env.REACT_APP_BACK_END_API_URL
     const [email, setEmail] = useState('');
     const [error, setError] = useState('');
     const [message, setMessage] = useState('');
@@ -39,7 +40,7 @@ const StudentForgetPassword = () => {
 
         setLoading(true);
         try {
-           const response = await axios.post('http://localhost:3001/forget-password', { email });
+           const response = await axios.post(`${BACK_END_URI}/forget-password`, { email });
             if (response.data.success) {
               setAlertType('success');
                 setAlertMessage('If an account exists with this email address, a password reset link has been sent.');

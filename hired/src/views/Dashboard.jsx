@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import axios from "axios";
 
 const Dashboard = () => {
+    const BACK_END_URI = process.env.REACT_APP_BACK_END_API_URL
     const [message, setMessage] = useState("");
     const navigate = useNavigate();
     const [user, setUser] = useState(null);
@@ -23,7 +24,7 @@ const Dashboard = () => {
         // console.log("Token from LocalStorage:", token); // Debugging
         // console.log(token);
         
-        axios.get("http://localhost:3001/dashboard", {
+        axios.get(`${BACK_END_URI}/dashboard`, {
             headers: { Authorization: `Bearer ${token}` }
         })
         .then((response) => {

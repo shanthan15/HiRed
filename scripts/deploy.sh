@@ -9,7 +9,19 @@ echo -e "Host *\n\tStrictHostKeyChecking no\n" > ~/.ssh/config
 ssh -i "$ID_RSA" -o StrictHostKeyChecking=no "$SERVER_USER@$SERVER_IP" "echo 'SSH connection successful'"
 
 # Prepare remote environment: create necessary directories
-ssh -i "$ID_RSA" -o StrictHostKeyChecking=no "$SERVER_USER@$SERVER_IP" "pm2 delete all || true; mkdir -p ~/app/hired ~/app/hired-server"
+ssh -i "$ID_RSA" -o StrictHostKeyChecking=no "$SERVER_USER@$SERVER_IP" << 'EOF'
+  pm2 delete all || true
+  rm -rf ~/app/hired/* ~/app/hired-server/*
+  mkdir -p ~/app/hired ~/app/hired-server
+EOF
+
+# Copy the environment file
+echo "$ENV_FILE" > .env
+scp -i "$ID_RSA" -o StrictHostKeyChecking=no .env deployer@$SERVER_IP:~/app/hired-server/.env
+scp -i "$ID_RSA" -o StrictHostKeyChecking=no .env deployer@$SERVER_IP:~/app/hired/.env
+ssh -i "$ID_RSA" deployer@$SERVER_IP "chmod 600 ~/app/hired-server/.env"
+ssh -i "$ID_RSA" deployer@$SERVER_IP "chmod 600 ~/app/hired/.env"
+rm -f .env
 
 # Copy the frontend (from hired folder) and backend (from hired-server folder)
 scp -i "$ID_RSA" -o StrictHostKeyChecking=no -r hired/* "$SERVER_USER@$SERVER_IP:~/app/hired/"

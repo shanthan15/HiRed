@@ -5,6 +5,7 @@ import axios from "axios";
 import Alert from "../components/Alert";
 
 const StudentSignup = () => {
+  const BACK_END_URI = process.env.REACT_APP_BACK_END_API_URL
   const navigate = useNavigate();
   const [formData, setFormData] = useState({
     name: "",
@@ -35,7 +36,7 @@ const StudentSignup = () => {
   useEffect(() => {
     const fetchUniversities = async () => {
       try {
-        const response = await axios.get("http://localhost:3001/universities"); // Adjust the endpoint to fetch universities
+        const response = await axios.get(`${BACK_END_URI}/universities`); // Adjust the endpoint to fetch universities
         setUniversities(response.data); // Assuming the API returns an array of university objects
       } catch (error) {
         console.error("Error fetching universities:", error);
@@ -72,7 +73,7 @@ const StudentSignup = () => {
     }
 
     try {
-      const response = await axios.post("http://localhost:3001/student-signup", formData);
+      const response = await axios.post(`${BACK_END_URI}/student-signup`, formData);
 
       if (response.status >= 200 && response.status < 300) {
         setAlertType("success");
@@ -80,7 +81,7 @@ const StudentSignup = () => {
         localStorage.setItem("token", response.data.token);
         setShowAlert(true);
         
-        localStorage.setItem("authToken", response.data.token);
+        localStorage.setItem("studentAuthToken", response.data.token);
 
 
         setTimeout(() => navigate("/login"), 2000);
@@ -208,7 +209,7 @@ const StudentSignup = () => {
           </button>
         </form>
         <div className={styles["google-login"]}>
-          <a href="http://localhost:3001/student/auth/google"
+          <a href={`${BACK_END_URI}/student/auth/google`}
             className={styles["common-button"]}
             // onClick={handleGoogleSignup}
             disabled={loading}

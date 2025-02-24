@@ -76,7 +76,7 @@ const App = () => {
       );
     }
 
-    const token = localStorage.getItem("authToken");
+    const token = localStorage.getItem("studentAuthToken");
 
     if (!token) {
       // Redirect to login if no token is found

@@ -3,6 +3,7 @@ import axios from "axios";
 import { useNavigate } from "react-router-dom";
 
 const Univloginsignup = () => {
+  const BACK_END_URI = process.env.REACT_APP_BACK_END_API_URL
   const [showModal, setShowModal] = useState(false);
   const [email, setEmail] = useState("");
   const [resetEmail, setResetEmail] = useState("");
@@ -45,8 +46,9 @@ const Univloginsignup = () => {
   
 
   const sendRecoveryCode = () => {
+    console.log(BACK_END_URI)
     if (validateEmail(resetEmail)) {
-      axios.post("http://localhost:3001/university-reset-password", {email: resetEmail})
+      axios.post(`${BACK_END_URI}/university-reset-password`, {email: resetEmail})
       .then((response) => {
         alert(`A recovery code has been sent to ${resetEmail}. Check your inbox.`);
         setShowModal(false);
@@ -68,6 +70,7 @@ const Univloginsignup = () => {
   const [serverError, setServerError] = useState("");
 
   const handleSubmit = async (e) => {
+    console.log(BACK_END_URI)
     e.preventDefault();
 
     let valid = true;
@@ -94,7 +97,7 @@ const Univloginsignup = () => {
 
     try {
       const response = await axios.post(
-        "http://localhost:3001/university-signup",
+        `${BACK_END_URI}/university-signup`,
         {
           name,
           email,
@@ -131,6 +134,7 @@ const Univloginsignup = () => {
 
 
   const handleSignInSubmit = async (e) => {
+    console.log(BACK_END_URI)
     e.preventDefault();
   
     let validate = true;
@@ -154,7 +158,7 @@ const Univloginsignup = () => {
     }
 
     try {
-        const response = await axios.post("http://localhost:3001/university-login", { email: signInEmail, password: signInPassword });
+        const response = await axios.post(`${BACK_END_URI}/university-login`, { email: signInEmail, password: signInPassword });
 
         // Store token in localStorage
         localStorage.setItem("authToken", response.data.token);
@@ -274,7 +278,7 @@ const Univloginsignup = () => {
                 </button>
               </div>
               <div className="input-group">
-                <a href="http://localhost:3001/auth/google">
+                <a href={`${BACK_END_URI}/auth/google`}>
                   <span className="google-icon me-2"></span> Continue with
                   Google
                 </a>
@@ -352,7 +356,7 @@ const Univloginsignup = () => {
                 </button>
               </div>
               <div className="input-group">
-              <a href="http://localhost:3001/auth/google">
+              <a href={`${BACK_END_URI}/auth/google`}>
                   <span className="google-icon me-2"></span> Continue with
                   Google
                 </a>

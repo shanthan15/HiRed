@@ -2,7 +2,7 @@ variables:
   SONAR_USER_HOME: "${CI_PROJECT_DIR}/.sonar"
   GIT_DEPTH: "0"
 
-# Implementation of the build stage
+# Implementation of the build frontend stage
 build:
   stage: build
   image: node:20.18.0
@@ -12,6 +12,7 @@ build:
   artifacts:
     paths:
       - hired/build/
+      - hired-server/node_modules
 
 # Test stage
 test:
@@ -49,13 +50,14 @@ deploy:
     - test
     - sonarqube
   before_script:
-    - apk update && apk add --no-cache openssh-client
+    - apk update && apk add --no-cache openssh-client texlive
     - chmod +x scripts/deploy.sh
   script:
     - scripts/deploy.sh
   only:
     - master
     - development
+    - VP-feature/41
   environment:
     name: production
     url: http://$SERVER_IP:3000

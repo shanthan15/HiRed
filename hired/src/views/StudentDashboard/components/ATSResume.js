@@ -4,6 +4,7 @@ import pdfToText from 'react-pdftotext';
 import axios from 'axios';
 
 export default function ResumeScanner() {
+  const BACK_END_URI = process.env.REACT_APP_BACK_END_API_URL
   const [file, setFile] = useState(null);
   const [score, setScore] = useState(null);
   const [improvements, setImprovements] = useState([]);
@@ -18,7 +19,7 @@ export default function ResumeScanner() {
     const resume = await pdfToText(uploadedFile);
     const data = {resume: resume};
     console.log(data);
-    axios.post('http://localhost:3001/resumes/', data)
+    axios.post(`${BACK_END_URI}/resumes/`, data)
     .then((response) => {
       setScore(response.data.score);
       setReport(response.data.report);  
