@@ -38,10 +38,11 @@ const Sidebar = () => {
                 <IoLogOut /> LogOut
               </NavLink>
             </li>
-          </ul>
-        </nav>
-      </div>
-    );
-  };
+
+        </ul>
+      </nav>
+    </div>
+  );
+};
 
 export default Sidebar;

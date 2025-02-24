@@ -246,6 +246,7 @@ const Profile = () => {
               </button>
             </form>
 
+            {/* Display error or success message */}
             {message && <div className="alert mt-3 alert-success">{message}</div>}
             {error && <div className="alert mt-3 alert-danger">{error}</div>}
           </div>

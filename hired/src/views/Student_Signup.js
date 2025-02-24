@@ -82,6 +82,7 @@ const StudentSignup = () => {
         
         localStorage.setItem("authToken", response.data.token);
 
+
         setTimeout(() => navigate("/login"), 2000);
       } else {
         setAlertType("error");
