@@ -4,8 +4,9 @@ import axios from "axios";
 const CreateResume = () => {
   const BACK_END_URI = process.env.REACT_APP_BACK_END_API_URL
   const [formData, setFormData] = useState({
-    user: "testing", //TODO: Need to add user id from authcontext once implemented.
+    user: "username", //TODO: Need to add user id from authcontext once implemented.
     name: "",
+    linkedin: "",
     phone: "",
     email: "",
     location: "",
@@ -191,6 +192,13 @@ const CreateResume = () => {
                   <label className="form-label create-resume-label">Location</label>
                   <input type="text" className="form-control create-resume-input-box" name="location" value={formData.location} onChange={handleChange} />
                   {errors.location && <div className="text-danger">{errors.location}</div>}
+                </div>
+              </div>
+
+              <div className="row mb-3">
+                <div className="mb-3">
+                  <label className="form-label">Linkedin</label>
+                  <input type="text" className="form-control create-resume-input-box" name="linkedin" value={formData.linkedin} onChange={handleChange} />
                 </div>
               </div>
 
