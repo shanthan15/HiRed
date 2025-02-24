@@ -13,8 +13,8 @@ ssh -i "$ID_RSA" -o StrictHostKeyChecking=no "$SERVER_USER@$SERVER_IP" "pm2 dele
 
 # Copy the environment file
 echo "$ENV_FILE" > .env
-chmod 600 .env
 scp -i "$ID_RSA" -o StrictHostKeyChecking=no .env deployer@$SERVER_IP:~/app/hired-server/.env
+ssh -i "$ID_RSA" deployer@$SERVER_IP "chmod 600 ~/app/hired-server/.env"
 rm -f .env
 
 # Copy the frontend (from hired folder) and backend (from hired-server folder)
