@@ -22,6 +22,11 @@ const generatePDF = async (name) => {
   pdf.on('error', err => console.error(err));
   pdf.on('finish', () => console.log(tag,'PDF generated successfully!'));
 }
+const deleteFiles = (name) => {
+    fs.rmSync(`assets/${name}_resume.tex`, { force: true });
+    fs.rmSync(`assets/${name}_resume.pdf`, { force: true });
+}
+
 
 const updateResumeTex = (body) => {
     const userFilePath = `assets/${body.user.replace(/\s+/g, '_').toLowerCase()}_resume.tex`;
@@ -40,7 +45,7 @@ const updateResumeTex = (body) => {
     // Update education section
     let educationSection = '\\section{Education}\n  \\resumeSubHeadingListStart\n \\resumeSubheading\n';
     body.education.forEach(edu => {
-        educationSection += `    \ {${edu.institution}}{${edu.location}}\n{}{${edu.dates}}\n`;
+        educationSection += `    \ {${edu.institution}}{${edu.location}}\n{}{${edu.startDate} / ${edu.endDate}}\n`;
     });
     educationSection += '  \\resumeSubHeadingListEnd';
     content = content.replace(/\\section\{Education\}\s+\\resumeSubHeadingListStart\s+\\resumeSubheading\s+\{[^}]+\}\{[^}]+\}\s+\{\}\{[^}]+\}\s+\\resumeSubHeadingListEnd/, educationSection);
@@ -48,7 +53,7 @@ const updateResumeTex = (body) => {
     // Update experience section
     let experienceSection = '\\section{Experience}\n  \\resumeSubHeadingListStart\n';
     body.experience.forEach(exp => {
-        experienceSection += `    \\resumeSubheading\n      {${exp.organization}}{${exp.dates}}\n      {${exp.role}}{${exp.location}}\n      \\resumeItemListStart\n`;
+        experienceSection += `    \\resumeSubheading\n      {${exp.organization}}{${exp.startDate}/ ${exp.endDate}}\n      {${exp.role}}{${exp.location}}\n      \\resumeItemListStart\n`;
         exp.responsibilities.forEach(resp => {
             experienceSection += `        \\resumeItem{${resp}}\n`;
         });
@@ -60,7 +65,7 @@ const updateResumeTex = (body) => {
     // Update projects section
     let projectsSection = '\\section{Projects}\n  \\resumeSubHeadingListStart\n';
     body.projects.forEach(proj => {
-        projectsSection += `    \\resumeSubheading\n      {${proj.title}}{${proj.dates}}\n      {${proj.technologies}}{}\n      \\resumeItemListStart\n`;
+        projectsSection += `    \\resumeSubheading\n      {${proj.title}}{${proj.startDate} / ${proj.endDate}}\n      {${proj.technologies}}{}\n      \\resumeItemListStart\n`;
         proj.description.forEach(des => {
             projectsSection += `        \\resumeItem{${des}}\n`;
         });
@@ -88,9 +93,16 @@ const resumeController = {
             updateResumeTex(req.body);
             await generatePDF(req.body.user);
             const pdf = path.resolve(`assets/${req.body.user}_resume.pdf`);
-            await new Promise(resolve => setTimeout(resolve, 3000));
-            res.sendFile(pdf);
-            console.log(tag,"Resume sent successfully!");
+            await new Promise(resolve => setTimeout(resolve, 1500));
+            res.sendFile(pdf, (err) => {
+                if (err) {
+                    console.log(tag, "Error sending file:", err);
+                    res.status(500).json({ message: "Error sending file" });
+                } else {
+                    console.log(tag, "Resume sent successfully!");
+                    deleteFiles(req.body.user);
+                }
+            });
         } catch (error) {
             res.status(500).json({ message: error.message });
             console.log(tag,"Error: ",error);
@@ -124,7 +136,8 @@ const resumeController = {
             const [score, ...reportText] = responseContent.split('\n\n');
             const report = reportText.join('\n\n');
 
-            res.status(200).json({ score:  score.replace("ATS Score: ", "").trim(), report: report.replace("Report: ","").trim() });
+            const numericScore = score.replace(/\D/g, '');
+            res.status(200).json({ score: numericScore, report: report.replace("Report: ", "").trim() });
         } catch (error) {
             console.log(tag,"Error: ",error);
             res.status(500).json({ message: error.message });

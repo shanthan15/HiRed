@@ -1,38 +1,51 @@
 import React, { useState } from "react";
 import { motion } from "framer-motion";
-import axios from "axios";
+import pdfToText from 'react-pdftotext';
+import axios from 'axios';
 
 export default function ResumeScanner() {
   const [file, setFile] = useState(null);
   const [score, setScore] = useState(null);
   const [improvements, setImprovements] = useState([]);
   const [report, setReport] = useState("");
+  const [res, setRes] = useState("");
 
-  const handleFileUpload = (event) => {
+
+  const handleFileUpload = async (event) => {
     const uploadedFile = event.target.files[0];
     setFile(uploadedFile);
     analyzeResume(uploadedFile);
+    const resume = await pdfToText(uploadedFile);
+    const data = {resume: resume};
+    console.log(data);
+    axios.post('http://localhost:3001/resumes/', data)
+    .then((response) => {
+      setScore(response.data.score);
+      setReport(response.data.report);  
+    })
   };
 
-  const analyzeResume = async (file) => {
-    const formData = new FormData();
-    formData.append("resume", file);
-
-    try {
-      // const response = await axios.post("http://localhost:5000/analyze-resume", formData, {
-      //   headers: { "Content-Type": "multipart/form-data" },
-      // });
+  const analyzeResume = (file) => {
     setTimeout(() => {
-      setScore(75);
-      setImprovements([
-        "Add more keywords related to the job description.",
-        "Optimize formatting for better readability.",
-        "Include a stronger summary statement.",
-      ]);
+      if (file.type !== "application/pdf") {
+        alert("Please upload a PDF file.");
+        setFile(null);
+        return;
+      }
+
+      // Mock parsing of PDF file (Replace with actual PDF parsing logic)
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const text = e.target.result;
+        setImprovements([
+          "Add more keywords related to the job description.",
+          "Optimize formatting for better readability.",
+          "Include a stronger summary statement.",
+        ]);
+      };
+      reader.readAsText(file);
       setReport("Your resume is fairly optimized but can be improved by enhancing keyword density and readability.");
-    }, 2000);} catch (error) {
-      console.error("Error analyzing resume:", error);
-    }
+    }, 2000);
   };
 
   return (
@@ -64,12 +77,12 @@ export default function ResumeScanner() {
                   aria-valuemax="100"
                 ></div>
               </div>
-              <h3 className="h5" style={{textAlign:"left"}}>Improvements:</h3>
+              {/* <h3 className="h5" style={{textAlign:"left"}}>Improvements:</h3>
               <ul className="list-group-flush" style={{textAlign:"left"}}>
                 {improvements.map((imp, index) => (
                   <li key={index} className="">{imp}</li>
                 ))}
-              </ul>
+              </ul> */}
               <h3 className="h5 mt-3" style={{textAlign:"left"}}>Report:</h3>
               <p className="text-muted" style={{textAlign:"left"}}>{report}</p>
             </motion.div>
