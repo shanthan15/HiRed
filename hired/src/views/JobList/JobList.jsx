@@ -18,7 +18,7 @@ const JobList = ({ jobs, setJobs }) => {
     useEffect(() => {
       const fetchJobs = async () => {
           try {
-              const token = localStorage.getItem("token");
+              const token = localStorage.getItem("authToken");
               console.log(localStorage.getItem("token"));
               const response = await fetch("http://localhost:3001/jobs", {
                   headers: {
@@ -42,7 +42,7 @@ const JobList = ({ jobs, setJobs }) => {
   
     const handleDelete = async (id) => {
         try {
-            const token = localStorage.getItem("token");
+            const token = localStorage.getItem("authToken");
             console.log(token);
             const response = await fetch(`http://localhost:3001/jobs/${id}`, {
                 method: "DELETE",
@@ -62,7 +62,7 @@ const JobList = ({ jobs, setJobs }) => {
 
     const handleEdit = async (updatedJob) => {
         try {
-            const token = localStorage.getItem("token");
+            const token = localStorage.getItem("authToken");
             const response = await fetch(`http://localhost:3001/jobs/${updatedJob._id}`, {
                 method: "PUT",
                 headers: {
