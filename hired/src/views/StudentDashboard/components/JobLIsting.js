@@ -57,11 +57,12 @@ const Job = ({ title, company, location, salary, skills, description, jobId }) =
 };
 
 const JobListing = () => {
-    const [jobs, setJobs] = useState([]);
-    const [loading, setLoading] = useState(true);
-    const [error, setError] = useState(null);
-    const [filterLocation, setFilterLocation] = useState("");
-    const [filterSalaryRange, setFilterSalaryRange] = useState("");
+  const BACK_END_URI = process.env.REACT_APP_BACK_END_API_URL
+  const [jobs, setJobs] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+  const [filterLocation, setFilterLocation] = useState("");
+  const [filterSalaryRange, setFilterSalaryRange] = useState("");
 
     useEffect(() => {
         const fetchUniversityJobs = async () => {
@@ -77,12 +78,12 @@ const JobListing = () => {
                     return;
                 }
 
-                const response = await fetch('http://localhost:3001/student/jobs', {
-                    headers: {
-                        Authorization: `Bearer ${token}`,
-                        "Content-Type": "application/json",
-                    },
-                });
+        const response = await fetch(`${BACK_END_URI}/student/jobs`, {
+          headers: {
+            Authorization: `Bearer ${token}`,
+            "Content-Type": "application/json",
+          },
+        });
 
                 if (!response.ok) {
                     const errorMessage = await response.text(); // Or response.json()
