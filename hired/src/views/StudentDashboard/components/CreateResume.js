@@ -4,7 +4,7 @@ import axios from "axios";
 const CreateResume = () => {
   const BACK_END_URI = process.env.REACT_APP_BACK_END_API_URL
   const [formData, setFormData] = useState({
-    user: "username", //TODO: Need to add user id from authcontext once implemented.
+    user: "username",
     name: "",
     linkedin: "",
     phone: "",
