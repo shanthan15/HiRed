@@ -74,13 +74,13 @@ const CreateJob = ({ setJobs }) => {
           // If posting for a university, include the university name in the jobData
             const payload = {
                 ...jobData,
-                universityName: postingForUniversity ? selectedUniversity : null,
+                universityName: postingForUniversity ? universities.find(u => u.id === selectedUniversity)?.name : null,
             };
 
             const decoded = jwtDecode(token);
             console.log("Decoded Token:", decoded);
 
-            const response = await axios.post(`${BACK_END_URI}/createjobs`, jobData, {
+            const response = await axios.post(`${BACK_END_URI}/createjobs`, payload, {
                 headers: {
                     'Content-Type': 'application/json',
                     'Authorization': `Bearer ${token}`
@@ -126,18 +126,18 @@ const CreateJob = ({ setJobs }) => {
                 <div className="mb-3">
                     <label className="form-label">Select University:</label>
                     <select
-                        className="form-control"
-                        value={selectedUniversity}
-                        onChange={(e) => setSelectedUniversity(e.target.value)}
-                        required={postingForUniversity}
-                    >
-                        <option value="">Select a university</option>
-                        {universities.map((university) => (
-                            <option key={university.id} value={university.name}>
-                                {university.name}
-                            </option>
-                        ))}
-                    </select>
+                    className="form-control"
+                    value={selectedUniversity}
+                    onChange={(e) => {console.log(e.target.value); setSelectedUniversity(e.target.value)}}
+                    required={postingForUniversity}
+                >
+                    <option value="">Select a university</option>
+                    {universities.map((university) => (
+                        <option key={university.id} value={university.id}>
+                            {university.name}
+                        </option>
+                    ))}
+                </select>
                 </div>
             )}
 
