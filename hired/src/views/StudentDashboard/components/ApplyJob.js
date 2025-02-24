@@ -11,6 +11,7 @@ import DialogTitle from '@mui/material/DialogTitle';
 import axios from 'axios';
 
 const ResumeUpload = () => {
+  const BACK_END_URI = process.env.REACT_APP_BACK_END_API_URL
   const [fileName, setFileName] = useState('');
   const [previewData, setPreviewData] = useState(null);
   const [openDialog, setOpenDialog] = useState(false);
@@ -31,7 +32,7 @@ const ResumeUpload = () => {
 
       try {
         const token = localStorage.getItem('token');
-        const response = await axios.post('http://localhost:3001/resume/upload', formData, {
+        const response = await axios.post(`${BACK_END_URI}/resume/upload`, formData, {
           headers: {
             'Content-Type': 'multipart/form-data',
             'Authorization': `Bearer ${token}`

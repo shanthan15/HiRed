@@ -130,7 +130,7 @@ const CreateResume = () => {
     console.log("Form data", formData);
 
     if (Object.keys(formErrors).length === 0) {
-      await axios.post("http://192.168.4.37:3001/resumes/generate", formData, {
+      await axios.post(`${BACK_END_URI}/resumes/generate`, formData, {
         headers: {
           'Content-Type': 'application/json',
         },
