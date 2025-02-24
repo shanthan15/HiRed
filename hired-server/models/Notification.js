@@ -21,8 +21,11 @@ const notificationSchema = new mongoose.Schema({
   job: {
     type: mongoose.Schema.Types.ObjectId,
     ref: 'Job'
-  }
+  },
 });
+
+notificationSchema.index({ user: 1, read: 1 }); // Compound index
+notificationSchema.index({ createdAt: -1 }); // For sorting
 
 const NotificationModel = mongoose.model('Notification', notificationSchema);
 
