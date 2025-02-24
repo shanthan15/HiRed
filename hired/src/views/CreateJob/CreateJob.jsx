@@ -25,7 +25,7 @@ const CreateJob = ({ setJobs }) => {
     useEffect(() => {
         const fetchUniversities = async () => {
             try {
-                const response = await axios.get("http://localhost:3001/universities");
+                const response = await axios.get(`${BACK_END_URI}/universities`);
                 setUniversities(response.data);
             } catch (error) {
                 console.error("Error fetching universities:", error);

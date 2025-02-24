@@ -57,6 +57,7 @@ const Job = ({ title, company, location, salary, skills, description }) => {
 };
 
 const JobListing = () => {
+  const BACK_END_URI = process.env.REACT_APP_BACK_END_API_URL
   const [jobs, setJobs] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -77,7 +78,7 @@ const JobListing = () => {
           return;
         }
 
-        const response = await fetch('http://localhost:3001/student/jobs', {
+        const response = await fetch(`${BACK_END_URI}/student/jobs`, {
           headers: {
             Authorization: `Bearer ${token}`,
             "Content-Type": "application/json",
