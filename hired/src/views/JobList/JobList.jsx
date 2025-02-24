@@ -63,7 +63,7 @@ const JobList = ({ jobs, setJobs }) => {
 
     const handleEdit = async (updatedJob) => {
         try {
-            const token = localStorage.getItem("token");
+            const token = localStorage.getItem("authToken");
             const response = await fetch(`${BACK_END_URI}/jobs/${updatedJob._id}`, {
                 method: "PUT",
                 headers: {
