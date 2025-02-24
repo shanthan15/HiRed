@@ -17,6 +17,32 @@ import { error } from "console";
 import JobModel from "./models/Job.js";
 import { resumeRoutes } from "./routes/resumeRoutes.js";
 
+
+import multer from 'multer';
+import { createRequire } from 'module';
+const require = createRequire(import.meta.url);
+const pdfParse = require('pdf-parse');
+import ResumeModel from './models/Resume.js';
+
+// Configure multer for file upload
+const storage = multer.memoryStorage();
+const upload = multer({
+  storage: storage,
+  fileFilter: (req, file, cb) => {
+    if (file.mimetype === 'application/pdf' || 
+        file.mimetype === 'application/msword' || 
+        file.mimetype === 'application/vnd.openxmlformats-officedocument.wordprocessingml.document') {
+      cb(null, true);
+    } else {
+      cb(new Error('Invalid file type. Only PDF and Word documents are allowed.'));
+    }
+  },
+  limits: {
+    fileSize: 5 * 1024 * 1024 // 5MB limit
+  }
+});
+
+
 dotenv.config();
 
 const app = express();
@@ -640,6 +666,485 @@ app.get("/logout", (req, res) => {
 // Resume Routes
 app.use("/resumes", resumeRoutes);
 
-app.listen(PORT, () => {
-  console.log(`Server is running on ${PORT}.`);
+// Upload and parse resume
+const natural = require('natural');
+const tokenizer = new natural.WordTokenizer();
+
+// Education-related keywords for better matching
+const educationKeywords = {
+  degrees: ['bachelor', 'master', 'phd', 'bs', 'ba', 'mba', 'ms', 'btech', 'mtech', 'associate'],
+  institutions: ['university', 'college', 'institute', 'school'],
+  graduationIndicators: ['graduated', 'graduation', 'class of', 'expected']
+};
+
+// Common section headers in resumes
+const sectionHeaders = {
+  experience: ['experience', 'work experience', 'employment history', 'work history'],
+  education: ['education', 'academic background', 'academic history', 'qualifications'],
+  skills: ['skills', 'technical skills', 'core competencies', 'expertise']
+};
+
+const extractPersonalInfo = (content) => {
+  const personalInfo = {
+    fullName: '',
+    email: '',
+    phone: '',
+    location: '',
+    linkedin: ''
+  };
+
+  // Enhanced email extraction
+  const emailRegex = /[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/g;
+  const emails = content.match(emailRegex);
+  if (emails) {
+    personalInfo.email = emails[0];
+  }
+
+  // Enhanced phone extraction
+  const phoneRegex = /(?:(?:\+?\d{1,3}[-. ]?)?\(?\d{3}\)?[-. ]?\d{3}[-. ]?\d{4})|(?:\+?\d{1,3}[-. ]?\d{9,10})/g;
+  const phones = content.match(phoneRegex);
+  if (phones) {
+    personalInfo.phone = phones[0].replace(/[^\d+]/g, '');
+  }
+
+  // LinkedIn URL extraction
+  const linkedinRegex = /(?:https?:\/\/)?(?:www\.)?linkedin\.com\/in\/[a-zA-Z0-9-]+/i;
+  const linkedin = content.match(linkedinRegex);
+  if (linkedin) {
+    personalInfo.linkedin = linkedin[0];
+  }
+
+  // Location extraction (city, state format)
+  const locationRegex = /([A-Z][a-zA-Z\s]+,\s*[A-Z]{2})/g;
+  const locations = content.match(locationRegex);
+  if (locations) {
+    personalInfo.location = locations[0].trim();
+  }
+
+  // Name extraction (usually at the top of resume)
+  const lines = content.split('\n');
+  const firstNonEmptyLine = lines.find(line => line.trim().length > 0);
+  if (firstNonEmptyLine) {
+    // Exclude lines that look like emails or contain common headers
+    if (!firstNonEmptyLine.includes('@') && 
+        !Object.values(sectionHeaders).flat().some(header => 
+          firstNonEmptyLine.toLowerCase().includes(header)
+        )) {
+      personalInfo.fullName = firstNonEmptyLine.trim();
+    }
+  }
+
+  return personalInfo;
+};
+
+const extractEducation = (content) => {
+  const education = [];
+  const lines = content.split('\n');
+  let isEducationSection = false;
+  let currentEducation = {};
+
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i].trim().toLowerCase();
+    
+    // Check if we're entering education section
+    if (sectionHeaders.education.some(header => line.includes(header))) {
+      isEducationSection = true;
+      continue;
+    }
+
+    // Check if we're entering a different section
+    if (isEducationSection && 
+        Object.values(sectionHeaders)
+          .flat()
+          .filter(header => !sectionHeaders.education.includes(header))
+          .some(header => line.includes(header))) {
+      isEducationSection = false;
+      if (Object.keys(currentEducation).length > 0) {
+        education.push(currentEducation);
+        currentEducation = {};
+      }
+      continue;
+    }
+
+    if (isEducationSection && line.length > 0) {
+      // Look for degree information
+      if (educationKeywords.degrees.some(degree => line.includes(degree))) {
+        if (Object.keys(currentEducation).length > 0) {
+          education.push(currentEducation);
+          currentEducation = {};
+        }
+        currentEducation.degree = line;
+      }
+      // Look for institution
+      else if (educationKeywords.institutions.some(inst => line.includes(inst))) {
+        currentEducation.institution = line;
+      }
+      // Look for graduation year
+      const yearRegex = /20\d{2}/;
+      const year = line.match(yearRegex);
+      if (year && educationKeywords.graduationIndicators.some(indicator => 
+        line.includes(indicator)
+      )) {
+        currentEducation.graduationYear = year[0];
+      }
+      // Look for GPA
+      const gpaRegex = /gpa:?\s*([0-4]\.\d{1,2})/i;
+      const gpa = line.match(gpaRegex);
+      if (gpa) {
+        currentEducation.gpa = parseFloat(gpa[1]);
+      }
+    }
+  }
+
+  if (Object.keys(currentEducation).length > 0) {
+    education.push(currentEducation);
+  }
+
+  return education;
+};
+
+const extractSkills = (content) => {
+  const skills = new Set();
+  const commonSkills = [
+    // Technical Skills
+    'javascript', 'python', 'java', 'c++', 'c#', 'ruby', 'php', 'swift',
+    'react', 'angular', 'vue', 'node.js', 'express', 'django', 'flask',
+    'mongodb', 'mysql', 'postgresql', 'oracle', 'sql server',
+    'aws', 'azure', 'gcp', 'docker', 'kubernetes',
+    'html', 'css', 'sass', 'less', 'bootstrap',
+    'git', 'jenkins', 'jira', 'agile', 'scrum',
+    
+    // Common frameworks and tools
+    'spring boot', 'laravel', 'tensorflow', 'pytorch', 'scikit-learn',
+    'webpack', 'babel', 'redux', 'graphql', 'rest api',
+    
+    // Soft Skills
+    'leadership', 'communication', 'problem solving', 'team management',
+    'project management', 'critical thinking', 'time management','Customer Service',
+    'Interpersonal Skills','Problem Solving','Teamwork','Adaptability','Conflict Resolution',
+    'Creativity','Work Ethic','Leadership','Positivity','Time Management','Critical Thinking',
+    'Communication','Flexibility','Attention to Detail','Organization','Emotional Intelligence',
+    'Persuasion','Resilience','Stress Management','Decision Making','Empathy','Patience',
+  ];
+
+  const words = content.toLowerCase().split(/[\s,]+/);
+  
+  // Check for single-word skills
+  words.forEach(word => {
+    if (commonSkills.includes(word)) {
+      skills.add(word);
+    }
+  });
+
+  // Check for multi-word skills
+  commonSkills.forEach(skill => {
+    if (skill.includes(' ') && content.toLowerCase().includes(skill)) {
+      skills.add(skill);
+    }
+  });
+
+  return Array.from(skills);
+};
+
+const extractExperience = (content) => {
+  const experience = [];
+  const lines = content.split('\n');
+  let isExperienceSection = false;
+  let currentExperience = {};
+  
+  const dateRegex = /((?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s*\d{4})\s*(?:-|to)\s*((?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s*\d{4}|present)/i;
+
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i].trim();
+    
+    if (sectionHeaders.experience.some(header => 
+      line.toLowerCase().includes(header)
+    )) {
+      isExperienceSection = true;
+      continue;
+    }
+
+    if (isExperienceSection && 
+        Object.values(sectionHeaders)
+          .flat()
+          .filter(header => !sectionHeaders.experience.includes(header))
+          .some(header => line.toLowerCase().includes(header))) {
+      isExperienceSection = false;
+      if (Object.keys(currentExperience).length > 0) {
+        experience.push(currentExperience);
+        currentExperience = {};
+      }
+      continue;
+    }
+
+    if (isExperienceSection && line.length > 0) {
+      // Look for date ranges
+      const dates = line.match(dateRegex);
+      if (dates) {
+        if (Object.keys(currentExperience).length > 0) {
+          experience.push(currentExperience);
+          currentExperience = {};
+        }
+        currentExperience.startDate = dates[1];
+        currentExperience.endDate = dates[2];
+        continue;
+      }
+
+      // If line contains no dates and we don't have a company name yet, it might be the company
+      if (!currentExperience.company && line.length < 100) {
+        currentExperience.company = line;
+      }
+      // If we have a company but no position, this might be the position
+      else if (currentExperience.company && !currentExperience.position && line.length < 100) {
+        currentExperience.position = line;
+      }
+      // Otherwise, add to description
+      else if (currentExperience.company) {
+        if (!currentExperience.description) {
+          currentExperience.description = [];
+        }
+        if (line.length > 0) {
+          currentExperience.description.push(line);
+        }
+      }
+    }
+  }
+
+  if (Object.keys(currentExperience).length > 0) {
+    experience.push(currentExperience);
+  }
+
+  return experience;
+};
+
+// Main parser function
+const parseResume = async (buffer) => {
+  try {
+    const pdfData = await pdfParse(buffer);
+    const content = pdfData.text;
+
+    return {
+      personalInfo: extractPersonalInfo(content),
+      education: extractEducation(content),
+      experience: extractExperience(content),
+      skills: extractSkills(content)
+    };
+  } catch (error) {
+    throw new Error(`Error parsing resume: ${error.message}`);
+  }
+};
+
+// Update your route to use the new parser
+app.post('/resume/upload', verifyToken, upload.single('resume'), async (req, res) => {
+  try {
+    if (!req.file) {
+      return res.status(400).json({ message: 'No file uploaded' });
+    }
+
+    if (req.file.mimetype === 'application/pdf') {
+      const extractedInfo = await parseResume(req.file.buffer);
+
+      // Save to database
+      const resume = new ResumeModel({
+        studentId: req.user.id,
+        ...extractedInfo,
+        originalResume: {
+          fileName: req.file.originalname,
+          uploadDate: new Date()
+        },
+        isUploaded: true
+      });
+
+      await resume.save();
+
+      res.json({
+        message: 'Resume uploaded and parsed successfully',
+        extractedInfo,
+        resumeId: resume._id
+      });
+    } else {
+      return res.status(400).json({ message: 'Only PDF files are supported at this time' });
+    }
+  } catch (error) {
+    console.error('Error processing resume:', error);
+    res.status(500).json({ message: 'Error processing resume', error: error.message });
+  }
 });
+  
+  // Create resume from provided information
+  app.post('/resume/create', verifyToken, async (req, res) => {
+    try {
+      const { personalInfo, education, experience, skills } = req.body;
+  
+      // Validate required fields
+      if (!personalInfo || !personalInfo.fullName || !personalInfo.email) {
+        return res.status(400).json({ message: 'Personal information is required' });
+      }
+  
+      const resume = new ResumeModel({
+        studentId: req.user.id,
+        personalInfo,
+        education,
+        experience,
+        skills,
+        isUploaded: false
+      });
+  
+      await resume.save();
+  
+      res.json({
+        message: 'Resume created successfully',
+        resumeId: resume._id
+      });
+    } catch (error) {
+      console.error('Error creating resume:', error);
+      res.status(500).json({ message: 'Error creating resume', error: error.message });
+    }
+  });
+  
+  // Get resume by ID
+  app.get('/resume/:id', verifyToken, async (req, res) => {
+    try {
+      const resume = await ResumeModel.findOne({
+        _id: req.params.id,
+        studentId: req.user.id
+      });
+  
+      if (!resume) {
+        return res.status(404).json({ message: 'Resume not found' });
+      }
+  
+      res.json(resume);
+    } catch (error) {
+      console.error('Error fetching resume:', error);
+      res.status(500).json({ message: 'Error fetching resume', error: error.message });
+    }
+  });
+  
+  // Update resume
+  app.put('/resume/:id', verifyToken, async (req, res) => {
+    try {
+      const { personalInfo, education, experience, skills } = req.body;
+      
+      const resume = await ResumeModel.findOneAndUpdate(
+        { _id: req.params.id, studentId: req.user.id },
+        {
+          personalInfo,
+          education,
+          experience,
+          skills,
+          updatedAt: new Date()
+        },
+        { new: true }
+      );
+  
+      if (!resume) {
+        return res.status(404).json({ message: 'Resume not found' });
+      }
+  
+      res.json({
+        message: 'Resume updated successfully',
+        resume
+      });
+    } catch (error) {
+      console.error('Error updating resume:', error);
+      res.status(500).json({ message: 'Error updating resume', error: error.message });
+    }
+})
+
+// Add this endpoint in your index.js
+// Add this near your other student-related routes
+app.get("/api/student/profile", verifyToken, async (req, res) => {
+    try {
+      const studentId = req.user.id;
+      console.log("Fetching profile for student:", studentId);
+  
+      const student = await StudentModel.findById(studentId)
+        .select('-password')
+        .populate({
+          path: 'university',
+          select: 'name'  // Explicitly select the name field
+        });
+  
+      if (!student) {
+        return res.status(404).json({ message: "Student not found" });
+      }
+  
+      // Transform the response to ensure university is properly formatted
+      const formattedStudent = {
+        ...student.toObject(),
+        university: student.university ? student.university.name : null
+      };
+  
+      console.log("Found student:", formattedStudent);
+      res.json(formattedStudent);
+    } catch (error) {
+      console.error("Error fetching student profile:", error);
+      res.status(500).json({ message: "Error fetching profile", error: error.message });
+    }
+  });
+
+  app.put("/api/student/profile", verifyToken, async (req, res) => {
+    try {
+      const studentId = req.user.id;
+      const updates = { ...req.body };
+  
+      // If university name is provided, look up the university ID
+      if (updates.university) {
+        // First, try to find the university by name
+        const university = await UniversityModel.findOne({ name: updates.university });
+        
+        if (!university) {
+          return res.status(400).json({ 
+            message: "University not found. Please provide a valid university name." 
+          });
+        }
+        
+        // Replace the university name with the university ObjectId
+        updates.university = university._id;
+      }
+  
+      // Handle password update if needed
+      if (updates.password) {
+        const salt = await bcrypt.genSalt(10);
+        updates.password = await bcrypt.hash(updates.password, salt);
+      }
+  
+      const student = await StudentModel.findByIdAndUpdate(
+        studentId,
+        { $set: updates },
+        { new: true }
+      )
+        .select('-password')
+        .populate({
+          path: 'university',
+          select: 'name'
+        });
+  
+      if (!student) {
+        return res.status(404).json({ message: "Student not found" });
+      }
+  
+      // Format the response
+      const formattedStudent = {
+        ...student.toObject(),
+        university: student.university ? student.university.name : null
+      };
+  
+      res.json({
+        message: "Profile updated successfully",
+        student: formattedStudent
+      });
+    } catch (error) {
+      console.error("Error updating student profile:", error);
+      res.status(500).json({ message: "Error updating profile", error: error.message });
+    }
+  });
+
+
+
+
+app.listen(PORT, () => {
+console.log(`Server is running on ${PORT}.`);
+});
+
