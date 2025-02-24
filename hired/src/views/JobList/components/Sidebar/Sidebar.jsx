@@ -1,10 +1,17 @@
 import React from "react";
-import { NavLink } from "react-router-dom";
+import { NavLink, useNavigate } from "react-router-dom";
 import { FaPlus, FaList } from "react-icons/fa";
 import { IoLogOut } from "react-icons/io5";
 import whiteLogo from "../../../../assets/white_logo.png";
 
 const Sidebar = () => {
+  const handleLogout = (navigate) => {
+    localStorage.removeItem("authToken"); // Remove token
+    navigate("/"); // Redirect to home or login page
+  };
+
+  const navigate = useNavigate();
+
     return (
       <div className="sidebar">
         <div className="logo-container">
@@ -34,7 +41,7 @@ const Sidebar = () => {
             </NavLink>
           </li>
             <li>
-              <NavLink to="/" className={({ isActive }) => (isActive ? "active" : "")}>
+              <NavLink to="/" className={({ isActive }) => (isActive ? "active" : "")} onClick={() => handleLogout(navigate)}>
                 <IoLogOut /> LogOut
               </NavLink>
             </li>
