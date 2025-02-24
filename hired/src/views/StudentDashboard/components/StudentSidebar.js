@@ -29,6 +29,9 @@ const StudentSidebar = () => {
             case "/profile":
                 document.title = "Student Profile";
                 break;
+            case "/create-resume":
+                document.title = "Create Resume";
+                break;
             default:
                 document.title = "Student Portal";
         }
@@ -73,7 +76,7 @@ const StudentSidebar = () => {
                     </li>
 
                     <li>
-                    <Link to="/">
+                    <Link to="/ats-score">
                         <Button className="w-100" style={getButtonStyle("/ats-score")}> 
                             <span className="icon"><MdCreditScore /></span>ATS Score
                             {/* <span className="arrow"> <FaAngleRight /></span> */}

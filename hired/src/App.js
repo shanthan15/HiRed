@@ -1,5 +1,11 @@
 import React, { useState, useEffect } from "react";
-import { Routes, Route, BrowserRouter, useLocation, Navigate } from "react-router-dom";
+import {
+  Routes,
+  Route,
+  BrowserRouter,
+  useLocation,
+  Navigate,
+} from "react-router-dom";
 import Sidebar from "./views/JobList/components/Sidebar/Sidebar";
 import CreateJob from "./views/CreateJob/CreateJob";
 import JobList from "./views/JobList/JobList";
@@ -16,29 +22,34 @@ import Student_ResetPassword from "./views/Student_ResetPassword";
 import CompanyDashboard from "./views/CompanyDashboard";
 import StudentDashboard from "./views/StudentDashboard/StudentDashboard";
 import GenerateResume from "./views/StudentDashboard/GenerateResume";
+import LinkedInput from "./views/StudentDashboard/LinkedInput";
 import Profile from "./views/StudentDashboard/ProfilePage";
+import ATSResume from "./views/StudentDashboard/ATSResumeChecker";
 import ApplyJob from "./views/StudentDashboard/components/ApplyJob";
 import AppliedJobs from "./views/StudentDashboard/components/AppliedJobs";
 
 const App = () => {
-
   // Protected Route Component
   const ProtectedRoute = ({ children }) => {
     const urlParams = new URLSearchParams(window.location.search);
-        const urlToken = urlParams.get('token')
-        console.log(urlToken);
+    const urlToken = urlParams.get("token");
+    console.log(urlToken);
 
-        // Get the token from the URL query parameters
-        if(urlToken){
-            localStorage.setItem('authToken', urlToken);
+    // Get the token from the URL query parameters
+    if (urlToken) {
+      localStorage.setItem("authToken", urlToken);
 
-            // Remove the token from the URL (to clean up the URL)
-            urlParams.delete('token'); // Delete the 'token' parameter
-            window.history.replaceState({}, document.title, window.location.pathname + urlParams.toString());
-        }
+      // Remove the token from the URL (to clean up the URL)
+      urlParams.delete("token"); // Delete the 'token' parameter
+      window.history.replaceState(
+        {},
+        document.title,
+        window.location.pathname + urlParams.toString()
+      );
+    }
 
     const token = localStorage.getItem("authToken");
-    
+
     if (!token) {
       // Redirect to login if no token is found
       return <Navigate to="/" />;
@@ -47,49 +58,75 @@ const App = () => {
     return children;
   };
 
+  const StudentProtectedRoute = ({ children }) => {
+    const urlParams = new URLSearchParams(window.location.search);
+    const urlToken = urlParams.get("token");
+    console.log(urlToken);
+
+    // Get the token from the URL query parameters
+    if (urlToken) {
+      localStorage.setItem("authToken", urlToken);
+
+      // Remove the token from the URL (to clean up the URL)
+      urlParams.delete("token"); // Delete the 'token' parameter
+      window.history.replaceState(
+        {},
+        document.title,
+        window.location.pathname + urlParams.toString()
+      );
+    }
+
+    const token = localStorage.getItem("studentAuthToken");
+
+    if (!token) {
+      // Redirect to login if no token is found
+      return <Navigate to="/login" />;
+    }
+
+    return children;
+  };
+
   const [jobs, setJobs] = useState([
-    { 
-      id: 1, 
-      title: "Software Engineer", 
+    {
+      id: 1,
+      title: "Software Engineer",
       company: "Google",
       skills: "React, Node.js, TypeScript",
       description: "We are looking for a software engineer to join our team...",
       location: "Mountain View, CA",
-      salary: "120,000 - 180,000"
+      salary: "120,000 - 180,000",
     },
-    { 
-      id: 2, 
-      title: "Product Manager", 
+    {
+      id: 2,
+      title: "Product Manager",
       company: "Apple",
       skills: "Product Strategy, Agile, User Research",
       description: "Experienced product manager needed for our team...",
       location: "Cupertino, CA",
-      salary: "120,000 - 180,000"
+      salary: "120,000 - 180,000",
     },
-    { 
-      id: 3, 
-      title: "Data Scientist", 
+    {
+      id: 3,
+      title: "Data Scientist",
       company: "Microsoft",
       skills: "Python, Machine Learning, SQL",
       description: "Join our data science team to work on exciting projects...",
       location: "Redmond, WA",
-      salary: "120,000 - 180,000"
-    }
+      salary: "120,000 - 180,000",
+    },
   ]);
 
   // Layout component for dashboard pages
   const DashboardLayout = ({ children }) => (
     <div className="app-container">
       <Sidebar />
-      <main className="dashboard-content">
-        {children}
-      </main>
+      <main className="dashboard-content">{children}</main>
     </div>
   );
 
   const AppContent = () => {
     const location = useLocation(); // Now inside BrowserRouter context
-  
+
     useEffect(() => {
       switch (location.pathname) {
         case "/":
@@ -119,51 +156,106 @@ const App = () => {
         default:
           document.title = "Student Portal";
       }
-    }, [location.pathname]);}
+    }, [location.pathname]);
+  };
 
   return (
     <BrowserRouter>
-     <AppContent />
-       <Routes>
+      <AppContent />
+      <Routes>
         {/* Auth Routes - these should have the login page styling */}
         <Route path="/" element={<Univloginsignup />} />
         <Route path="/resetpassword" element={<Resetpassword />} />
 
         {/* student routes  */}
-        <Route path="/student-dashboard" element={<StudentDashboard />} /> 
 
-        <Route path="/apply-job" element={<ApplyJob />} /> 
+        <Route
+          path="/student-dashboard"
+          element={
+            <StudentProtectedRoute>
+              <StudentDashboard />
+            </StudentProtectedRoute>
+          }
+        />
 
-        <Route path="/applied-jobs" element={<AppliedJobs />} />
+        <Route
+          path="/apply-job"
+          element={
+            <StudentProtectedRoute>
+              <ApplyJob />
+            </StudentProtectedRoute>
+          }
+        />
 
-        <Route path="/create-resume" element={<GenerateResume />} /> 
+        <Route
+          path="/applied-jobs"
+          element={
+            <StudentProtectedRoute>
+              <AppliedJobs />
+            </StudentProtectedRoute>
+          }
+        />
 
-        <Route path="/profile" element={<Profile />} />
-        
+        <Route
+          path="/create-resume"
+          element={
+            <StudentProtectedRoute>
+              <LinkedInput />
+            </StudentProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/create-manual-resume"
+          element={
+            <StudentProtectedRoute>
+              <GenerateResume />
+            </StudentProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/profile"
+          element={
+            <StudentProtectedRoute>
+              <Profile />
+            </StudentProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/ats-score"
+          element={
+            <StudentProtectedRoute>
+              <ATSResume />
+            </StudentProtectedRoute>
+          }
+        />
+
         {/* Dashboard Routes - these should have the dashboard styling */}
-        <Route 
-          path="/dashboard" 
+        <Route
+          path="/dashboard"
           element={
             <ProtectedRoute>
-            <DashboardLayout>
-              <CreateJob setJobs={setJobs} />
-            </DashboardLayout>
+              <DashboardLayout>
+                <CreateJob setJobs={setJobs} />
+              </DashboardLayout>
             </ProtectedRoute>
-          } 
+          }
         />
-        <Route 
-          path="/job-list" 
+        <Route
+          path="/job-list"
           element={
             <DashboardLayout>
               <JobList jobs={jobs} setJobs={setJobs} />
             </DashboardLayout>
-          } 
+          }
         />
-      
-      <Route path="/company/" element={<CompanyDashboard />} />
-        <Route path="/signup" element={<Student_Signup />} /> 
-        <Route path="/login" element={<Student_Login />} /> 
-        <Route path="/forget-password" element={<Student_ForgetPassword />} /> 
+
+        <Route path="/company/" element={<CompanyDashboard />} />
+        <Route path="/signup" element={<Student_Signup />} />
+        <Route path="/login" element={<Student_Login />} />
+        <Route path="/forget-password" element={<Student_ForgetPassword />} />
         <Route path="/reset-password" element={<Student_ResetPassword />} />
       </Routes>
     </BrowserRouter>

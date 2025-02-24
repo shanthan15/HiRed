@@ -2,12 +2,17 @@ import React from "react";
 import { NavLink } from "react-router-dom";
 import { FaPlus, FaList } from "react-icons/fa";
 import { IoLogOut } from "react-icons/io5";
+import whiteLogo from "../../../../assets/white_logo.png";
 
-// In Sidebar.js
 const Sidebar = () => {
     return (
       <div className="sidebar">
-        <h2>Dashboard</h2>
+        <div className="logo-container">
+          <div className="logo-text-wrapper">
+            <img src={whiteLogo} alt="Dashboard Logo" className="dashboard-logo" />
+            <span className="logo-text">Hired</span>
+          </div>
+        </div>
         <nav>
           <ul>
             <li>
@@ -21,14 +26,23 @@ const Sidebar = () => {
               </NavLink>
             </li>
             <li>
-              <NavLink to="/job-list" className={({ isActive }) => (isActive ? "active" : "")}>
+            <NavLink
+              to="/company"
+              className={({ isActive }) => (isActive ? "active" : "")}
+            >
+              <FaList /> Company Dashboard
+            </NavLink>
+          </li>
+            <li>
+              <NavLink to="/" className={({ isActive }) => (isActive ? "active" : "")}>
                 <IoLogOut /> LogOut
               </NavLink>
             </li>
-          </ul>
-        </nav>
-      </div>
-    );
-  };
+
+        </ul>
+      </nav>
+    </div>
+  );
+};
 
 export default Sidebar;

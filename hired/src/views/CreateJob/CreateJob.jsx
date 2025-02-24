@@ -5,6 +5,7 @@ import axios from 'axios';
 import { jwtDecode } from "jwt-decode";
 
 const CreateJob = ({ setJobs }) => {
+    const BACK_END_URI = process.env.REACT_APP_BACK_END_API_URL;
     const [jobData, setJobData] = useState({
         title: "",
         company: "",
@@ -79,7 +80,7 @@ const CreateJob = ({ setJobs }) => {
             const decoded = jwtDecode(token);
             console.log("Decoded Token:", decoded);
 
-            const response = await axios.post('http://localhost:3001/createjobs', payload, {
+            const response = await axios.post(`${BACK_END_URI}/createjobs`, jobData, {
                 headers: {
                     'Content-Type': 'application/json',
                     'Authorization': `Bearer ${token}`

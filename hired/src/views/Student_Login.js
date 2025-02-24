@@ -5,6 +5,7 @@ import axios from "axios";
 import Alert from "../components/Alert"; // Import the Alert component
 
 const StudentLogin = () => {
+  const BACK_END_URI = process.env.REACT_APP_BACK_END_API_URL
   const navigate = useNavigate();
   const [formData, setFormData] = useState({
     email: "",
@@ -37,15 +38,17 @@ const StudentLogin = () => {
 
   const authenticateUser = async (email, password) => {
     try {
-      const response = await axios.post("http://localhost:3001/student-login", {
+      const response = await axios.post(`${BACK_END_URI}/student-login`, {
         email,
         password,
       });
 
-      if (response.data.success) {
-        console.log("Login Successful:", response.data);
-        localStorage.setItem("token", response.data.token); // Store the token here
+      console.log("Response Data:", response.data);
+      if (response.data.token) {
+        console.log(response.data.token);
+        localStorage.setItem("studentAuthToken", response.data.token);
         navigate("/student-dashboard");
+        return { success: true, data: response.data };
       } else {
         return { success: false, message: response.data.message };
       }
@@ -88,15 +91,14 @@ const StudentLogin = () => {
       formData.password
     );
     if (authResult.success) {
-      console.log("Login Successful:", authResult.data);
-      navigate("/dashboard");
       if (authResult.data.token) {
-        localStorage.setItem("token", authResult.data.token);
+        console.log(authResult.data.token);
+        localStorage.setItem("studentAuthToken", authResult.data.token);
+        setAlertType("success");
+        setAlertMessage("Login Successful");
+        setShowAlert(true);
+        navigate("/student-dashboard");
       }
-      setAlertType("success");
-      setAlertMessage("Login Successful");
-      setShowAlert(true);
-      setTimeout(() => navigate("/dashboard"), 2000);
     } else {
       setAuthError(authResult.message);
       setAlertType("error");
@@ -161,7 +163,7 @@ const StudentLogin = () => {
       </form>
       <div className={styles["google-login"]}>
         <a
-          href="http://localhost:3001/student/auth/google"
+          href={`${BACK_END_URI}/student/auth/google`}
           className={styles["common-button"]}
           disabled={isLoading}
         >

@@ -3,6 +3,7 @@ import { useNavigate, useSearchParams } from "react-router-dom";
 import axios from "axios";
 
 const Resetpassword = () => {
+    const BACK_END_URI = process.env.REACT_APP_BACK_END_API_URL
     const navigate = useNavigate();
     const [newPassword, setNewPassword] = useState("");
     const [confirmPassword, setConfirmPassword] = useState("");
@@ -41,7 +42,7 @@ const Resetpassword = () => {
             return;
         }
 
-        axios.post("http://localhost:3001/resetpassword", {token, newPassword})
+        axios.post(`${BACK_END_URI}/resetpassword`, {token, newPassword})
         .then((result) => console.log(result))
         .catch((error) => console.log(error));
         // Add your password reset logic here
