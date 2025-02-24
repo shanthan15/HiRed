@@ -45,9 +45,7 @@ export default function ResumeScanner() {
       };
       reader.readAsText(file);
       setReport("Your resume is fairly optimized but can be improved by enhancing keyword density and readability.");
-    }, 2000);} catch (error) {
-      console.error("Error analyzing resume:", error);
-    }
+    }, 2000);
   };
 
   return (
