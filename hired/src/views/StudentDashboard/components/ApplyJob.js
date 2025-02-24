@@ -2,43 +2,65 @@ import React, { useState, useRef } from 'react';
 import StudentSidebar from './StudentSidebar';
 import Button from '@mui/material/Button';
 import { IoDocumentAttachSharp, IoDocumentAttachOutline } from 'react-icons/io5';
-import { useNavigate } from 'react-router-dom';  // For navigation
+import { useNavigate } from 'react-router-dom';
 import Header from './Header';
 import Dialog from '@mui/material/Dialog';
 import DialogActions from '@mui/material/DialogActions';
 import DialogContent from '@mui/material/DialogContent';
 import DialogTitle from '@mui/material/DialogTitle';
+import axios from 'axios';
 
 const ResumeUpload = () => {
   const [fileName, setFileName] = useState('');
-  const [openDialog, setOpenDialog] = useState(false); // State to handle dialog visibility
-  const fileInputRef = useRef(null); // Reference for the file input
-  const navigate = useNavigate(); // To navigate to the other page
+  const [previewData, setPreviewData] = useState(null);
+  const [openDialog, setOpenDialog] = useState(false);
+  const [openPreviewDialog, setOpenPreviewDialog] = useState(false);
+  const fileInputRef = useRef(null);
+  const navigate = useNavigate();
 
   const handleFileUpload = () => {
-    fileInputRef.current.click(); // Trigger file input click when button is clicked
+    fileInputRef.current.click();
   };
 
-  const handleFileChange = (e) => {
+  const handleFileChange = async (e) => {
     const file = e.target.files[0];
     if (file) {
-      setFileName(file.name); // Set the file name in state
+      setFileName(file.name);
+      const formData = new FormData();
+      formData.append('resume', file);
+
+      try {
+        const token = localStorage.getItem('token');
+        const response = await axios.post('http://localhost:3001/resume/upload', formData, {
+          headers: {
+            'Content-Type': 'multipart/form-data',
+            'Authorization': `Bearer ${token}`
+          }
+        });
+        setPreviewData(response.data);
+      } catch (error) {
+        console.error('Error uploading resume:', error);
+      }
     }
   };
 
   const handleApplyClick = () => {
     if (fileName) {
-      // Show the popup dialog on applying with the resume
       setOpenDialog(true);
-
-      // Optionally, you can navigate to the job apply page after a delay or interaction
-      // navigate('/student-dashboard', { state: { resume: fileName } });
     }
   };
 
   const handleCloseDialog = () => {
-    setOpenDialog(false); // Close the dialog
-    navigate('/student-dashboard', { state: { resume: fileName } }); // Navigate to job apply page
+    setOpenDialog(false);
+    navigate('/student-dashboard', { state: { resume: fileName } });
+  };
+
+  const handleOpenPreview = () => {
+    setOpenPreviewDialog(true);
+  };
+
+  const handleClosePreview = () => {
+    setOpenPreviewDialog(false);
   };
 
   return (
@@ -54,57 +76,143 @@ const ResumeUpload = () => {
         <div className="right-content-header-2">
           <div className="container">
             <div className="row job-listing-row">
-              <div className="col-md-2 col-12 col-sm-12 col-lg-2"></div>
-              <div className="col-md-8 col-12 col-sm-12 col-lg-8 resume-btns">
-                <Button className="button1" data-aos="zoom-in" onClick={() => navigate('/create-resume')}>
-                  <IoDocumentAttachOutline className="resume-icon" />
-                  Create new Resume
-                </Button>
+              <div className="col-md-2"></div>
+              <div className="col-md-8">
+                <div className="resume-btns d-flex justify-content-center gap-4 mb-4">
+                  <div className="text-center">
+                    <Button 
+                      className="button1 p-4 d-flex flex-column align-items-center" 
+                      onClick={() => navigate('/create-resume')}
+                      style={{ width: '200px', height: '200px' }}
+                    >
+                      <IoDocumentAttachOutline className="resume-icon mb-2" style={{ fontSize: '48px' }} />
+                      <span>CREATE NEW RESUME</span>
+                    </Button>
+                  </div>
 
-                <Button className="button2" onClick={handleFileUpload} data-aos="zoom-in">
-                  <IoDocumentAttachSharp className="resume-icon" />
-                  <span>Upload Resume</span>
-                </Button>
+                  <div className="text-center">
+                    <Button 
+                      className="button2 p-4 d-flex flex-column align-items-center" 
+                      onClick={handleFileUpload}
+                      style={{ width: '200px', height: '200px', backgroundColor: '#87CEEB' }}
+                    >
+                      <IoDocumentAttachSharp className="resume-icon mb-2" style={{ fontSize: '48px' }} />
+                      <span>UPLOAD RESUME</span>
+                    </Button>
+                  </div>
 
-                {/* Hidden file input */}
-                <input
-                  ref={fileInputRef}
-                  type="file"
-                  style={{ display: 'none' }}
-                  accept=".pdf,.doc,.docx"
-                  onChange={handleFileChange}
-                />
+                  <input
+                    ref={fileInputRef}
+                    type="file"
+                    style={{ display: 'none' }}
+                    accept=".pdf,.doc,.docx"
+                    onChange={handleFileChange}
+                  />
+                </div>
 
-                <div className="resume-info">
-                  {/* Show the file name if a file is uploaded */}
-                  {fileName && (
-                    <div>
-                      <p>Uploaded Resume: {fileName}</p>
-                    </div>
-                  )}
-
-                  {/* Apply with Resume button, displayed below Upload Resume */}
-                  {fileName && (
-                    <div style={{ marginTop: '20px' }}> {/* Adds space between the buttons */}
-                      <Button
-                        onClick={handleApplyClick}
-                        className="apply-btn file-name"
-                        variant="contained"
-                        fullWidth
+                {fileName && (
+                  <div className="d-flex flex-column align-items-center mt-4">
+                    <div className="d-flex gap-2 mb-3">
+                      <Button 
+                        onClick={handleOpenPreview}
+                        variant="outlined"
+                        style={{ borderColor: '#87CEEB', color: '#87CEEB' }}
                       >
-                        Apply with Resume
+                        PREVIEW RESUME
+                      </Button>
+                      <Button 
+                        onClick={handleApplyClick}
+                        variant="contained"
+                        style={{ backgroundColor: '#4169E1' }}
+                      >
+                        APPLY WITH RESUME
                       </Button>
                     </div>
-                  )}
-                </div>
+                    <p className="text-center mb-0">
+                      Uploaded Resume: {fileName}
+                    </p>
+                  </div>
+                )}
               </div>
-              <div className="col-md-2 col-12 col-sm-12 col-lg-2"></div>
+              <div className="col-md-2"></div>
             </div>
           </div>
         </div>
       </div>
 
-      {/* Thank You Popup */}
+      {/* Preview Dialog */}
+      <Dialog 
+        open={openPreviewDialog} 
+        onClose={handleClosePreview}
+        maxWidth="md"
+        fullWidth
+      >
+        <DialogTitle>
+          Resume Preview
+          <Button 
+            onClick={handleClosePreview}
+            style={{ position: 'absolute', right: '1rem', top: '1rem' }}
+          >
+            ✕
+          </Button>
+        </DialogTitle>
+        <DialogContent>
+          {previewData && previewData.extractedInfo && (
+            <div className="resume-preview py-3">
+              {/* Personal Information */}
+              <div className="mb-4">
+                <h4 className="mb-3">Personal Information</h4>
+                <p><strong>Name:</strong> {previewData.extractedInfo.personalInfo.fullName}</p>
+                <p><strong>Email:</strong> {previewData.extractedInfo.personalInfo.email}</p>
+                <p><strong>Phone:</strong> {previewData.extractedInfo.personalInfo.phone}</p>
+                <p><strong>Location:</strong> {previewData.extractedInfo.personalInfo.location}</p>
+                {previewData.extractedInfo.personalInfo.linkedin && (
+                  <p><strong>LinkedIn:</strong> {previewData.extractedInfo.personalInfo.linkedin}</p>
+                )}
+              </div>
+
+              {/* Education */}
+              {previewData.extractedInfo.education && previewData.extractedInfo.education.length > 0 && (
+                <div className="mb-4">
+                  <h4 className="mb-3">Education</h4>
+                  {previewData.extractedInfo.education.map((edu, index) => (
+                    <div key={index} className="mb-2">
+                      <p>{edu}</p>
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              {/* Experience */}
+              {previewData.extractedInfo.experience && previewData.extractedInfo.experience.length > 0 && (
+                <div className="mb-4">
+                  <h4 className="mb-3">Experience</h4>
+                  {previewData.extractedInfo.experience.map((exp, index) => (
+                    <div key={index} className="mb-2">
+                      <p>{exp}</p>
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              {/* Skills */}
+              {previewData.extractedInfo.skills && previewData.extractedInfo.skills.length > 0 && (
+                <div className="mb-4">
+                  <h4 className="mb-3">Skills</h4>
+                  <p>{previewData.extractedInfo.skills.join(', ')}</p>
+                </div>
+              )}
+
+              {/* Resume ID */}
+              <div className="mt-4 text-muted">
+                <small>Resume ID: {previewData.resumeId}</small>
+              </div>
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
+
+      {/* Apply Confirmation Dialog */}
       <Dialog open={openDialog} onClose={handleCloseDialog}>
         <DialogTitle>Thank You for Applying!</DialogTitle>
         <DialogContent>
