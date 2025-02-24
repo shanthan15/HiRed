@@ -7,6 +7,7 @@ import { useLocation } from 'react-router-dom';
 
 
 const JobList = ({ jobs, setJobs }) => {
+    const BACK_END_URI = process.env.REACT_APP_BACK_END_API_URL
     const [localJobs, setLocalJobs] = useState([]);
     const [selectedJob, setSelectedJob] = useState(null);
     const [isEditing, setIsEditing] = useState(false);
@@ -20,7 +21,7 @@ const JobList = ({ jobs, setJobs }) => {
           try {
               const token = localStorage.getItem("token");
               console.log(localStorage.getItem("token"));
-              const response = await fetch("http://localhost:3001/jobs", {
+              const response = await fetch(`${BACK_END_URI}/jobs`, {
                   headers: {
                       "Authorization": `Bearer ${token}`,
                       "Content-Type": "application/json",
@@ -44,7 +45,7 @@ const JobList = ({ jobs, setJobs }) => {
         try {
             const token = localStorage.getItem("token");
             console.log(token);
-            const response = await fetch(`http://localhost:3001/jobs/${id}`, {
+            const response = await fetch(`${BACK_END_URI}/jobs/${id}`, {
                 method: "DELETE",
                 headers: {
                     Authorization: `Bearer ${token}`,
@@ -63,7 +64,7 @@ const JobList = ({ jobs, setJobs }) => {
     const handleEdit = async (updatedJob) => {
         try {
             const token = localStorage.getItem("token");
-            const response = await fetch(`http://localhost:3001/jobs/${updatedJob._id}`, {
+            const response = await fetch(`${BACK_END_URI}/jobs/${updatedJob._id}`, {
                 method: "PUT",
                 headers: {
                     "Content-Type": "application/json",

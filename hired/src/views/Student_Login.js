@@ -5,6 +5,7 @@ import axios from "axios";
 import Alert from "../components/Alert"; // Import the Alert component
 
 const StudentLogin = () => {
+  const BACK_END_URI = process.env.REACT_APP_BACK_END_API_URL
   const navigate = useNavigate();
   const [formData, setFormData] = useState({
     email: "",
@@ -37,7 +38,7 @@ const StudentLogin = () => {
 
   const authenticateUser = async (email, password) => {
     try {
-      const response = await axios.post("http://localhost:3001/student-login", {
+      const response = await axios.post(`${BACK_END_URI}/student-login`, {
         email,
         password,
       });
@@ -161,7 +162,7 @@ const StudentLogin = () => {
       </form>
       <div className={styles["google-login"]}>
         <a
-          href="http://localhost:3001/student/auth/google"
+          href={`${BACK_END_URI}/student/auth/google`}
           className={styles["common-button"]}
           disabled={isLoading}
         >

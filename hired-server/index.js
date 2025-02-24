@@ -25,6 +25,8 @@ const DBURL = process.env.DBURL;
 const session_secret = process.env.SECRET_KEY;
 const google_client_id = process.env.GOOGLE_CLIENT_ID;
 const google_secret_key = process.env.GOOGLE_CLIENT_SECRET;
+const FRONT_END_APP_URI = process.env.REACT_APP_FRONT_END_API_URL;
+const BACK_END_APP_URI = process.env.REACT_APP_BACK_END_API_URL;
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
@@ -32,7 +34,7 @@ const __dirname = path.dirname(__filename);
 // covert the data to json format
 app.use(express.json());
 app.use(cors({
-    origin: "http://localhost:3000", // Allow frontend domain
+    origin: FRONT_END_APP_URI, // Allow frontend domain
     credentials: true,
     allowedHeaders: ["Content-Type", "Authorization"] // Ensure Authorization is allowed
 }));
@@ -171,7 +173,7 @@ app.get('/auth/google/callback',
       }
       // Generate JWT token
       const token = jwt.sign({ id: req.user._id, email: req.user.email }, process.env.SECRET_KEY, { expiresIn: "1h" });
-      res.redirect(`http://localhost:3001/dashboard?token=${token}`);
+      res.redirect(`${BACK_END_APP_URI}/dashboard?token=${token}`);
   }
 );
 
@@ -185,7 +187,7 @@ app.get('/student/auth/google/callback',
       }
       // Generate JWT token
       const token = jwt.sign({ id: req.user._id, email: req.user.email }, process.env.SECRET_KEY, { expiresIn: "1h" });
-      res.redirect(`http://localhost:3001/dashboard?token=${token}`);
+      res.redirect(`${BACK_END_APP_URI}/dashboard?token=${token}`);
   }
 );
 
@@ -242,7 +244,7 @@ app.post("/forget-password", async (req, res) => {
           from: process.env.EMAIL,
           to: email,
           subject: 'OTP for password reset',
-          text: `You can reset the password at http://localhost:3001/reset-password?token=${token}`
+          text: `You can reset the password at ${BACK_END_APP_URI}/reset-password?token=${token}`
       };
 
       transporter.sendMail(mailOptions, function(error, info){
@@ -314,7 +316,7 @@ app.post("/university-reset-password", async (req, res) => {
           from: process.env.EMAIL,
           to: email,
           subject: 'Link for reset password',
-          text: `You can reset the password at http://localhost:3001/resetpassword?token=${token}`
+          text: `You can reset the password at ${BACK_END_APP_URI}/resetpassword?token=${token}`
       };
 
       transporter.sendMail(mailOptions, function(error, info){

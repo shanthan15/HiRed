@@ -4,6 +4,7 @@ import { FaDownload } from "react-icons/fa";
 
 
 const Profile = () => {
+  const BACK_END_URI = process.env.REACT_APP_BACK_END_API_URL
   const [name, setName] = useState('Retrieve from the database and show here');
   const [email, setEmail] = useState('Retrieve from the database and show here');
   const [password, setPassword] = useState('');
@@ -43,7 +44,7 @@ const Profile = () => {
     };
 
     try {
-      const response = await axios.post('http://localhost:3000/profile', profileData);
+      const response = await axios.post(`${BACK_END_URI}/profile`, profileData);
 
       // Check if the response is successful
       if (response.status === 200) {
@@ -73,7 +74,7 @@ const Profile = () => {
 
   const handleDownloadResume = () => {
     // Replace with actual file URL from your server
-    const resumeUrl = 'http://localhost:3000/download-resume';
+    const resumeUrl = `${BACK_END_URI}/download-resume`;
     const link = document.createElement('a');
     link.href = resumeUrl;
     link.download = 'My_Resume.pdf';

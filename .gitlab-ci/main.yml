@@ -50,7 +50,7 @@ deploy:
     - test
     - sonarqube
   before_script:
-    - apk update && apk add --no-cache openssh-client
+    - apk update && apk add --no-cache openssh-client texlive
     - chmod +x scripts/deploy.sh
   script:
     - scripts/deploy.sh
