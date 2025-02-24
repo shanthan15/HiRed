@@ -1,18 +1,15 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import Button from "@mui/material/Button";
 import Dialog from "@mui/material/Dialog";
 import DialogActions from "@mui/material/DialogActions";
 import DialogContent from "@mui/material/DialogContent";
-import TextField from "@mui/material/TextField";
 import Select from "@mui/material/Select";
 import MenuItem from "@mui/material/MenuItem";
-import DialogTitle from "@mui/material/DialogTitle";
 import { useNavigate } from "react-router-dom";
 
 // Job component to handle individual job listings and popups
 const Job = ({ title, company, location, salary, skills, description }) => {
   const [open, setOpen] = useState(false);
-
   const navigate = useNavigate();
 
   const handleOpen = () => setOpen(true);
@@ -60,39 +57,53 @@ const Job = ({ title, company, location, salary, skills, description }) => {
 };
 
 const JobListing = () => {
-  const jobs = [
-    {
-      title: "Software Engineering",
-      company: "Amazon",
-      location: "San Francisco, USA",
-      salary: 150000,
-      skills: "JavaScript, NodeJS, ReactJS, MongoDB, RESTAPI",
-      description:
-        "AWS Security Operations Centre (SOC) Software Engineering team builds and owns services that automate and power security processes within Amazon. As a SysDev on the SOC Software Engineering team, your role is pivotal in maintaining the robust and innovative solutions of our team. The team works on complex challenges in existing and new system development initiatives, focusing on areas with ambiguity. Your goal is to design and develop software systems that are secure, maintainable, scalable, and extendable and integrate seamlessly with our existing systems. You will develop an understanding of the business impact of your systems and make responsible trade-offs between the short-term operational needs and long-term business objectives.",
-    },
-    {
-      title: "Data Scientist",
-      company: "Netflix",
-      location: "New York, USA",
-      salary: 140000,
-      skills: "JavaScript, NodeJS, ReactJS, MongoDB, RESTAPI",
-      description:
-        "Make an impact with our Technology - Development team as a Technical Lead D365. This diverse team of tech-savvy builders and problem solvers embraces digital transformation, and the possibilities technology brings to the future of our industry. We’re looking for team members who have a strong sense of ownership and drive, and who thrive on delivering high-quality solutions that are redefining the way MNP does business.MNP is proudly Canadian. Providing business strategies and solutions, we are a leading national accounting, tax and business advisory firm in Canada. Entrepreneurial to our core, our talented team members transcend obstacles into opportunities and are successfully transforming mid-market business practices.",
-    },
-    {
-      title: "UI/UX Designer",
-      company: "Apple",
-      location: "Toronto, Canada",
-      salary: 120000,
-      skills: "JavaScript, NodeJS, ReactJS, MongoDB, RESTAPI",
-      description:
-        "The Department of Electrical & Software Engineering within the Schulich School of Engineering is currently seeking a Full-time Temporary Relief Project Administrator for approximately 6 monthsReporting to the Manager, Department Operations, the Project Administrator is responsible for providing accurate information and guidance to faculty.The primary purpose of this position is to assist with the coordination and administration of research accounts for faculty members within the department. This includes the application and award process for new research grants and contracts, supporting new research personnel, processing all research-related transfers, and verification of research accounts. The hours of work are 35 hours per week, Monday to Friday, with normal business hours being from 8:30 a.m. to 4:30 p.m. This position is primarily on campus (minimum 4 days per week) and may be expected to attend events or provide service outside normal working hours.",
-    },
-  ];
-
+  const [jobs, setJobs] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
   const [filterLocation, setFilterLocation] = useState("");
-  const [filterSalary, setFilterSalary] = useState("");
   const [filterSalaryRange, setFilterSalaryRange] = useState("");
+
+  useEffect(() => {
+    const fetchUniversityJobs = async () => {
+      setLoading(true);
+      setError(null);
+
+      try {
+        const token = localStorage.getItem('token');
+        console.log(token);
+        if (!token) {
+          setError("No token found. Please login.");
+          setLoading(false);
+          return;
+        }
+
+        const response = await fetch('http://localhost:3001/student/jobs', {
+          headers: {
+            Authorization: `Bearer ${token}`,
+            "Content-Type": "application/json",
+          },
+        });
+
+        if (!response.ok) {
+          const errorMessage = await response.text(); // Or response.json()
+          setError(`Error fetching jobs: ${response.status} - ${errorMessage}`);
+          setLoading(false);
+          return;
+        }
+
+        const data = await response.json();
+        setJobs(data);
+        setLoading(false);
+
+      } catch (err) {
+        console.error("Error fetching jobs:", err);
+        setError(`Error fetching jobs: ${err.message}`);
+        setLoading(false);
+      }
+    };
+
+    fetchUniversityJobs();
+  }, []);
 
   const uniqueLocations = [...new Set(jobs.map((job) => job.location))];
   const salaryRanges = [
@@ -104,13 +115,20 @@ const JobListing = () => {
   // Filtered job list based on location and salary
   const filteredJobs = jobs.filter((job) => {
     const locationMatch = filterLocation ? job.location === filterLocation : true;
-    const salaryMatch = filterSalary ? job.salary >= parseInt(filterSalary) : true;
     const salaryRangeMatch = filterSalaryRange
       ? job.salary >= salaryRanges.find((range) => range.label === filterSalaryRange).min &&
         job.salary <= salaryRanges.find((range) => range.label === filterSalaryRange).max
       : true;
-    return locationMatch && salaryMatch && salaryRangeMatch;
+    return locationMatch && salaryRangeMatch;
   });
+
+  if (loading) {
+    return <p>Loading jobs...</p>; // Or your existing loading indicator
+  }
+
+  if (error) {
+    return <p>Error: {error}</p>; // Or your existing error display
+  }
 
   return (
     <>
@@ -181,17 +199,22 @@ const JobListing = () => {
         </div>
 
         {/* Render each job */}
-        {filteredJobs.map((job, index) => (
-          <Job
-            key={index}
-            title={job.title}
-            company={job.company}
-            salary={job.salary}
-            location={job.location}
-            skills={job.skills}
-            description={job.description}
-          />
-        ))}
+        {filteredJobs.length === 0 ? (
+            <p>No jobs available for your university right now.</p>
+        ) : (
+            filteredJobs.map((job, index) => (
+              <Job
+                key={index}
+                title={job.title}
+                company={job.company}
+                salary={job.salary}
+                location={job.location}
+                skills={job.skills}
+                description={job.description}
+              />
+            ))
+        )}
+
       </div>
     </>
   );

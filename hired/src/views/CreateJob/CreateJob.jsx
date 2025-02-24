@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { FaSave } from "react-icons/fa";
 import SkillsInput from "./components/SkillsInput";
-import axios from 'axios'; // Import axios
+import axios from 'axios';
 import { jwtDecode } from "jwt-decode";
 
 const CreateJob = ({ setJobs }) => {
@@ -12,8 +12,31 @@ const CreateJob = ({ setJobs }) => {
         skills: "",
         description: "",
         location: "",
-        salary: ""
+        salary: "",
+        universityName: null, // Added to store the university name
     });
+    const [postingForUniversity, setPostingForUniversity] = useState(false);
+    const [universities, setUniversities] = useState([]);
+    const [selectedUniversity, setSelectedUniversity] = useState("");
+    const [alertMessage, setAlertMessage] = useState("");
+    const [alertType, setAlertType] = useState("");
+    const [showAlert, setShowAlert] = useState(false);
+
+    useEffect(() => {
+        const fetchUniversities = async () => {
+            try {
+                const response = await axios.get("http://localhost:3001/universities");
+                setUniversities(response.data);
+            } catch (error) {
+                console.error("Error fetching universities:", error);
+                setAlertType("error");
+                setAlertMessage("Failed to load universities. Please try again.");
+                setShowAlert(true);
+            }
+        };
+
+        fetchUniversities();
+    }, []);
 
     const handleSkillsChange = (skills) => {
         setJobData(prev => ({
@@ -21,18 +44,6 @@ const CreateJob = ({ setJobs }) => {
             skills: skills
         }));
     };
-
-  // const handleSubmit = (e) => {
-  //   e.preventDefault();
-  //   setJobs((prevJobs) => [...prevJobs, { id: Date.now(), ...jobData }]);
-  //   setJobData({
-  //     title: "",
-  //     company: "",
-  //     skills: "",
-  //     description: "",
-  //     location: ""
-  //   });
-  // }
 
     const handleChange = (e) => {
         const { name, value } = e.target;
@@ -42,18 +53,8 @@ const CreateJob = ({ setJobs }) => {
         }));
     };
 
-    // Function to retrieve token from cookies or headers
-    // const getTokenFromCookie = () => {
-    //     const match = document.cookie.match(/(^| )token=([^;]+)/);
-    //     if (match) {
-    //         return match[2]; // Return token value
-    //     }
-    //     return null;
-    // };
-
-    // Function to retrieve token from localStorage
     const getTokenFromLocalStorage = () => {
-      return localStorage.getItem("studentAuthToken");
+        return localStorage.getItem("authToken");
     };
 
     const handleSubmit = async (e) => {
@@ -61,18 +62,21 @@ const CreateJob = ({ setJobs }) => {
         console.log(jobData);
         console.log("Submitting job:", jobData);
 
-       // Retrieve the token from cookies
-       const token = getTokenFromLocalStorage(); // Get token from cookies or headers
-       console.log("Retrieved Token:", token);
-
+        const token = getTokenFromLocalStorage();
         console.log("Retrieved Token:", token);
 
         if (!token) {
             console.error("No token found, access denied.");
-            return; // Token is missing, don't proceed with the API call
+            return;
         }
 
         try {
+          // If posting for a university, include the university name in the jobData
+            const payload = {
+                ...jobData,
+                universityName: postingForUniversity ? selectedUniversity : null,
+            };
+
             const decoded = jwtDecode(token);
             console.log("Decoded Token:", decoded);
 
@@ -91,18 +95,53 @@ const CreateJob = ({ setJobs }) => {
                 skills: "",
                 description: "",
                 location: "",
-                salary:""
+                salary: "",
+                universityName: null // Reset the value
             });
+          setPostingForUniversity(false);
+          setSelectedUniversity(""); // Reset the selected university
         } catch (error) {
             console.error('Error creating job:', error.response ? error.response.data : error.message);
         }
-
     };
 
     return (
         <div>
             <h1 className="text-2xl font-semibold text-gray-900 mb-4">Create Job</h1>
-             <div className="mb-3">
+
+            <div className="mb-3 form-check">
+                <input
+                    type="checkbox"
+                    className="form-check-input"
+                    id="postingForUniversity"
+                    checked={postingForUniversity}
+                    onChange={(e) => setPostingForUniversity(e.target.checked)}
+                />
+                <label className="form-check-label" htmlFor="postingForUniversity">
+                    Posting job for university?
+                </label>
+            </div>
+
+            {postingForUniversity && (
+                <div className="mb-3">
+                    <label className="form-label">Select University:</label>
+                    <select
+                        className="form-control"
+                        value={selectedUniversity}
+                        onChange={(e) => setSelectedUniversity(e.target.value)}
+                        required={postingForUniversity}
+                    >
+                        <option value="">Select a university</option>
+                        {universities.map((university) => (
+                            <option key={university.id} value={university.name}>
+                                {university.name}
+                            </option>
+                        ))}
+                    </select>
+                </div>
+            )}
+
+            <div className="mb-3">
                 <label className="form-label">Title:</label>
                 <input
                     type="text"

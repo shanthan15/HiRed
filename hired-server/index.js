@@ -364,41 +364,41 @@ app.post("/university-reset-password", async (req, res) => {
 });
 
 app.post("/university-signup", async (req, res) => {
-    try {
-        const {name, email, password, universityId} = req.body;
+  try {
+      const {name, email, password, universityId} = req.body;
 
-        const isAlreadyRegistered = await UniversityModel.findOne({ email });
-        if(isAlreadyRegistered){
-            return res.status(400).json({
-                message: "Email already registered!"
-            });
-        }
+      const isAlreadyRegistered = await UniversityModel.findOne({ email });
+      if(isAlreadyRegistered){
+          return res.status(400).json({
+              message: "Email already registered!"
+          });
+      }
 
-        // Hash Password before saving
-        const salt = await bcrypt.genSalt(10);
-        const hashedPassword = await bcrypt.hash(password, salt);
+      // Hash Password before saving
+      const salt = await bcrypt.genSalt(10);
+      const hashedPassword = await bcrypt.hash(password, salt);
 
-        // const university = await UniversityModel.create(req.body);
+      // const university = await UniversityModel.create(req.body);
 
-        const university = new UniversityModel({name, email, password: hashedPassword , university:universityId});
-        await university.save();
+      const university = new UniversityModel({name, email, password: hashedPassword , university:universityId});
+      await university.save();
 
-        // Generate JWT token for the newly registered university
-        const token = jwt.sign(
-            { id: university._id, email: university.email },
-            process.env.SECRET_KEY, // Ensure SECRET_KEY is set in your .env file
-            { expiresIn: "1h" }
-        );
+      // Generate JWT token for the newly registered university
+      const token = jwt.sign(
+          { id: university._id, email: university.email },
+          process.env.SECRET_KEY, // Ensure SECRET_KEY is set in your .env file
+          { expiresIn: "1h" }
+      );
 
-        res.json({ 
-            message: "University registered successfully!", 
-            university, 
-            token 
-        });
-    } catch (err) {
-        console.error(err);
-        res.status(500).json({ message: "Error signing up", error: err.message });
-    }
+      res.json({ 
+          message: "University registered successfully!", 
+          university, 
+          token 
+      });
+  } catch (err) {
+      console.error(err);
+      res.status(500).json({ message: "Error signing up", error: err.message });
+  }
 });
 
 // University Login (Verify password using bcrypt)
@@ -450,10 +450,27 @@ app.post("/student-signup", async (req, res) => {
         message: "Email already registered!",
       });
     }
+
+    // Find the university by ID (using universityId)
+    const university = await UniversityModel.findById(universityId);
+    console.log("Found university:", university);
+
+    if (!university) {
+      return res.status(400).json({
+        message: "University not found!",
+      });
+    }
+
     const salt = await bcrypt.genSalt(10);
     const hashedPassword = await bcrypt.hash(password, salt);
 
-    const student = new StudentModel({ name, email, password: hashedPassword, university: universityId});
+    const student = new StudentModel({
+      name,
+      email,
+      password: hashedPassword,
+      university: university._id, // Referencing the _id from database now
+    });
+
     await student.save();
 
     const token = jwt.sign(
@@ -477,9 +494,9 @@ app.post("/student-signup", async (req, res) => {
     res.status(
       500,
       json({
-        message: "Error signing up",
-        error: err.message,
-      })
+      message: "Error signing up",
+      error: err.message,
+    })
     );
   }
 });
@@ -561,10 +578,44 @@ app.get("/jobs/:id", verifyToken, async (req, res) => {
 // POST a new job (Protected Route)
 app.post("/createjobs", verifyToken, async (req, res) => {
   try {
-    // console.log();
-    const newJob = new JobModel(req.body);
-    console.log(newJob);
+    const { universityName, ...jobDetails } = req.body;
+
+    let universityId = null;
+
+    if (universityName) {
+      const university = await UniversityModel.findOne({ name: universityName });
+
+      if (!university) {
+        return res.status(400).json({ message: "University not found!" });
+      }
+
+      universityId = university._id;
+    }
+
+    const newJob = new JobModel({
+      ...jobDetails,
+      university: universityId,
+    });
+
     const savedJob = await newJob.save();
+
+    // //  --- START:  Notification Logic ---
+    // if (universityId) {
+    //   // Find all students associated with this university
+    //   const students = await StudentModel.find({ university: universityId });
+
+    //   // Create notifications for each student
+    //   for (const student of students) {
+    //     const notificationModel = new NotificationModel({
+    //       user: student._id,
+    //       message: `New job listing posted by your university: ${jobDetails.title}`, // Customize the message
+    //       job: savedJob._id  // Optional: Link to the job
+    //     });
+    //     await notificationModel.save();
+    //   }
+    // }
+    // //  --- END: Notification Logic ---
+
     res
       .status(201)
       .json({ message: "Job created successfully", job: savedJob });
@@ -573,6 +624,21 @@ app.post("/createjobs", verifyToken, async (req, res) => {
     res.status(400).json({ message: "Error creating job", error: err.message });
   }
 });
+
+// app.get("/notifications", verifyToken, async (req, res) => {
+//   try {
+//     const userId = req.user.id; // Get the user's ID from the token
+//     const notifications = await NotificationModel.find({ user: userId, read: false })
+//       .sort({ createdAt: -1 }) 
+//       .limit(10)  
+//       .populate('job');
+
+//     res.json(notifications);
+//   } catch (err) {
+//     console.error("Error fetching notifications:", err);
+//     res.status(500).json({ message: "Failed to fetch notifications", error: err.message });
+//   }
+// });
 
 // PUT (Update) a job (Protected Route)
 app.put("/jobs/:id", verifyToken, async (req, res) => {
@@ -610,6 +676,7 @@ app.delete("/jobs/:id", verifyToken, async (req, res) => {
 app.get("/student/jobs", verifyToken, async (req, res) => {
   try {
     const studentId = req.user.id; // Assuming your auth middleware puts the student ID in req.user
+    res.setHeader('Content-Type', 'application/json');
     console.log(studentId)
     const student = await StudentModel.findById(studentId).populate(
       "university"
@@ -643,20 +710,6 @@ app.get("/student/jobs", verifyToken, async (req, res) => {
   }
 });
 
-//   app.get("/applications", verifyToken, async (req, res) => {
-//     try {
-//         const studentId = req.user.id;
-
-//         const applications = await ApplicationModel.find({ student: studentId })
-//             .populate('job', 'title company') // Populate job details
-//             .populate('resume', 'filename'); // Populate resume details
-
-//         res.json(applications);
-//     } catch (err) {
-//         console.error(err);
-//         res.status(500).json({ message: "Error fetching applications", error: err.message });
-//     }
-// });
 
 // Logout
 app.get("/logout", (req, res) => {

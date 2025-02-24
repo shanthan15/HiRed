@@ -43,7 +43,7 @@ const JobList = ({ jobs, setJobs }) => {
   
     const handleDelete = async (id) => {
         try {
-            const token = localStorage.getItem("token");
+            const token = localStorage.getItem("authToken");
             console.log(token);
             const response = await fetch(`${BACK_END_URI}/jobs/${id}`, {
                 method: "DELETE",
