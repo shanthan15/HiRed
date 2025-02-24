@@ -19,8 +19,8 @@ const JobList = ({ jobs, setJobs }) => {
     useEffect(() => {
       const fetchJobs = async () => {
           try {
-              const token = localStorage.getItem("token");
-              console.log(localStorage.getItem("token"));
+              const token = localStorage.getItem("studentAuthToken");
+              console.log(localStorage.getItem("studentAuthToken"));
               const response = await fetch(`${BACK_END_URI}/jobs`, {
                   headers: {
                       "Authorization": `Bearer ${token}`,

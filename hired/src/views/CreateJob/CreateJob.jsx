@@ -53,7 +53,7 @@ const CreateJob = ({ setJobs }) => {
 
     // Function to retrieve token from localStorage
     const getTokenFromLocalStorage = () => {
-      return localStorage.getItem("authToken");
+      return localStorage.getItem("studentAuthToken");
     };
 
     const handleSubmit = async (e) => {

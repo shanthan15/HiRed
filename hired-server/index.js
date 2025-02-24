@@ -20,12 +20,13 @@ import { resumeRoutes } from "./routes/resumeRoutes.js";
 dotenv.config();
 
 const app = express();
-const PORT = process.env.PORT;
+const PORT = 3001;
 const DBURL = process.env.DBURL;
 const session_secret = process.env.SECRET_KEY;
 const google_client_id = process.env.GOOGLE_CLIENT_ID;
 const google_secret_key = process.env.GOOGLE_CLIENT_SECRET;
 const FRONT_END_APP_URI = process.env.REACT_APP_FRONT_END_API_URL;
+console.log(FRONT_END_APP_URI)
 const BACK_END_APP_URI = process.env.REACT_APP_BACK_END_API_URL;
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);

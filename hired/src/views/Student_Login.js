@@ -43,8 +43,10 @@ const StudentLogin = () => {
         password,
       });
 
-      if (response.data.success) {
-        localStorage.setItem("authToken", response.data.token);
+      console.log("Response Data:", response.data);
+      if (response.data.token) {
+        console.log(response.data.token);
+        localStorage.setItem("studentAuthToken", response.data.token);
         navigate("/student-dashboard");
         return { success: true, data: response.data };
       } else {
@@ -89,15 +91,14 @@ const StudentLogin = () => {
       formData.password
     );
     if (authResult.success) {
-      console.log("Login Successful:", authResult.data);
-      navigate("/dashboard");
       if (authResult.data.token) {
-        localStorage.setItem("token", authResult.data.token);
+        console.log(authResult.data.token);
+        localStorage.setItem("studentAuthToken", authResult.data.token);
+        setAlertType("success");
+        setAlertMessage("Login Successful");
+        setShowAlert(true);
+        navigate("/student-dashboard");
       }
-      setAlertType("success");
-      setAlertMessage("Login Successful");
-      setShowAlert(true);
-      setTimeout(() => navigate("/dashboard"), 2000);
     } else {
       setAuthError(authResult.message);
       setAlertType("error");
