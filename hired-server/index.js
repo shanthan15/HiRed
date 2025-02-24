@@ -601,18 +601,18 @@ app.post("/createjobs", verifyToken, async (req, res) => {
 
     // //  --- START:  Notification Logic ---
     // if (universityId) {
-    //   // Find all students associated with this university
-    //   const students = await StudentModel.find({ university: universityId });
+      //   // Find all students associated with this university
+      //   const students = await StudentModel.find({ university: universityId });
 
-    //   // Create notifications for each student
-    //   for (const student of students) {
-    //     const notificationModel = new NotificationModel({
-    //       user: student._id,
-    //       message: `New job listing posted by your university: ${jobDetails.title}`, // Customize the message
-    //       job: savedJob._id  // Optional: Link to the job
-    //     });
-    //     await notificationModel.save();
-    //   }
+      //   // Create notifications for each student
+      //   for (const student of students) {
+        //     const notificationModel = new NotificationModel({
+          //       user: student._id,
+          //       message: `New job listing posted by your university: ${jobDetails.title}`, // Customize the message
+          //       job: savedJob._id  // Optional: Link to the job
+        //     });
+        //     await notificationModel.save();
+  //   }
     // }
     // //  --- END: Notification Logic ---
 
@@ -626,18 +626,18 @@ app.post("/createjobs", verifyToken, async (req, res) => {
 });
 
 // app.get("/notifications", verifyToken, async (req, res) => {
-//   try {
-//     const userId = req.user.id; // Get the user's ID from the token
-//     const notifications = await NotificationModel.find({ user: userId, read: false })
-//       .sort({ createdAt: -1 }) 
-//       .limit(10)  
-//       .populate('job');
+  //   try {
+    //     const userId = req.user.id; // Get the user's ID from the token
+    //     const notifications = await NotificationModel.find({ user: userId, read: false })
+      //       .sort({ createdAt: -1 })
+      //       .limit(10)
+      //       .populate('job');
 
-//     res.json(notifications);
-//   } catch (err) {
-//     console.error("Error fetching notifications:", err);
-//     res.status(500).json({ message: "Failed to fetch notifications", error: err.message });
-//   }
+    //     res.json(notifications);
+  //   } catch (err) {
+    //     console.error("Error fetching notifications:", err);
+    //     res.status(500).json({ message: "Failed to fetch notifications", error: err.message });
+  //   }
 // });
 
 // PUT (Update) a job (Protected Route)
@@ -1197,7 +1197,58 @@ app.get("/api/student/profile", verifyToken, async (req, res) => {
     }
   });
 
+// Apply to Job API Endpoint
+app.post("/student/jobs/:jobId/apply", verifyToken, async (req, res) => {
+  const { jobId } = req.params;
+  const studentId = req.user.id; // Student ID from token
 
+  try {
+      const job = await JobModel.findById(jobId);
+      const student = await StudentModel.findById(studentId);
+
+      if (!job) {
+          return res.status(404).json({ message: "Job not found" });
+      }
+      if (!student) {
+          return res.status(404).json({ message: "Student not found" });
+      }
+      if (job.applicants.includes(studentId)) {
+          return res
+              .status(400)
+              .json({ message: "You have already applied for this job" });
+      }
+      job.applicants.push(studentId);
+      await job.save();
+
+      res.status(200).json({ message: "Application submitted successfully" });
+  } catch (error) {
+      console.error("Error applying to job:", error);
+      res
+          .status(500)
+          .json({ message: "Failed to apply for the job", error: error.message });
+  }
+});
+
+
+// Get Applied Jobs API Endpoint
+app.get("/student/jobs/applied", verifyToken, async (req, res) => {
+  const studentId = req.user.id; // Student ID from token
+
+  try {
+      // Find jobs where the current student's ID is in the applicants array
+      const appliedJobs = await JobModel.find({ applicants: studentId });
+
+      res.status(200).json(appliedJobs);
+  } catch (error) {
+      console.error("Error fetching applied jobs:", error);
+      res
+          .status(500)
+          .json({
+              message: "Failed to fetch applied jobs",
+              error: error.message,
+          });
+  }
+});
 
 
 app.listen(PORT, () => {
