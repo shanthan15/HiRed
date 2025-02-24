@@ -9,7 +9,11 @@ echo -e "Host *\n\tStrictHostKeyChecking no\n" > ~/.ssh/config
 ssh -i "$ID_RSA" -o StrictHostKeyChecking=no "$SERVER_USER@$SERVER_IP" "echo 'SSH connection successful'"
 
 # Prepare remote environment: create necessary directories
-ssh -i "$ID_RSA" -o StrictHostKeyChecking=no "$SERVER_USER@$SERVER_IP" "pm2 delete all || true; mkdir -p ~/app/hired ~/app/hired-server"
+ssh -i "$ID_RSA" -o StrictHostKeyChecking=no "$SERVER_USER@$SERVER_IP" << 'EOF'
+  pm2 delete all || true
+  rm -rf ~/app/hired/* ~/app/hired-server/*
+  mkdir -p ~/app/hired ~/app/hired-server
+EOF
 
 # Copy the environment file
 echo "$ENV_FILE" > .env
