@@ -85,7 +85,7 @@ const ResumeUpload = () => {
 
     const handleCloseDialog = () => {
         setOpenDialog(false);
-        navigate('/student-dashboard'); // Redirect after successful application
+        navigate('/applied-jobs'); // Redirect after successful application
     };
 
     const handleOpenPreview = () => {
