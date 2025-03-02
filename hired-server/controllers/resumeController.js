@@ -92,6 +92,8 @@ const resumeController = {
     generateResume: async (req, res) => {
         try {
             updateResumeTex(req.body);
+            // putting the checkpoint
+            console.log(req.body);
             await generatePDF(req.body.user);
             const pdf = path.resolve(`assets/tresume.pdf`);
             await new Promise(resolve => setTimeout(resolve, 3000));
