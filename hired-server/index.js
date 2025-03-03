@@ -16,9 +16,9 @@ import { error } from "console";
 import JobModel from "./models/Job.js";
 import { resumeRoutes } from "./routes/resumeRoutes.js";
 import { Strategy as GoogleStrategy } from "passport-google-oauth20";
+import { createRequire } from 'module';
 
 import multer from 'multer';
-import { createRequire } from 'module';
 const require = createRequire(import.meta.url);
 const pdfParse = require('pdf-parse');
 import ResumeModel from './models/Resume.js';
@@ -55,6 +55,7 @@ console.log(FRONT_END_APP_URI)
 const BACK_END_APP_URI = process.env.REACT_APP_BACK_END_API_URL;
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
+
 
 // middlerwares
 // covert the data to json format
@@ -1249,8 +1250,8 @@ app.get("/student/jobs/applied", verifyToken, async (req, res) => {
   }
 });
 
-
 app.listen(PORT, () => {
 console.log(`Server is running on ${PORT}.`);
 });
 
+export default app;

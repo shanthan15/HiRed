@@ -20,7 +20,7 @@ const Profile = () => {
 
   const fetchProfileData = async () => {
     try {
-      const token = localStorage.getItem('token');
+      const token = localStorage.getItem('studentAuthToken');
       
       if (!token) {
         setError('No authentication token found. Please log in again.');
