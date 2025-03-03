@@ -12,15 +12,24 @@ build:
   artifacts:
     paths:
       - hired/build/
+      - hired/node_modules
       - hired-server/node_modules
 
 # Test stage
 test:
   stage: test
+  image: node:20.18.0
   dependencies:
     - build
   script:
-    - echo "Testing the test stage"
+    - chmod +x scripts/test.sh
+    - scripts/test.sh
+  artifacts:
+    paths:
+      - hired-server/test-results/jest.xml
+    reports:
+      junit: hired-server/test-results/jest.xml
+  
 
 # sonarqube stage to find the code smells
 sonarqube:
