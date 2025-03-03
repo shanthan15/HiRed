@@ -17,10 +17,13 @@ build:
 # Test stage
 test:
   stage: test
+  image: node:20.18.0
   dependencies:
     - build
   script:
-    - echo "Testing the test stage"
+    - chmod +x scripts/test.sh
+    - scripts/test.sh
+  
 
 # sonarqube stage to find the code smells
 sonarqube:

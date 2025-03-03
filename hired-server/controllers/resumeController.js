@@ -17,7 +17,7 @@ const generatePDF = async (name) => {
   const output = fs.createWriteStream(`assets/tresume.pdf`);
   const pdf = latex(input);
   pdf.pipe(output);
-  pdf.on('error', err => console.error(err));
+  pdf.on('error', () => {});
   pdf.on('finish', () => console.log(tag,'PDF generated successfully!'));
 }
 const deleteFiles = (name) => {
