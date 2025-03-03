@@ -12,6 +12,7 @@ build:
   artifacts:
     paths:
       - hired/build/
+      - hired-server/node_modules
 
 # Test stage
 test:
