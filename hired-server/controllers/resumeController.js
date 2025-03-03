@@ -90,6 +90,12 @@ const resumeController = {
         }
     },
     generateResume: async (req, res) => {
+        const requiredFields = ['user', 'name', 'email', 'phone', 'linkedin', 'location', 'summary', 'education', 'experience', 'projects', 'skills'];
+        for (let field of requiredFields) {
+            if (!req.body[field]) {
+                return res.status(400).json({ message: `${field} is required` });
+            }
+        }
         try {
             updateResumeTex(req.body);
             // putting the checkpoint
