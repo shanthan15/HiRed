@@ -1,0 +1,33 @@
+export default {
+  preset: 'ts-jest/presets/js-with-ts-esm', //  Handle ES modules in JavaScript and TypeScript
+
+  testEnvironment: 'node',
+
+  moduleFileExtensions: ['js', 'jsx', 'ts', 'tsx', 'json', 'node'], // File extensions to look for
+
+  transform: {
+    '^.+\\.m?jsx?$': 'babel-jest', // Transform .js, .jsx, and .mjs files with Babel
+  },
+
+  moduleNameMapper: {
+    '^(\\.{1,2}/.*)\\.js$': '$1', // Allow importing .js files without specifying the extension
+  },
+
+  collectCoverage: true, // Enable coverage collection
+  collectCoverageFrom: [
+    '**/*.js', // Include all JavaScript files in coverage
+    '!**/node_modules/**', // Exclude node_modules
+    '!**/vendor/**',
+    '!**/coverage/**',
+    '!**/jest.config.js',
+    '!**/tests/**', // Exclude test files themselves (unless you want to test tests)
+    '!**/index.js',  // Exclude your main entry point
+    '!**/models/**', //Exclude models folder. Mongoose models are more data definitions than runtime code, and testing them doesn't provide as much value,
+    '!**/middleware/**' //Exclude middlewares folder
+  ],
+
+  coverageReporters: ['html', 'text', 'text-summary', 'cobertura'],
+
+  testPathIgnorePatterns: ['<rootDir>/node_modules/'],
+  // Other Jest configurations...
+};
