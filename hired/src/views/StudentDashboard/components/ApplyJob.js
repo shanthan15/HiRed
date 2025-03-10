@@ -57,7 +57,7 @@ const ResumeUpload = () => {
     const handleApplyClick = async () => {
         if (fileName && jobId) {  // Check jobId here
             try {
-                const token = localStorage.getItem('token');
+                const token = localStorage.getItem('studentAuthToken');
                 const response = await axios.post(
                     `${BACK_END_URI}/student/jobs/${jobId}/apply`, // Use the jobId from the route state
                     {}, // No body needed

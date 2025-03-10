@@ -67,7 +67,7 @@ const AppliedJobListing = () => {
             setError(null);
 
             try {
-                const token = localStorage.getItem('token');
+                const token = localStorage.getItem('studentAuthToken');
                 if (!token) {
                     setError("No token found. Please login.");
                     setLoading(false);

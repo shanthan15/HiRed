@@ -17,7 +17,7 @@ const generatePDF = async (name) => {
   const output = fs.createWriteStream(`assets/tresume.pdf`);
   const pdf = latex(input);
   pdf.pipe(output);
-  pdf.on('error', err => console.error(err));
+  pdf.on('error', () => {});
   pdf.on('finish', () => console.log(tag,'PDF generated successfully!'));
 }
 const deleteFiles = (name) => {
@@ -90,8 +90,16 @@ const resumeController = {
         }
     },
     generateResume: async (req, res) => {
+        const requiredFields = ['user', 'name', 'email', 'phone', 'linkedin', 'location', 'summary', 'education', 'experience', 'projects', 'skills'];
+        for (let field of requiredFields) {
+            if (!req.body[field]) {
+                return res.status(400).json({ message: `${field} is required` });
+            }
+        }
         try {
             updateResumeTex(req.body);
+            // putting the checkpoint
+            console.log(req.body);
             await generatePDF(req.body.user);
             const pdf = path.resolve(`assets/tresume.pdf`);
             await new Promise(resolve => setTimeout(resolve, 3000));
@@ -147,9 +155,3 @@ const resumeController = {
 };
 
 export { resumeController };
-
-
-
-
-
-
