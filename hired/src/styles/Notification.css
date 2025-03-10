@@ -1,0 +1,22 @@
+Notifications.css
+.notifications-list {
+    list-style: none;
+    padding: 0;
+  }
+  
+  .notification-item {
+    padding: 10px;
+    border-bottom: 1px solid #eee;
+  }
+  
+  .notification-item.read {
+    opacity: 0.6; /* Indicate read status */
+  }
+  
+  .notification-item.unread {
+      font-weight: bold;
+  }
+  
+  .notification-item:last-child {
+    border-bottom: none;
+  }
