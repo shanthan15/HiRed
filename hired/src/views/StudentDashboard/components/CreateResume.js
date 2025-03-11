@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import axios from "axios";
+import resume from "../../../assets/resume.pdf";
 
 const CreateResume = () => {
   const BACK_END_URI = process.env.REACT_APP_BACK_END_API_URL
@@ -19,6 +20,10 @@ const CreateResume = () => {
 
   const [errors, setErrors] = useState({});
   const [showModal, setShowModal] = useState(false);
+  const [loading, setLoading] = useState(false); // Loading state
+  const [errorMessage, setErrorMessage] = useState(""); // To hold any error messages
+  const [previewUrl, setPreviewUrl] = useState(""); // URL for the resume preview
+  const [isPreview, setIsPreview] = useState(false); // Whether to show preview or not
 
   // Regular expressions for validation
   const phoneRegex = /^\+?[1-9]\d{1,14}$/;
@@ -129,32 +134,64 @@ const CreateResume = () => {
     const formErrors = validateForm();
     setErrors(formErrors);
     console.log("Form data", formData);
-
+  
     if (Object.keys(formErrors).length === 0) {
-      await axios.post(`${BACK_END_URI}/resumes/generate`, formData, {
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        responseType: 'blob' // Important for handling binary data
-      })
-        .then(response => {
-          const url = window.URL.createObjectURL(new Blob([response.data]));
-          const link = document.createElement('a');
-          link.href = url;
-          link.setAttribute('download', 'resume.pdf'); // Specify the file name
-          document.body.appendChild(link);
-          link.click();
-          link.remove();
-          console.log("Form submitted successfully");
-
-          // Show the modal
-          setShowModal(true);
-          setTimeout(() => setShowModal(false), 3000); // Hide the modal after 3 seconds
-        })
-        .catch(error => {
-          console.error("There was an error submitting the form", error);
+      setLoading(true);
+      setErrorMessage("");
+  
+      try {
+        const response = await axios.post(`${BACK_END_URI}/resumes/generate`, formData, {
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          responseType: 'blob' // Important for handling binary data
         });
+  
+        setLoading(false);
+        console.log(response.data);
+  
+        const url = window.URL.createObjectURL(new Blob([response.data]));
+        setPreviewUrl(url); // Set the preview URL here
+        setIsPreview(true); // Show the preview modal
+  
+        // Create a URL for the Blob response
+        const fileURL = URL.createObjectURL(response.data);
+  
+        // Open the PDF in a new tab
+        window.open(fileURL, '_blank');
+  
+        // Trigger the download directly
+        const link = document.createElement('a');
+        link.href = fileURL;
+        console.log(link.href);
+        link.download = 'resume.pdf';
+        link.click(); // Only call click once to trigger the download
+  
+        console.log("Form submitted successfully");
+  
+        // Show success modal
+        setShowModal(true);
+        setTimeout(() => setShowModal(false), 3000); // Hide the modal after 3 seconds
+      } catch (error) {
+        setLoading(false);
+        setErrorMessage("There was an error submitting the form. Please try again.");
+        console.error("There was an error submitting the form", error);
+  
+        // Show error modal
+        setShowModal(true); 
+      }
     }
+  };
+  
+  const handleDownload = () => {
+    // Trigger the download after previewing
+    const link = document.createElement("a");
+    link.href = previewUrl;
+    link.setAttribute("download", "resume.pdf"); // Specify the file name
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setIsPreview(false); // Close preview after downloading
   };
 
   return (
@@ -165,6 +202,8 @@ const CreateResume = () => {
             <h2>User Information Form</h2>
             <form onSubmit={handleSubmit}>
               {/* Basic Information */}
+              {/* Loading spinner */}
+              
               <div className="row mb-3">
                 <div className="col-md-4 col-12 col-sm-12 col-lg-4">
                   <label className="form-label create-resume-label">Name</label>
@@ -328,27 +367,40 @@ const CreateResume = () => {
                 <button type="button" className="btn edit-btn" onClick={() => setFormData({ ...formData, skills: [...formData.skills, ""] })}>Add Skill</button>
               </div>
 
-              <button type="submit" className="btn save-btn">Generate Resume</button>
+              {loading && (
+                <div className="text-center">
+                  <div className="spinner-border text-primary" role="status">
+                    <span className="visually-hidden">Loading...</span>
+                  </div>
+                  <p>Generating your resume...</p>
+                </div>
+              )}
+
+<button type="submit"  className="btn save-btn" disabled={loading}>
+                {loading ? "Generating..." : "Generate Resume"}
+              </button>
             </form>
           </div>
         </div>
       </div>
 
-      {/* Modal */}
-      {showModal && (
-        <div className="modal" style={{ display: 'block', backgroundColor: 'rgba(250, 250, 250, 0)' }}>
-          <div className="modal-dialog modal-dialog-centered"> 
-            <div className="modal-content modal-content-centered">
-              <div className="modal-body text-center p-4">
-                <div className="text-success mb-3">
-                  <i className="fas fa-check-circle " style={{ fontSize: '2rem' }}></i>
-                </div>
-                <p>Downloaded</p>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
+      {/* Modal for Preview */}
+      {isPreview && (
+  <div className="preview-modal">
+    <div className="preview-modal-content">
+      <h3>Preview Your Resume</h3>
+      <iframe 
+        src={resume}
+        width="100%" 
+        height="600px" 
+        title="Resume Preview" 
+      ></iframe>
+      <button onClick={handleDownload} className="btn btn-primary">Apply For the job</button>
+      <button onClick={() => setIsPreview(false)} className="btn btn-secondary">Close Preview</button>
+    </div>
+  </div>
+)}
+
     </div>
   );
 }
