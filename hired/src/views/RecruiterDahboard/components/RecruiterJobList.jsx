@@ -1,11 +1,15 @@
 import React, { useState } from "react";
 import { FaEdit, FaTrash, FaEye } from "react-icons/fa";
+import { useNavigate } from "react-router-dom";
 
-// Import the modal components (they will be defined below)
+// Import the modal components
 import JobModal from "./RecruieterJobModel";
 import DeleteConfirmation from "./RecruieterDeleteConfirmation";
+import RecruiterJobForm from "./RecruiterJobForm";
 
 const RecruiterJobList = () => {
+  const navigate = useNavigate();
+  
   const [jobs, setJobs] = useState([
     {
       id: 1,
@@ -18,7 +22,9 @@ const RecruiterJobList = () => {
       status: "Active",
       skills: "React, JavaScript, Node.js",
       description: "We are looking for a software engineer to join our team.",
-      salary: "$80,000 - $120,000"
+      salary: "$80,000 - $120,000",
+      isUniversitySpecific: false,
+      selectedUniversities: []
     },
     {
       id: 2,
@@ -31,7 +37,9 @@ const RecruiterJobList = () => {
       status: "Active",
       skills: "Agile, Scrum, Product Strategy",
       description: "Experienced product manager needed for our growing team.",
-      salary: "$90,000 - $130,000"
+      salary: "$90,000 - $130,000",
+      isUniversitySpecific: false,
+      selectedUniversities: []
     },
     {
       id: 3,
@@ -44,7 +52,9 @@ const RecruiterJobList = () => {
       status: "Active",
       skills: "Figma, UI/UX, User Research",
       description: "Design intuitive interfaces for our web and mobile applications.",
-      salary: "$70,000 - $110,000"
+      salary: "$70,000 - $110,000",
+      isUniversitySpecific: false,
+      selectedUniversities: []
     },
   ]);
 
@@ -56,6 +66,7 @@ const RecruiterJobList = () => {
   const [selectedJob, setSelectedJob] = useState(null);
   const [isEditing, setIsEditing] = useState(false);
   const [deleteJobId, setDeleteJobId] = useState(null);
+  const [showJobForm, setShowJobForm] = useState(false);
 
   // Function to handle job deletion
   const handleDeleteJob = (jobId) => {
@@ -85,6 +96,17 @@ const RecruiterJobList = () => {
     setJobs(jobs.map(job => job.id === updatedJob.id ? updatedJob : job));
     setSelectedJob(null);
     setIsEditing(false);
+  };
+
+  // Function to handle creating a new job
+  const handleCreateJob = (newJob) => {
+    setJobs([newJob, ...jobs]);
+    setShowJobForm(false);
+  };
+
+  // Function to handle navigation to job details page
+  const navigateToJobDetails = (jobId) => {
+    navigate(`/recruiter/jobs/${jobId}`);
   };
 
   // Filter jobs based on search term and status
@@ -126,7 +148,12 @@ const RecruiterJobList = () => {
             <option value="Closed">Closed</option>
           </select>
         </div>
-        <button className="create-job-btn">+ Post New Job</button>
+        <button 
+          className="create-job-btn"
+          onClick={() => setShowJobForm(true)}
+        >
+          + Post New Job
+        </button>
       </div>
 
       <div className="job-list">
@@ -144,7 +171,12 @@ const RecruiterJobList = () => {
           <div className="no-jobs">No job listings found matching your criteria.</div>
         ) : (
           filteredJobs.map((job) => (
-            <div className="job-item" key={job.id}>
+            <div 
+              className="job-item" 
+              key={job.id}
+              onClick={() => navigateToJobDetails(job.id)}
+              style={{ cursor: 'pointer' }}
+            >
               <div className="job-title">{job.title}</div>
               <div className="job-location">{job.location}</div>
               <div className="job-type">{job.type}</div>
@@ -155,7 +187,7 @@ const RecruiterJobList = () => {
                   {job.status}
                 </span>
               </div>
-              <div className="job-actions">
+              <div className="job-actions" onClick={(e) => e.stopPropagation()}>
                 <button 
                   className="action-btn view-btn" 
                   title="View Applicants"
@@ -183,7 +215,7 @@ const RecruiterJobList = () => {
         )}
       </div>
 
-      {/* Job Modal for viewing and editing */}
+      {/* Job Details/Edit Modal */}
       {selectedJob && (
         <JobModal
           job={selectedJob}
@@ -193,6 +225,14 @@ const RecruiterJobList = () => {
             setIsEditing(false);
           }}
           onSave={handleEditJob}
+        />
+      )}
+
+      {/* New Job Form Modal */}
+      {showJobForm && (
+        <RecruiterJobForm
+          onClose={() => setShowJobForm(false)}
+          onSave={handleCreateJob}
         />
       )}
 

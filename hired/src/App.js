@@ -20,6 +20,8 @@ import "./styles/style.css";
 import "./styles/Dashboard.css";
 import "./styles/StudentDashboard.css";
 import "./styles/RecruiterDashboard.css";
+import "./styles/RecruiterJobDetails.css"
+
 import Student_Signup from "./views/Student_Signup";
 import Student_Login from "./views/Student_Login";
 import Student_ForgetPassword from "./views/Student_ForgetPassword";
@@ -39,7 +41,7 @@ import RecruiterDashboard from "./views/RecruiterDahboard/RecruiterDashboard";
 import RecruiterHome from "./views/RecruiterDahboard/components/RecruiterHome";
 import UniversityAccess from "./views/RecruiterDahboard/components/UniversityAccess";
 import RecruiterJobList from "./views/RecruiterDahboard/components/RecruiterJobList";
-
+import RecruiterJobDetailPage from "./views/RecruiterDahboard/RecruiterJobDetails";
 const App = () => {
   // Protected Route Component
   const ProtectedRoute = ({ children }) => {
@@ -268,6 +270,7 @@ const App = () => {
           <Route index element={<RecruiterHome />} />
           <Route path="university-access" element={<UniversityAccess />} />
           <Route path="jobs" element={<RecruiterJobList />} />
+          <Route path="jobs/:jobId" element={<RecruiterJobDetailPage jobs={jobs} />} />
         </Route>
         
         <Route path="/company/" element={<CompanyDashboard />} />
