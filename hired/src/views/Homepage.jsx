@@ -3,6 +3,7 @@ import "bootstrap/dist/css/bootstrap.min.css";
 import { Navbar, Nav, Container, Button, Card } from "react-bootstrap";
 
 import home from "../assets/home.jpg";
+import logo from "../assets/logo.png";
 import Resumegenerate from "../assets/Resumegenerate.jpg";
 import Resumescore from "../assets/Resumescore.jpg";
 import homeconnect from "../assets/homeconnect.jpg";
@@ -19,8 +20,18 @@ const AboutUsPage = () => {
         className="shadow-lg border-bottom border-gray-300"
       >
         <Container>
-          <Navbar.Brand href="/" className="text-primary fw-bold fs-3">
-            Hired
+          <Navbar.Brand href="/" className="d-flex align-items-center">
+            <img
+              src={logo}
+              alt="Hired Logo"
+              style={{ height: "40px", marginRight: "10px" }}
+            />
+            <span
+              className="text-primary fw-bold fs-3"
+              style={{ fontWeight: 900, fontSize: "28px" }}
+            >
+              Hired
+            </span>
           </Navbar.Brand>
           <Navbar.Toggle aria-controls="basic-navbar-nav" />
           <Navbar.Collapse

@@ -10,6 +10,7 @@ import {
   Tabs,
 } from "react-bootstrap";
 import { FaLinkedin, FaTwitter, FaFacebook } from "react-icons/fa";
+import logo from "../assets/logo.png";
 
 const ContactUs = () => {
   const [activeTab, setActiveTab] = useState("recruiter");
@@ -111,12 +112,18 @@ const ContactUs = () => {
         style={{ boxShadow: "0px 4px 12px rgba(0, 0, 0, 0.15)" }}
       >
         <Container className="justify-content-between">
-          <Navbar.Brand
-            href="#home"
-            className="text-primary fw-bold fs-3"
-            style={{ fontWeight: 900, fontSize: "28px" }}
-          >
-            Hired
+          <Navbar.Brand href="/" className="d-flex align-items-center">
+            <img
+              src={logo}
+              alt="Hired Logo"
+              style={{ height: "40px", marginRight: "10px" }}
+            />
+            <span
+              className="text-primary fw-bold fs-3"
+              style={{ fontWeight: 900, fontSize: "28px" }}
+            >
+              Hired
+            </span>
           </Navbar.Brand>
           <Navbar.Toggle aria-controls="basic-navbar-nav" />
           <Navbar.Collapse

@@ -2,6 +2,7 @@ import React from "react";
 import "bootstrap/dist/css/bootstrap.min.css";
 import { Navbar, Nav, Container, Row, Col, Button } from "react-bootstrap";
 import { FaLinkedin, FaTwitter, FaFacebook } from "react-icons/fa";
+import logo from "../assets/logo.png";
 
 // Replace with your actual background image
 import background from "../assets/background.jpg";
@@ -20,8 +21,18 @@ const AboutUsPage = () => {
         className="shadow-sm border-bottom border-gray-300"
       >
         <Container>
-          <Navbar.Brand href="#home" className="text-primary fw-bold fs-3">
-            Hired
+          <Navbar.Brand href="/" className="d-flex align-items-center">
+            <img
+              src={logo}
+              alt="Hired Logo"
+              style={{ height: "40px", marginRight: "10px" }}
+            />
+            <span
+              className="text-primary fw-bold fs-3"
+              style={{ fontWeight: 900, fontSize: "28px" }}
+            >
+              Hired
+            </span>
           </Navbar.Brand>
           <Navbar.Toggle aria-controls="basic-navbar-nav" />
           <Navbar.Collapse
