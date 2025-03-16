@@ -15,6 +15,7 @@ import { request } from "http";
 import { error } from "console";
 import JobModel from "./models/Job.js";
 import { resumeRoutes } from "./routes/resumeRoutes.js";
+import { contactRoutes } from "./routes/contactRoutes.js";
 import { Strategy as GoogleStrategy } from "passport-google-oauth20";
 import { createRequire } from 'module';
 
@@ -719,8 +720,7 @@ app.get("/logout", (req, res) => {
 });
 
 
-// Resume Routes
-app.use("/resumes", resumeRoutes);
+
 
 // Upload and parse resume
 const natural = require('natural');
@@ -1249,6 +1249,10 @@ app.get("/student/jobs/applied", verifyToken, async (req, res) => {
           });
   }
 });
+
+// Resume Routes
+app.use("/resumes", resumeRoutes);
+app.use("/contact", contactRoutes)
 
 app.listen(PORT, () => {
 console.log(`Server is running on ${PORT}.`);
