@@ -15,8 +15,6 @@ import P404 from "./views/p404";
 import "./styles/style.css";
 import "./styles/Dashboard.css";
 import "./styles/StudentDashboard.css";
-
-
 import Student_Signup from "./views/Student_Signup";
 import Student_Login from "./views/Student_Login";
 import Student_ForgetPassword from "./views/Student_ForgetPassword";
@@ -29,22 +27,16 @@ import Profile from "./views/StudentDashboard/ProfilePage";
 import ATSResume from "./views/StudentDashboard/ATSResumeChecker";
 import ApplyJob from "./views/StudentDashboard/components/ApplyJob";
 import AppliedJobs from "./views/StudentDashboard/components/AppliedJobs";
-import HomePage from "./views/Homepage";
-import ContactUs from "./views/Contactus";
-import Aboutus from "./views/Aboutus";
-
-
+import ResumeUpload from "./views/StudentDashboard/components/ApplyJob"
 const App = () => {
   // Protected Route Component
   const ProtectedRoute = ({ children }) => {
     const urlParams = new URLSearchParams(window.location.search);
     const urlToken = urlParams.get("token");
     console.log(urlToken);
-
     // Get the token from the URL query parameters
     if (urlToken) {
       localStorage.setItem("authToken", urlToken);
-
       // Remove the token from the URL (to clean up the URL)
       urlParams.delete("token"); // Delete the 'token' parameter
       window.history.replaceState(
@@ -53,26 +45,20 @@ const App = () => {
         window.location.pathname + urlParams.toString()
       );
     }
-
     const token = localStorage.getItem("authToken");
-
     if (!token) {
       // Redirect to login if no token is found
       return <Navigate to="/" />;
     }
-
     return children;
   };
-
   const StudentProtectedRoute = ({ children }) => {
     const urlParams = new URLSearchParams(window.location.search);
     const urlToken = urlParams.get("token");
     console.log(urlToken);
-
     // Get the token from the URL query parameters
     if (urlToken) {
       localStorage.setItem("authToken", urlToken);
-
       // Remove the token from the URL (to clean up the URL)
       urlParams.delete("token"); // Delete the 'token' parameter
       window.history.replaceState(
@@ -81,17 +67,13 @@ const App = () => {
         window.location.pathname + urlParams.toString()
       );
     }
-
-    const token = localStorage.getItem("authToken");
-
+    const token = localStorage.getItem("studentAuthToken");
     if (!token) {
       // Redirect to login if no token is found
       return <Navigate to="/login" />;
     }
-
     return children;
   };
-
   const [jobs, setJobs] = useState([
     {
       id: 1,
@@ -121,7 +103,6 @@ const App = () => {
       salary: "120,000 - 180,000",
     },
   ]);
-
   // Layout component for dashboard pages
   const DashboardLayout = ({ children }) => (
     <div className="app-container">
@@ -129,10 +110,8 @@ const App = () => {
       <main className="dashboard-content">{children}</main>
     </div>
   );
-
   const AppContent = () => {
     const location = useLocation(); // Now inside BrowserRouter context
-
     useEffect(() => {
       switch (location.pathname) {
         case "/":
@@ -170,11 +149,9 @@ const App = () => {
       <AppContent />
       <Routes>
         {/* Auth Routes - these should have the login page styling */}
-        <Route path="/university" element={<Univloginsignup />} />
+        <Route path="/" element={<Univloginsignup />} />
         <Route path="/resetpassword" element={<Resetpassword />} />
-
         {/* student routes  */}
-
         <Route
           path="/student-dashboard"
           element={
@@ -183,7 +160,14 @@ const App = () => {
             </StudentProtectedRoute>
           }
         />
-
+        <Route
+          path="/resume-upload"
+          element={
+            <StudentProtectedRoute>
+              <ResumeUpload />
+            </StudentProtectedRoute>
+          }
+        />
         <Route
           path="/apply-job"
           element={
@@ -192,7 +176,6 @@ const App = () => {
             </StudentProtectedRoute>
           }
         />
-
         <Route
           path="/applied-jobs"
           element={
@@ -201,7 +184,6 @@ const App = () => {
             </StudentProtectedRoute>
           }
         />
-
         <Route
           path="/create-resume"
           element={
@@ -210,7 +192,6 @@ const App = () => {
             </StudentProtectedRoute>
           }
         />
-
         <Route
           path="/create-manual-resume"
           element={
@@ -219,7 +200,6 @@ const App = () => {
             </StudentProtectedRoute>
           }
         />
-
         <Route
           path="/profile"
           element={
@@ -228,7 +208,6 @@ const App = () => {
             </StudentProtectedRoute>
           }
         />
-
         <Route
           path="/ats-score"
           element={
@@ -237,7 +216,6 @@ const App = () => {
             </StudentProtectedRoute>
           }
         />
-
         {/* Dashboard Routes - these should have the dashboard styling */}
         <Route
           path="/dashboard"
@@ -257,21 +235,13 @@ const App = () => {
             </DashboardLayout>
           }
         />
-
         <Route path="/company/" element={<CompanyDashboard />} />
         <Route path="/signup" element={<Student_Signup />} />
         <Route path="/login" element={<Student_Login />} />
         <Route path="/forget-password" element={<Student_ForgetPassword />} />
         <Route path="/reset-password" element={<Student_ResetPassword />} />
-
-
-        <Route path="/" element={<HomePage />} />
-        <Route path="/contact" element={<ContactUs />} />
-        <Route path="/aboutus" element={<Aboutus />} />
-      
       </Routes>
     </BrowserRouter>
   );
 };
-
 export default App;
