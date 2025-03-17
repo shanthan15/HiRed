@@ -1,4 +1,9 @@
-test-runner:
-  stage: test
-  script:
-    - echo "Checking if the runner is working..."
+## Global rules to trigger pipeline for specific branches
+workflow:
+  rules:
+    - if: '$CI_COMMIT_BRANCH'
+
+## Including the files
+include:
+  - .gitlab-ci/stages.yml
+  - .gitlab-ci/main.yml
