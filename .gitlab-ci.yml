@@ -7,3 +7,13 @@ workflow:
 include:
   - .gitlab-ci/stages.yml
   - .gitlab-ci/main.yml
+
+artifacts:
+  paths:
+    - hired/build/
+  expire_in: 1 week  # Optional: Set an expiration time for artifacts
+
+before_script:
+  - npm ci
+
+
