@@ -23,6 +23,9 @@ test:
   script:
     - chmod +x scripts/test.sh
     - scripts/test.sh
+  before_script:
+    - apt-get update -y
+    - apt-get install -y texlive texlive-latex-extra texlive-fonts-recommended
   
 
 # sonarqube stage to find the code smells
@@ -48,10 +51,10 @@ deploy:
   image: alpine:latest
   tags:
     - atsdTest
-  # dependencies:
-  #   - build
-  #   - test
-  #   - sonarqube
+  dependencies:
+    - build
+    - test
+    - sonarqube
   before_script:
     - apk update && apk add --no-cache openssh-client texlive
     - chmod +x scripts/deploy.sh
