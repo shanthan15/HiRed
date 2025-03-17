@@ -9,14 +9,14 @@ include:
   - .gitlab-ci/main.yml
 
 # Build stage
+## Build stage
 build:
   stage: build
   image: node:20.18.0
-    script:
+  script:
     - cd hired-server
     - npm ci
     - npm run build
-
   artifacts:
     paths:
       - hired/build/
