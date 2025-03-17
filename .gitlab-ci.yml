@@ -8,12 +8,23 @@ include:
   - .gitlab-ci/stages.yml
   - .gitlab-ci/main.yml
 
-artifacts:
-  paths:
-    - hired/build/
-  expire_in: 1 week  # Optional: Set an expiration time for artifacts
+# Build stage
+build:
+  stage: build
+  image: node:20.18.0
+  script:
+    - npm ci
+    - npm run build
+  artifacts:
+    paths:
+      - hired/build/
+    expire_in: 1 week  # Optional: Set an expiration time for artifacts
 
-before_script:
-  - npm ci
-
-
+# Test stage
+test:
+  stage: test
+  image: node:20.18.0
+  dependencies:
+    - build
+  script:
+    - npm test
