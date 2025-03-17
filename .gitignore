@@ -12,3 +12,4 @@
 !/hired-server/assets/resume.tex
 /hired-server/.nyc_output
 /hired-server/coverage
+/node_modules

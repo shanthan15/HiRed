@@ -34,5 +34,8 @@
     "pdf-parse": "^1.1.1"
   },
   "description": "",
-  "sonarqube-scanner": "^4.2.6"
+  "sonarqube-scanner": "^4.2.6",
+  "devDependencies": {
+    "jest": "^29.7.0"
+  }
 }
