@@ -10,3 +10,6 @@
 /hired-server/assets/*.out
 /hired-server/assets/*.tex
 !/hired-server/assets/resume.tex
+/hired-server/.nyc_output
+/hired-server/coverage
+/node_modules

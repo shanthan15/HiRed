@@ -16,6 +16,7 @@ import { error } from "console";
 import JobModel from "./models/Job.js";
 import { resumeRoutes } from "./routes/resumeRoutes.js";
 import { Strategy as GoogleStrategy } from "passport-google-oauth20";
+import { getNotificationsForUser, createJobNotifications, markNotificationAsRead } from './controllers/notifications.js';
 import { createRequire } from 'module';
 
 import multer from 'multer';
@@ -599,22 +600,19 @@ app.post("/createjobs", verifyToken, async (req, res) => {
 
     const savedJob = await newJob.save();
 
-    // //  --- START:  Notification Logic ---
-    // if (universityId) {
-      //   // Find all students associated with this university
-      //   const students = await StudentModel.find({ university: universityId });
+    console.log("universityId:", universityId);
+    console.log("universityName:", universityName);
+    console.log("savedJob._id:", savedJob._id);
 
-      //   // Create notifications for each student
-      //   for (const student of students) {
-        //     const notificationModel = new NotificationModel({
-          //       user: student._id,
-          //       message: `New job listing posted by your university: ${jobDetails.title}`, // Customize the message
-          //       job: savedJob._id  // Optional: Link to the job
-        //     });
-        //     await notificationModel.save();
-  //   }
-    // }
-    // //  --- END: Notification Logic ---
+    //  --- START:  Notification Logic ---
+    console.log("About to call createJobNotifications..."); // Add this line
+    try {
+      await createJobNotifications(savedJob._id, universityId, universityName, jobDetails);
+    } catch (notificationError) {
+      console.error("Error creating notifications:", notificationError);
+      return res.status(500).json({ message: "Job created, but error creating notifications", error: notificationError.message });
+    }
+    //  --- END: Notification Logic ---
 
     res
       .status(201)
@@ -625,20 +623,41 @@ app.post("/createjobs", verifyToken, async (req, res) => {
   }
 });
 
-// app.get("/notifications", verifyToken, async (req, res) => {
-  //   try {
-    //     const userId = req.user.id; // Get the user's ID from the token
-    //     const notifications = await NotificationModel.find({ user: userId, read: false })
-      //       .sort({ createdAt: -1 })
-      //       .limit(10)
-      //       .populate('job');
+// GET Notifications for a user (Protected Route)
+app.get("/notifications", verifyToken, async (req, res) => {
+  console.log("GET /notifications route hit!");
+  try {
+    const userId = req.user.id;
+    const page = parseInt(req.query.page) || 1;
+    const limit = parseInt(req.query.limit) || 10;
 
-    //     res.json(notifications);
-  //   } catch (err) {
-    //     console.error("Error fetching notifications:", err);
-    //     res.status(500).json({ message: "Failed to fetch notifications", error: err.message });
-  //   }
-// });
+    const notificationData = await getNotificationsForUser(userId, page, limit);
+
+    res.json(notificationData);
+  } catch (err) {
+    console.error("Error fetching notifications:", err);
+    res.status(500).json({ message: "Failed to fetch notifications", error: err.message });
+  }
+});
+
+// PUT Mark a notification as read (Protected Route)
+app.put("/notifications/:id/read", verifyToken, async (req, res) => {
+  try {
+    const notificationId = req.params.id;
+    const userId = req.user.id;
+
+    const result = await markNotificationAsRead(notificationId, userId);
+
+    if (!result) {
+      return res.status(404).json({ message: "Notification not found" });
+    }
+
+    res.json({ message: "Notification marked as read" });
+  } catch (err) {
+    console.error("Error marking notification as read:", err);
+    res.status(500).json({ message: "Failed to mark notification as read", error: err.message });
+  }
+});
 
 // PUT (Update) a job (Protected Route)
 app.put("/jobs/:id", verifyToken, async (req, res) => {
