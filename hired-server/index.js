@@ -1249,7 +1249,7 @@ app.get("/student/jobs/applied", verifyToken, async (req, res) => {
           });
   }
 });
-
+app.use(cors());
 app.listen(PORT, () => {
 console.log(`Server is running on ${PORT}.`);
 });

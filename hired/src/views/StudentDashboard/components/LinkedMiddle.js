@@ -1,40 +1,50 @@
-import React, { useState } from "react";
-import axios from "axios"; // Import axios
-import { useNavigate } from "react-router-dom"; // Import useNavigate for navigation
+import React, { useState, useContext } from "react";
+import axios from "axios";
+import { useNavigate } from "react-router-dom";
+import { useResume } from "../../../contexts/resumeContext"; // Import the custom hook
 
 const LinkedMiddle = () => {
     const [linkedinLink, setLinkedinLink] = useState("");
-    const navigate = useNavigate(); // Initialize useNavigate hook for page navigation
+    const navigate = useNavigate();
+    const { dispatch } = useResume(); // Access context dispatch function
 
-    const handleGenerateResume = () => {
+    const handleGenerateResume = async () => {
         if (linkedinLink.trim() === "") {
             alert("Please enter your LinkedIn link before generating a resume.");
             return;
         }
 
-        // Sending the LinkedIn URL to the backend using axios
-        axios.post("/api/generate-resume", { linkedinLink })
-            .then((response) => {
-                alert(`Resume generated for: ${linkedinLink}`);
-                // You can handle the response here, e.g., navigate to a page or show further details
-            })
-            .catch((error) => {
-                console.error("There was an error generating the resume:", error);
-                alert("Error generating the resume. Please try again.");
-            });
+        try {
+            const response = await axios.get("http://192.168.4.46:3001/resumes/linkedin");
+            console.log("Resume generated successfully:", response.data);
+
+            // Dispatch the fetched resume data to context
+            dispatch({ type: "UPDATE_PERSONAL_INFO", payload: response.data.personalInfo });
+            dispatch({ type: "ADD_EDUCATION", payload: response.data.education });
+            dispatch({ type: "ADD_EXPERIENCE", payload: response.data.experience });
+            dispatch({ type: "ADD_PROJECT", payload: response.data.projects });
+            dispatch({ type: "ADD_SKILL", payload: response.data.skills });
+
+            // Navigate to a resume preview page (if needed)
+            console.log("Updated context with resume data:", );
+            navigate("/create-manual-resume");
+
+        } catch (error) {
+            console.error("There was an error generating the resume:", error);
+            alert("Error generating the resume. Please try again.");
+        }
     };
 
     const handleNoLinkedIn = () => {
-        // Navigate to the /create-manual-resume page when the user doesn't have LinkedIn
         navigate("/create-manual-resume");
     };
 
     return (
         <div>
             <div className="right-content">
-                <div className="right-content-header" style={{ backgroundColor: "none" }} data-aos="fade-right">
+                <div className="right-content-header" data-aos="fade-right">
                     <div className="container mt-4">
-                        <h2 style={{ fontSize: "18px;" }}>Generate Your Resume</h2>
+                        <h2 style={{ fontSize: "18px" }}>Generate Your Resume</h2>
                         <div className="card-body">
                             <div className="mb-3">
                                 <input
@@ -59,6 +69,6 @@ const LinkedMiddle = () => {
             </div>
         </div>
     );
-}
+};
 
 export default LinkedMiddle;

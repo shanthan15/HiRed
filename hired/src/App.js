@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from "react";
+import { ResumeProvider } from "./contexts/resumeContext";
 import {
   Routes,
   Route,
@@ -187,17 +188,21 @@ const App = () => {
         <Route
           path="/create-resume"
           element={
-            <StudentProtectedRoute>
+            // <StudentProtectedRoute>
+            <ResumeProvider>
               <LinkedInput />
-            </StudentProtectedRoute>
+            </ResumeProvider>
+            // </StudentProtectedRoute>
           }
         />
         <Route
           path="/create-manual-resume"
           element={
-            <StudentProtectedRoute>
+            // <StudentProtectedRoute>
+            <ResumeProvider>
               <GenerateResume />
-            </StudentProtectedRoute>
+            </ResumeProvider>
+            // </StudentProtectedRoute>
           }
         />
         <Route

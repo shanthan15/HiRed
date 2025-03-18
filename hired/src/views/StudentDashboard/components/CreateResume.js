@@ -1,8 +1,11 @@
 import React, { useState } from "react";
 import axios from "axios";
 import resume from "../../../assets/resume.pdf";
+import {useResume } from "../../../contexts/resumeContext";
 
 const CreateResume = () => {
+  const { state } = useResume();
+  console.log(state);
   const BACK_END_URI = process.env.REACT_APP_BACK_END_API_URL
   const [formData, setFormData] = useState({
     user: "username",
