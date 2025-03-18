@@ -28,6 +28,11 @@ const pdfParse = require('pdf-parse');
 import ResumeModel from './models/Resume.js';
 import JobRoutes from './routes/JobRoutes.js'
 
+
+import recruiterAuthRoutes from './routes/recruiterAuthRoutes.js';
+import accessRequestRoutes from './routes/accessRequestRoutes.js';
+import recruiterJobRoutes from './routes/recruiterJobRoutes.js';
+
 // Configure multer for file upload
 const storage = multer.memoryStorage();
 const upload = multer({
@@ -74,6 +79,11 @@ app.use(session({ secret: session_secret, resave: false, saveUninitialized: true
 app.use(passport.initialize());
 app.use(passport.session());
 app.use(express.static(path.join(__dirname, "../hired/build")));
+
+//recruiter routes
+app.use('/api/recruiters/auth', recruiterAuthRoutes);
+app.use('/api/access-requests', accessRequestRoutes);
+app.use('/api/recruiter/jobs', recruiterJobRoutes);
 
 // Serialize and Deserialize user
 passport.serializeUser((user, done) => done(null, user));
