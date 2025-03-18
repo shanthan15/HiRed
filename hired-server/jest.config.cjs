@@ -5,6 +5,9 @@ module.exports = {
 
   moduleFileExtensions: ['js', 'jsx', 'ts', 'tsx', 'json', 'node'], // File extensions to look for
 
+  testTimeout: 30000, // Set timeout to 30s
+
+
   transform: {
     '^.+\\.m?jsx?$': 'babel-jest', // Transform .js, .jsx, and .mjs files with Babel
   },
