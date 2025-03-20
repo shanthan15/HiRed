@@ -67,7 +67,7 @@ router.get('/linkedin', async (req, res) => {
                 "company_linkedin_profile_url": null,
                 "company_facebook_profile_url": null,
                 "title": "Research and Development Project Assistant",
-                "description": null,
+                "description": "fsdfsdfsdfsdf",
                 "location": "Halifax, Nova Scotia, Canada",
                 "logo_url": null
             },
@@ -86,7 +86,7 @@ router.get('/linkedin', async (req, res) => {
                 "company_linkedin_profile_url": "https://www.linkedin.com/school/dalhousie-university/",
                 "company_facebook_profile_url": null,
                 "title": "Teaching Assistant and Marker - CSCI 2100",
-                "description": null,
+                "description": "ghdgsdfgsdrtgsdfgsdf",
                 "location": "Halifax, Nova Scotia, Canada",
                 "logo_url": "https://media.licdn.com/dms/image/v2/C560BAQHfPPsx3l1srQ/company-logo_400_400/company-logo_400_400/0/1654526060264/dalhousie_university_logo?e=1750291200&v=beta&t=MlRIrzMXj_R4E5xWdTNgzVwUhPPX2m0-bB5bqNlm94s"
             },
@@ -101,11 +101,11 @@ router.get('/linkedin', async (req, res) => {
                 "month": 12,
                 "year": 2022
                 },
-                "company": "Cognizant",
+                "company": "Cognizant Technology Solutions",
                 "company_linkedin_profile_url": "https://www.linkedin.com/company/cognizant/",
                 "company_facebook_profile_url": null,
                 "title": "Programmer Analyst Trainee",
-                "description": null,
+                "description": "rtyhwertyghsdfghsdfgsdrtgsdfgsdf",
                 "location": "Hyderabad, Telangana, India",
                 "logo_url": "https://s3.us-west-000.backblazeb2.com/proxycurl/company/cognizant/profile?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=0004d7f56a0400b0000000001%2F20250317%2Fus-west-000%2Fs3%2Faws4_request&X-Amz-Date=20250317T233220Z&X-Amz-Expires=1800&X-Amz-SignedHeaders=host&X-Amz-Signature=f221a1f35cb3bfca7b4e7d37d6e481528e3874d866b4330ac6b7f915736c26d5"
             }
@@ -366,6 +366,15 @@ router.get('/linkedin', async (req, res) => {
             "personal_emails": [],
             "personal_numbers": []
         });
+    } catch (error) {
+        console.error(tag, error.message);
+        res.status(500).send('Internal Server Error');
+    }
+});
+
+router.post('/linkedin', async (req, res) => {
+    try {
+        await resumeController.getLinkedinProfile(req, res);
     } catch (error) {
         console.error(tag, error.message);
         res.status(500).send('Internal Server Error');

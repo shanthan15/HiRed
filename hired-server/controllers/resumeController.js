@@ -3,6 +3,7 @@ import dotenv from 'dotenv';
 import fs from 'fs';
 import latex from 'node-latex';
 import path from 'path';
+import axios from 'axios';
 
 const tag = "[resumeController]:";
 dotenv.config();
@@ -115,6 +116,23 @@ content = content.replace(/\\section\{Projects\}/, projectsSection);
 
 
 const resumeController = {
+    getLinkedinProfile: async (req, res) => {
+        const URL = process.env.REACT_APP_PROXYCURL_URL;
+        const token = process.env.REACT_APP_PROXYCURL_TOKEN;
+        try {
+            const response = await axios.get(`${URL}${req.body.linkedin}`, {
+                headers: {
+                    'Authorization': `Bearer ${token}`
+                }
+            });
+            res.status(200).json(response.data);
+            console.log(tag, response.data);
+        } catch (error) {
+            res.status(500).json({ message: error.message });
+            console.log(tag, "Error: ", error);
+        }
+    },
+
     getResumeATS: async (req, res) => {
         try {
             res.status(200).json({ message: key });

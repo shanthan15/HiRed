@@ -1,7 +1,9 @@
-import React, { useState, useContext } from "react";
+import React, { useState } from "react";
 import axios from "axios";
 import { useNavigate } from "react-router-dom";
-import { useResume } from "../../../contexts/resumeContext"; // Import the custom hook
+import { useResume } from "../../../contexts/resumeContext";
+
+
 
 const LinkedMiddle = () => {
     const [linkedinLink, setLinkedinLink] = useState("");
@@ -15,20 +17,31 @@ const LinkedMiddle = () => {
         }
 
         try {
-            const response = await axios.get("http://192.168.4.46:3001/resumes/linkedin");
+            // TODO: change the URL before deployment
+            const response = await axios.post("http://192.168.4.49:3001/resumes/linkedin", {
+                linkedin: linkedinLink,
+            });
             console.log("Resume generated successfully:", response.data);
 
             // Dispatch the fetched resume data to context
-            dispatch({ type: "UPDATE_PERSONAL_INFO", payload: response.data.personalInfo });
+            const personalInfo = {
+                name: response.data.full_name || "",
+                email: response.data.personal_emails[0] || "",
+                phone: response.data.personal_numbers[0] || "",
+                location: `${response.data.city || ""}, ${response.data.state || ""}, ${response.data.country_full_name || ""}`.trim(),
+                linkedin: linkedinLink || "",
+                summary: response.data.summary || "",
+
+            };
+
+            dispatch({ type: "UPDATE_PERSONAL_INFO", payload: personalInfo });
             dispatch({ type: "ADD_EDUCATION", payload: response.data.education });
-            dispatch({ type: "ADD_EXPERIENCE", payload: response.data.experience });
-            dispatch({ type: "ADD_PROJECT", payload: response.data.projects });
+            dispatch({ type: "ADD_EXPERIENCE", payload: response.data.experiences });
+            dispatch({ type: "ADD_PROJECT", payload: response.data.accomplishment_projects });
             dispatch({ type: "ADD_SKILL", payload: response.data.skills });
 
             // Navigate to a resume preview page (if needed)
-            console.log("Updated context with resume data:", );
             navigate("/create-manual-resume");
-
         } catch (error) {
             console.error("There was an error generating the resume:", error);
             alert("Error generating the resume. Please try again.");
