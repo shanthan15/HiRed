@@ -23,6 +23,7 @@ import multer from 'multer';
 const require = createRequire(import.meta.url);
 const pdfParse = require('pdf-parse');
 import ResumeModel from './models/Resume.js';
+import JobRoutes from './routes/JobRoutes.js'
 
 // Configure multer for file upload
 const storage = multer.memoryStorage();
@@ -1236,7 +1237,9 @@ app.post("/student/jobs/:jobId/apply", verifyToken, async (req, res) => {
               .status(400)
               .json({ message: "You have already applied for this job" });
       }
-      job.applicants.push(studentId);
+      if (studentId && studentId !== null) {
+        job.applicants.push(studentId); // Avoid pushing null
+      }
       await job.save();
 
       res.status(200).json({ message: "Application submitted successfully" });
@@ -1268,6 +1271,8 @@ app.get("/student/jobs/applied", verifyToken, async (req, res) => {
           });
   }
 });
+
+app.use('/student/jobs', verifyToken, JobRoutes); // Add verifyToken if you want JWT protected route
 
 app.listen(PORT, () => {
 console.log(`Server is running on ${PORT}.`);
