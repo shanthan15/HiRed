@@ -15,7 +15,7 @@ const Notifications = () => {
   const fetchNotifications = async () => {
     try {
       const response = await axios.get("http://localhost:3001/notifications", {
-        headers: { Authorization: `Bearer ${localStorage.getItem("token")}` },
+        headers: { Authorization: `Bearer ${localStorage.getItem("studentAuthToken")}` },
       });
       setNotifications(response.data.notifications);
       setLoading(false);
@@ -58,7 +58,7 @@ const Notifications = () => {
   const markAsRead = async (notificationId) => {
     try {
       await axios.put(`http://localhost:3001/notifications/${notificationId}/read`, {}, {
-        headers: { Authorization: `Bearer ${localStorage.getItem("token")}` },
+        headers: { Authorization: `Bearer ${localStorage.getItem("studentAuthToken")}` },
       });
       setNotifications(notifications.map((n) =>
         n._id === notificationId ? { ...n, read: true } : n

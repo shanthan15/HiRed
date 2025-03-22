@@ -304,8 +304,8 @@ header .logo span{
 
 .bell-icon-wrapper {
   position: absolute;
-  top: 15px;  /* Adjust as needed */
-  right: 1px; /* Positions it to the top-right */
+  top: 5px;  /* Adjust as needed */
+  right: 0px; /* Positions it to the top-right */
   z-index: 9999; /* Ensure the icon itself is above other elements */
 }
 
