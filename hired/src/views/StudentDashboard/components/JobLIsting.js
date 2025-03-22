@@ -9,7 +9,7 @@ import { useNavigate } from "react-router-dom";
 
 // Job component to handle individual job listings and popups
 const Job = ({ job, handleOpenPopup }) => {
-    const { title, company, location, salary, skills, description, _id } = job;
+    const { title, company, location, salary, skills, description, _id, applied } = job;
 
     return (
         <div className="row job-list-row-1" data-aos="fade-right">
@@ -23,9 +23,10 @@ const Job = ({ job, handleOpenPopup }) => {
                     className="w-100" 
                     style={{ borderRadius: "0px" }} 
                     variant="contained" 
-                    onClick={() => handleOpenPopup(job)}
+                    onClick={() => !applied && handleOpenPopup(job)}
+                    disabled={applied}
                 >
-                    Apply
+                    {applied ? "Applied" : "Apply"}
                 </Button>
             </div>
         </div>
@@ -58,7 +59,7 @@ const JobListing = (selectedJobId) => {
                     return;
                 }
 
-                const response = await fetch(`${BACK_END_URI}/student/jobs`, {
+                const response = await fetch(`${BACK_END_URI}/student/jobs/with-status`, {
                     headers: {
                         Authorization: `Bearer ${token}`,
                         "Content-Type": "application/json",

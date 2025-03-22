@@ -1220,34 +1220,47 @@ app.get("/api/student/profile", verifyToken, async (req, res) => {
 // Apply to Job API Endpoint
 app.post("/student/jobs/:jobId/apply", verifyToken, async (req, res) => {
   const { jobId } = req.params;
-  const studentId = req.user.id; // Student ID from token
+  const studentId = req.user.id;
 
   try {
-      const job = await JobModel.findById(jobId);
-      const student = await StudentModel.findById(studentId);
+    const job = await JobModel.findById(jobId);
+    const student = await StudentModel.findById(studentId);
 
-      if (!job) {
-          return res.status(404).json({ message: "Job not found" });
-      }
-      if (!student) {
-          return res.status(404).json({ message: "Student not found" });
-      }
-      if (job.applicants.includes(studentId)) {
-          return res
-              .status(400)
-              .json({ message: "You have already applied for this job" });
-      }
-      if (studentId && studentId !== null) {
-        job.applicants.push(studentId); // Avoid pushing null
-      }
-      await job.save();
+    if (!job) {
+      return res.status(404).json({ message: "Job not found" });
+    }
 
-      res.status(200).json({ message: "Application submitted successfully" });
+    if (!student) {
+      return res.status(404).json({ message: "Student not found" });
+    }
+
+    if (job.applicants.includes(studentId)) {
+      return res
+        .status(400)
+        .json({ message: "You have already applied for this job" });
+    }
+
+    // Add student ID only if it's valid
+    if (studentId) {
+      job.applicants.push(studentId);
+    }
+
+    await job.save();
+
+    // Convert to plain JS object and add applied: true
+    const jobWithStatus = job.toObject();
+    jobWithStatus.applied = true;
+
+    res.status(200).json({
+      message: "Application submitted successfully",
+      job: jobWithStatus
+    });
   } catch (error) {
-      console.error("Error applying to job:", error);
-      res
-          .status(500)
-          .json({ message: "Failed to apply for the job", error: error.message });
+    console.error("Error applying to job:", error);
+    res.status(500).json({
+      message: "Failed to apply for the job",
+      error: error.message
+    });
   }
 });
 
