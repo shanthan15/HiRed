@@ -117,8 +117,9 @@ content = content.replace(/\\section\{Projects\}/, projectsSection);
 
 const resumeController = {
     getLinkedinProfile: async (req, res) => {
-        const URL = process.env.REACT_APP_PROXYCURL_URL;
         const token = process.env.REACT_APP_PROXYCURL_TOKEN;
+        const URL = process.env.REACT_APP_PROXYCURL_URL;
+
         try {
             const response = await axios.get(`${URL}${req.body.linkedin}`, {
                 headers: {
