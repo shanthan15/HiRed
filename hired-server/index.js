@@ -23,6 +23,7 @@ import multer from 'multer';
 const require = createRequire(import.meta.url);
 const pdfParse = require('pdf-parse');
 import ResumeModel from './models/Resume.js';
+import JobRoutes from './routes/JobRoutes.js'
 
 // Configure multer for file upload
 const storage = multer.memoryStorage();
@@ -1219,32 +1220,47 @@ app.get("/api/student/profile", verifyToken, async (req, res) => {
 // Apply to Job API Endpoint
 app.post("/student/jobs/:jobId/apply", verifyToken, async (req, res) => {
   const { jobId } = req.params;
-  const studentId = req.user.id; // Student ID from token
+  const studentId = req.user.id;
 
   try {
-      const job = await JobModel.findById(jobId);
-      const student = await StudentModel.findById(studentId);
+    const job = await JobModel.findById(jobId);
+    const student = await StudentModel.findById(studentId);
 
-      if (!job) {
-          return res.status(404).json({ message: "Job not found" });
-      }
-      if (!student) {
-          return res.status(404).json({ message: "Student not found" });
-      }
-      if (job.applicants.includes(studentId)) {
-          return res
-              .status(400)
-              .json({ message: "You have already applied for this job" });
-      }
+    if (!job) {
+      return res.status(404).json({ message: "Job not found" });
+    }
+
+    if (!student) {
+      return res.status(404).json({ message: "Student not found" });
+    }
+
+    if (job.applicants.includes(studentId)) {
+      return res
+        .status(400)
+        .json({ message: "You have already applied for this job" });
+    }
+
+    // Add student ID only if it's valid
+    if (studentId) {
       job.applicants.push(studentId);
-      await job.save();
+    }
 
-      res.status(200).json({ message: "Application submitted successfully" });
+    await job.save();
+
+    // Convert to plain JS object and add applied: true
+    const jobWithStatus = job.toObject();
+    jobWithStatus.applied = true;
+
+    res.status(200).json({
+      message: "Application submitted successfully",
+      job: jobWithStatus
+    });
   } catch (error) {
-      console.error("Error applying to job:", error);
-      res
-          .status(500)
-          .json({ message: "Failed to apply for the job", error: error.message });
+    console.error("Error applying to job:", error);
+    res.status(500).json({
+      message: "Failed to apply for the job",
+      error: error.message
+    });
   }
 });
 
@@ -1268,6 +1284,8 @@ app.get("/student/jobs/applied", verifyToken, async (req, res) => {
           });
   }
 });
+
+app.use('/student/jobs', verifyToken, JobRoutes); // Add verifyToken if you want JWT protected route
 
 app.listen(PORT, () => {
 console.log(`Server is running on ${PORT}.`);

@@ -25,7 +25,7 @@ BellIcon.css
 /* Updated styles for the bell-icon-wrapper */
 .bell-icon-wrapper {
   position: fixed;
-  top: 15px; /* Adjust as needed to align with header content */
+  top: 5px; /* Adjust as needed to align with header content */
   right: 1px; /* Reduced right margin to push it to the edge */
   z-index: 1001; /* Higher than header z-index (1000) */
 }
