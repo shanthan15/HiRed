@@ -1,0 +1,31 @@
+BellIcon.css
+.bell-icon-container {
+  position: relative; /* To contain the dropdown */
+}
+
+.bell-icon-button {
+  background: none;
+  border: none;
+  font-size: 1.5em; /* Adjust size */
+  cursor: pointer;
+}
+
+.notifications-dropdown {
+  position: absolute;
+  top: 100%; /* Position below the bell icon */
+  right: 0;
+  background-color: white;
+  border: 1px solid #ccc;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+  padding: 10px;
+  z-index: 100000; /* Ensure it's above other elements */
+  min-width: 300px; /* Adjust width */
+}
+
+/* Updated styles for the bell-icon-wrapper */
+.bell-icon-wrapper {
+  position: fixed;
+  top: 5px; /* Adjust as needed to align with header content */
+  right: 1px; /* Reduced right margin to push it to the edge */
+  z-index: 1001; /* Higher than header z-index (1000) */
+}

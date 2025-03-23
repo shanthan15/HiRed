@@ -7,7 +7,7 @@ const JobSchema = new mongoose.Schema({
   description: { type: String, required: true },
   location: { type: String, required: true },
   salary: { type: String, required: true },
-  applied: { type: Boolean, default: false , required: false},
+  // applied: { type: Boolean, default: false , required: false},
   university: { type: mongoose.Schema.Types.ObjectId, ref: 'universities', required: false },
   applicants: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Students' , required: false}]
 });

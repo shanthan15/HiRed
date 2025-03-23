@@ -69,6 +69,20 @@ const ResumeUpload = () => {
                 );
 
                 if (response.status === 200) {
+                    try {
+                        await axios.post(
+                            `${BACK_END_URI}/student/jobs/${jobId}/mark-applied`, // new API endpoint
+                            {}, // No body needed
+                            {
+                                headers: {
+                                    Authorization: `Bearer ${token}`,
+                                },
+                            }
+                        );
+                    } catch (markReadError) {
+                        console.error("Error marking job as applied:", markReadError);
+                        // Optionally, handle this error (e.g., notify the user or log it)
+                    }
                     setOpenDialog(true); // Show success dialog
                 } else {
                     console.error("Failed to apply for job:", response.status, response.data);
