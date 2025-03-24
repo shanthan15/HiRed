@@ -1,6 +1,6 @@
 import React from "react";
 import { Link } from "react-router-dom";
-import logo from "../../../assets/logo.png";
+import logo from "../../../assets/white_logo.png";
 import Button from '@mui/material/Button';
 import { MdMenuOpen } from "react-icons/md";
 import { MdOutlineMenu } from "react-icons/md";
@@ -10,7 +10,7 @@ import { IoLogOutOutline } from "react-icons/io5";
 const AdminHeader = () => {
     return(
         <>
-            <header className="d-flex align-items-center">
+            <header className="d-flex align-items-center" style={{backgroundColor: "#36B6FF"}}>
                 <div className="container-fluid">
                     <div className="row d-flex align-items-center w-100">
                      

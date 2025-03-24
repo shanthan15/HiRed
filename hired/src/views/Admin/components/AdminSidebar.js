@@ -34,11 +34,11 @@ const StudentSidebar = () => {
     });
     return(
         <>
-            <div className="student-sidebar">
+            <div className="student-sidebar" style={{backgroundColor: "#36B6FF"}}>
                 <ul>
                     <li>
                         <Link to="/admin">
-                        <Button className="w-100" style={getButtonStyle("/admin")}> 
+                        <Button className="w-100" style={getButtonStyle("/admin")} > 
                             <span className="icon"><MdDashboard /></span>Registered Universities
                             
                         </Button>

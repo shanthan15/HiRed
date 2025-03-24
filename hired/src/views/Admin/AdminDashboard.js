@@ -2,8 +2,7 @@ import React, { useState } from "react";
 import AdminSidebar from "./components/AdminSidebar";
 import Header from "./components/AdminHeader";
 import RegisteredUniversities from "./components/RegisteredUniversities";
-// import JobListing from "./components/JobLIsting";
-import '../../styles/StudentDashboard.css';
+
 
 const AdminDashboard = () => {
   return (

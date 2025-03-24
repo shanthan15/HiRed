@@ -46,7 +46,6 @@ const Univloginsignup = () => {
   
 
   const sendRecoveryCode = () => {
-    console.log(BACK_END_URI)
     if (validateEmail(resetEmail)) {
       axios.post(`${BACK_END_URI}/university-reset-password`, {email: resetEmail})
       .then((response) => {
@@ -70,7 +69,6 @@ const Univloginsignup = () => {
   const [serverError, setServerError] = useState("");
 
   const handleSubmit = async (e) => {
-    console.log(BACK_END_URI)
     e.preventDefault();
 
     let valid = true;
@@ -109,8 +107,6 @@ const Univloginsignup = () => {
         }
       );
 
-      console.log(response.data); // Log the response from the server
-
       // Store token in localStorage
       localStorage.setItem("authToken", response.data.token);
 
@@ -134,7 +130,6 @@ const Univloginsignup = () => {
 
 
   const handleSignInSubmit = async (e) => {
-    console.log(BACK_END_URI)
     e.preventDefault();
   
     let validate = true;
