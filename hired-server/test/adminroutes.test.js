@@ -2,7 +2,7 @@
 import request from 'supertest';
 import express from 'express';
 import bodyParser from 'body-parser';
-import AdminController from '../controllers/AdminController.js';
+import AdminController from '../controllers/admin/AdminController.js';
 import AdminModel from '../models/Admin.js';
 
 // mock the admin
