@@ -27,7 +27,12 @@ import Profile from "./views/StudentDashboard/ProfilePage";
 import ATSResume from "./views/StudentDashboard/ATSResumeChecker";
 import ApplyJob from "./views/StudentDashboard/components/ApplyJob";
 import AppliedJobs from "./views/StudentDashboard/components/AppliedJobs";
-import ResumeUpload from "./views/StudentDashboard/components/ApplyJob"
+import ResumeUpload from "./views/StudentDashboard/components/ApplyJob";
+import Admin from "./views/Admin/AdminDashboard";
+import RegisteredStudents from "./views/Admin/RegisteredStudents";
+import RegisteredEmployers from "./views/Admin/RegisteredEmployers";
+import AdminLogin from "./views/Admin/AdminLogin";
+
 const App = () => {
   // Protected Route Component
   const ProtectedRoute = ({ children }) => {
@@ -240,6 +245,12 @@ const App = () => {
         <Route path="/login" element={<Student_Login />} />
         <Route path="/forget-password" element={<Student_ForgetPassword />} />
         <Route path="/reset-password" element={<Student_ResetPassword />} />
+
+        <Route path="/admin" element={<Admin/>} />
+
+        <Route path="/registered-students" element={<RegisteredStudents/>} />
+        <Route path="/registered-employers" element={<RegisteredEmployers/>} />
+        <Route path="/admin-login" element={<AdminLogin/>} />
       </Routes>
     </BrowserRouter>
   );
