@@ -3,29 +3,32 @@ variables:
   GIT_DEPTH: "0"
 
 # Implementation of the build frontend stage
-build:
-  stage: build
-  image: node:20.18.0
-  script:
-    - chmod +x scripts/build.sh
-    - scripts/build.sh
-  artifacts:
-    paths:
-      - hired/build/
-      - hired-server/node_modules
+# build:
+#   stage: build
+#   image: node:20.18.0
+#   script:
+#     - chmod +x scripts/build.sh
+#     - scripts/build.sh
+#   artifacts:
+#     paths:
+#       - hired/build/
 
 # Test stage
 test:
   stage: test
   image: node:20.18.0
-  dependencies:
-    - build
+  # dependencies:
+  #   - build
   script:
     - chmod +x scripts/test.sh
     - scripts/test.sh
   before_script:
     - apt-get update -y
     - apt-get install -y texlive texlive-latex-extra texlive-fonts-recommended
+    - npm install --save-dev jest supertest @jest/globals ts-jest babel-jest
+  artifacts:
+    paths:
+      - coverage/
   
 
 # sonarqube stage to find the code smells
@@ -37,7 +40,7 @@ sonarqube:
     paths:
       - .sonar/cache
   dependencies:
-    - build
+    # - build
     - test
   script:
     - scripts/sonarqube.sh
@@ -52,7 +55,7 @@ deploy:
   tags:
     - atsdTest
   dependencies:
-    - build
+    # - build
     - test
     - sonarqube
   before_script:
