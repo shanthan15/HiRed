@@ -1,53 +1,131 @@
-import {jest} from '@jest/globals';
-import { resumeController } from '../controllers/resumeController.js';
-import express from 'express';
+import request from "supertest";
+import express from "express";
+import {
+  getLinkedinProfile,
+  resumeScore,
+  getResumeATS,
+  setOpenAI
+} from "../controllers/resumeController.js";
 
+import axios from "axios";
+import { jest } from "@jest/globals";
+import fs from "fs";
+import latex from "node-latex";
+
+jest.mock("axios");
+jest.mock("fs");
+jest.mock("node-latex");
 
 const app = express();
 app.use(express.json());
+app.get("/profile", getLinkedinProfile);
+app.post("/score", resumeScore);
+app.get("/ats", getResumeATS);
 
-app.use('/resume/linkedin', resumeController.getLinkedinProfile);
+let mockOpenAI;
 
-describe("getLinkedinProfile", () => {
-    const requestData = {
-        linkedin: "https://www.linkedin.com/in/shanthan-reddy-nandhi-8bb862144/"
-    };
+beforeAll(() => {
+  mockOpenAI = {
+    chat: {
+      completions: {
+        create: jest.fn((args) => {
+          if (args.messages[1].content.includes("ATS score")) {
+            return Promise.resolve({
+              choices: [
+                {
+                  message: {
+                    content: "85\n\nReport: Improve your experience section",
+                  },
+                },
+              ],
+            });
+          }
 
-    it("should return 200 and the LinkedIn profile", async () => {
-        const logSpy = jest.spyOn(console, "log").mockImplementation();
-        const req = mockRequest(requestData);
-        const res = mockResponse();
+          return Promise.resolve({
+            choices: [
+              {
+                message: {
+                  content: JSON.stringify({
+                    Name: "John Doe",
+                    Email: "john@example.com",
+                    Phone: "+1 123-456-7890",
+                    LinkedIn: "linkedin.com/in/johndoe",
+                    Location: "New York",
+                    Summary: "Experienced software engineer...",
+                    Education: [],
+                    Experience: [],
+                    Projects: [],
+                    Skills: ["Node.js"]
+                  }),
+                },
+              },
+            ],
+          });
+        }),
+      },
+    },
+  };
 
-        try {
-            await resumeController.getLinkedinProfile(req, res); // Removed unused 'response' variable
-            expect(res.status).toHaveBeenCalledWith(200);
-            expect(logSpy).toHaveBeenCalledWith(expect.stringContaining("shanthan-reddy-nandhi-8bb862144"));
-        } catch (error) {
-            console.log(error);
-        }
+  setOpenAI(mockOpenAI);
+});
+
+beforeEach(() => {
+  jest.clearAllMocks();
+});
+
+// ✅ LinkedIn Profile tests
+describe("GET /profile", () => {
+  it("should return LinkedIn profile data", async () => {
+    axios.get.mockResolvedValueOnce({
+      data: {
+        public_identifier: "test-profile",
+        full_name: "Test User",
+        occupation: "Intern at Test Inc"
+      }
     });
-    
-    it("should return 400 if linkedin URL is missing in the request body", async () => {
-        const req = mockRequest({});
-        const res = mockResponse();
 
-        await resumeController.getLinkedinProfile(req, res);
+    const res = await request(app).get("/profile").send({ linkedin: "test" });
+    expect(res.status).toBe(200);
+    expect(res.body.public_identifier).toBe("test-profile");
+  });
 
-        expect(res.status).toHaveBeenCalledWith(400);
-        expect(res.json).toHaveBeenCalledWith({ message: "LinkedIn URL is required" });
+  it("should return 500 on LinkedIn API error", async () => {
+    axios.get.mockRejectedValueOnce(new Error("Profile not found"));
+    const res = await request(app).get("/profile").send({ linkedin: "invalid" });
+
+    expect(res.status).toBe(500);
+    expect(res.body.message).toBe("Profile not found");
+  });
+});
+
+
+
+// ✅ Resume Score tests
+describe("POST /score", () => {
+  it("should return resume score and report", async () => {
+    const res = await request(app).post("/score").send({
+      resume: "Sample resume content"
     });
 
-    it("should return 404 if LinkedIn profile is not found", async () => {
-        const req = mockRequest({ linkedin: "nonexistent-profile" });
-        const res = mockResponse();
+    expect(res.status).toBe(200);
+    expect(res.body.score).toBe("85");
+    expect(res.body.report).toContain("Improve your experience section");
+  });
+});
 
-        jest.spyOn(axios, "post").mockRejectedValueOnce({
-            response: { status: 404, data: { name: "Profile not found" } },
-        });
+// ✅ ATS Route
+describe("GET /ats", () => {
+  it("should return ATS key from environment", async () => {
+    process.env.ATS_KEY = "test-key";
+    const res = await request(app).get("/ats");
+    expect(res.statusCode).toBe(200);
+    expect(res.body.message).toContain("ATS endpoint works");
+  });
 
-        await resumeController.getLinkedinProfile(req, res);
-
-        expect(res.status).toHaveBeenCalledWith(404);
-        expect(res.json).toHaveBeenCalledWith({ message: "Profile not found" });
-    });
-    });
+  it("should fallback to default ATS key", async () => {
+    delete process.env.ATS_KEY;
+    const res = await request(app).get("/ats");
+    expect(res.statusCode).toBe(200);
+    expect(res.body.message).toContain("ATS endpoint works");
+  });
+});

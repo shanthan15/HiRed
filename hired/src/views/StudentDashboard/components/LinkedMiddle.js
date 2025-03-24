@@ -18,7 +18,7 @@ const LinkedMiddle = () => {
 
         try {
             // TODO: change the URL before deployment
-            const response = await axios.post("http://192.168.4.49:3001/resumes/linkedin", {
+            const response = await axios.post("http://127.0.0.1:3001/resumes/linkedin", {
                 linkedin: linkedinLink,
             });
             console.log("Resume generated successfully:", response.data);

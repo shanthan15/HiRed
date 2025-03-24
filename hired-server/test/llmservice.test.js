@@ -2,7 +2,6 @@ import { jest } from '@jest/globals';
 import request from 'supertest';
 import express from 'express';
 import OpenAI from 'openai';
-import { resumeRoutes } from '../routes/resumeRoutes.js';
 import { resumeController } from '../controllers/resumeController.js';
 
 const app = express();

@@ -1,6 +1,6 @@
 import express from 'express';
 
-import { resumeController } from '../controllers/resumeController.js';
+import * as resumeController from '../controllers/resumeController.js';
 import cors from 'cors';
 
 const router = express.Router();

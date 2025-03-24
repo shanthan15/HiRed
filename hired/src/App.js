@@ -188,21 +188,21 @@ const App = () => {
         <Route
           path="/create-resume"
           element={
-            <StudentProtectedRoute>
+         //   <StudentProtectedRoute>
             <ResumeProvider>
               <LinkedInput />
             </ResumeProvider>
-          </StudentProtectedRoute>
+        //  </StudentProtectedRoute>
           }
         />
         <Route
           path="/create-manual-resume"
           element={
-            <StudentProtectedRoute>
+          //  <StudentProtectedRoute>
             <ResumeProvider>
               <GenerateResume />
             </ResumeProvider>
-           </StudentProtectedRoute>
+          // </StudentProtectedRoute>
           }
         />
         <Route

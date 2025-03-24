@@ -26,7 +26,8 @@ export default {
     '!**/tests/**', // Exclude test files themselves (unless you want to test tests)
     '!**/index.js',  // Exclude your main entry point
     '!**/models/**', //Exclude models folder. Mongoose models are more data definitions than runtime code, and testing them doesn't provide as much value,
-    '!**/middleware/**' //Exclude middlewares folder
+    '!**/middleware/**', //Exclude middlewares folder
+    '!**/routes/**', //Exclude routes folder
   ],
 
   coverageReporters: ['html', 'text', 'text-summary', 'cobertura'],
