@@ -20,8 +20,17 @@ const ResumeUpload = () => {
     const navigate = useNavigate();
     const location = useLocation();  // Use useLocation hook
 
+    const handleCreateResumeClick = () => {
+        localStorage.setItem("jobIdForApplication", jobId);  // Store jobId in localStorage
+        navigate('/create-resume');
+      };
+      
+
     // Get the job ID from the route state (using useLocation)
-    const jobId = location.state?.jobId;
+    // const jobId = location.state?.jobId;
+
+    const jobId = localStorage.getItem("jobIdForApplication");
+
 
     useEffect(() => {
         console.log("Job ID from location state:", jobId);  // Debugging
@@ -129,7 +138,7 @@ const ResumeUpload = () => {
                                     <div className="text-center">
                                         <Button
                                             className="button1 p-4 d-flex flex-column align-items-center"
-                                            onClick={() => navigate('/create-resume')}
+                                            onClick={handleCreateResumeClick}
                                             style={{ width: '200px', height: '200px' }}
                                         >
                                             <IoDocumentAttachOutline className="resume-icon mb-2" style={{ fontSize: '48px' }} />
