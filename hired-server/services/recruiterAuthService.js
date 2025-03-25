@@ -1,4 +1,3 @@
-// services/recruiterAuthService.js (updated)
 import RealRecruiter from '../models/Recruiter.js';
 import realBcrypt from 'bcrypt';
 import realJwt from 'jsonwebtoken';
@@ -41,6 +40,9 @@ class RecruiterAuthService {
   }
 
   async createRecruiter(recruiterData) {
+    // Hash the password before saving to ensure authentication works correctly
+    const salt = await this.bcrypt.genSalt(10);
+    recruiterData.password = await this.bcrypt.hash(recruiterData.password, salt);
     const recruiter = new this.Recruiter(recruiterData);
     await recruiter.save();
     const token = this.generateToken(recruiter);
@@ -48,7 +50,7 @@ class RecruiterAuthService {
   }
 
   async updateRecruiter(id, updateData) {
-    // If password is included, hash it
+    // If password is included in update, hash it before saving
     if (updateData.password) {
       const salt = await this.bcrypt.genSalt(10);
       updateData.password = await this.bcrypt.hash(updateData.password, salt);
