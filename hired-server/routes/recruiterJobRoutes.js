@@ -1,7 +1,7 @@
 // routes/recruiterJobRoutes.js
 import express from "express";
 import RecruiterJobController from "../controllers/recruiterJobController.js";
-import verifyToken from "./verifyToken.js"; // Use your existing auth middleware
+import verifyToken from "../middleware/RecruiterVerifyToken.js"; // Use your existing auth middleware
 
 const router = express.Router();
 const controller = new RecruiterJobController();

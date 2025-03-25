@@ -1,7 +1,7 @@
 // routes/recruiterAuthRoutes.js (updated)
 import express from 'express';
 import RecruiterAuthController from '../controllers/recruiterAuthController.js';
-import verifyToken from "./verifyToken.js";
+import verifyToken from "../middleware/RecruiterVerifyToken.js";
 const router = express.Router();
 const controller = new RecruiterAuthController();
 

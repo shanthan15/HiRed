@@ -2,6 +2,7 @@ import mongoose from "mongoose";
 import NotificationModel from "../models/Notification.js";
 import StudentModel from "../models/Students.js";
 import { createJobNotifications, getNotificationsForUser, markNotificationAsRead } from "../controllers/notifications.js";
+import { jest } from '@jest/globals';
 
 jest.mock("../models/Notification.js");
 jest.mock("../models/Students.js");

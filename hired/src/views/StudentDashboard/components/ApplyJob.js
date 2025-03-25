@@ -23,10 +23,10 @@ const ResumeUpload = () => {
     const location = useLocation();
 
     //removed this while solving merge conflicts 
-    // const handleCreateResumeClick = () => {
-    //     localStorage.setItem("jobIdForApplication", jobId);  // Store jobId in localStorage
-    //     navigate('/create-resume');
-    //   };
+    const handleCreateResumeClick = () => {
+        localStorage.setItem("jobIdForApplication", jobId);  // Store jobId in localStorage
+        navigate('/create-resume');
+      };
       
 
     // // Get the job ID from the route state (using useLocation)

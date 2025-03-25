@@ -1,7 +1,7 @@
 // routes/accessRequestRoutes.js
 import express from 'express';
 import AccessRequestController from '../controllers/accessRequestController.js';
-import verifyToken from './verifyToken.js';
+import verifyToken from '../middleware/RecruiterVerifyToken.js';
 
 const router = express.Router();
 const controller = new AccessRequestController();

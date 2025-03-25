@@ -1,7 +1,7 @@
 // routes/RecruiterStudentRoutes.js
 import express from "express";
 import RecruiterStudentController from "../controllers/RecruiterStudentController.js";
-import verifyToken from "./verifyToken.js"; // Assuming you have this middleware
+import verifyToken from "../middleware/RecruiterVerifyToken.js"; // Assuming you have this middleware
 
 const router = express.Router();
 

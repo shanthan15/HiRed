@@ -11,16 +11,10 @@ const AccessRequestsPage = () => {
   const [error, setError] = useState(null);
 
   const token = localStorage.getItem("authToken");
-  const universityId = localStorage.getItem("universityId");
 
   // Fetch requests from backend
   useEffect(() => {
     const fetchRequests = async () => {
-      if (!universityId) {
-        setError("University ID not found in local storage");
-        return;
-      }
-
       setLoading(true);
       try {
         // Get all access requests
@@ -36,22 +30,14 @@ const AccessRequestsPage = () => {
         
         console.log("Raw API Response:", response.data);
         
-        // Filter requests by university ID
-        const filteredData = response.data.filter(request => {
-          return request.university && request.university._id === universityId;
-        });
-        
-        console.log("Filtered by universityId:", filteredData);
-        
-        // Transform the data to ensure we have proper recruiter IDs
-        const transformedData = await Promise.all(filteredData.map(async request => {
+        // Instead of filtering by universityId, we use all the data.
+        const transformedData = await Promise.all(response.data.map(async request => {
           let recruiterId, recruiterName = "Unknown";
           
           // Handle different possible data structures for recruiter field
           if (typeof request.recruiter === 'string') {
             recruiterId = request.recruiter;
           } else if (request.recruiter && request.recruiter._id) {
-            // If it's already populated as an object
             recruiterId = request.recruiter._id;
             recruiterName = request.recruiter.name || "Unknown";
           } else {
@@ -103,11 +89,8 @@ const AccessRequestsPage = () => {
     };
     
     fetchRequests();
-  }, [token, universityId]);
+  }, [token]);
 
-  // Handler functions remain the same
-  // ...
-  
   // Handle approve action
   const handleApprove = async (id) => {
     try {
@@ -237,7 +220,7 @@ const AccessRequestsPage = () => {
         <div className="requests-container">
           {filteredRequests.length === 0 ? (
             <div className="no-requests">
-              <p>No requests found for your university</p>
+              <p>No requests found</p>
             </div>
           ) : (
             <table className="requests-table">
