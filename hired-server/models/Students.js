@@ -8,8 +8,6 @@ const StudentSchema = new mongoose.Schema({
     university: { type: mongoose.Schema.Types.ObjectId, ref: 'universities' }
 });
 
-console.log("StudentSchema definition:", StudentSchema);  // Add this line
-
 const StudentModel = mongoose.model("students", StudentSchema);
 
 export default StudentModel;

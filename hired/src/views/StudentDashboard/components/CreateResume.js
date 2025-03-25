@@ -1,29 +1,70 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import axios from "axios";
+import resume from "../../../assets/resume.pdf";
+import {useResume } from "../../../contexts/resumeContext";
+import { useLocation, useNavigate } from "react-router-dom";
 
 const CreateResume = () => {
+  const { state } = useResume();
+  console.log(state.experience[0]);
+
   const BACK_END_URI = process.env.REACT_APP_BACK_END_API_URL
   const [formData, setFormData] = useState({
     user: "username",
-    name: "",
-    linkedin: "",
-    phone: "",
-    email: "",
-    location: "",
-    summary: "",
-    education: [{ institution: "", location: "", startDate: "", endDate: "", currentlyStudying: false }],
-    experience: [{ organization: "", role: "", location: "", startDate: "", endDate: "", currentlyWorking: false, responsibilities: [""] }],
-    projects: [{ title: "", technologies: "", link: "", description: [""], startDate: "", endDate: "" }],
-    skills: [""]
+    name: state.personalInfo.name || "",
+    linkedin: state.personalInfo.linkedin || "",
+    phone: state.personalInfo.phone || "",
+    email: state.personalInfo.email || "",
+    location: state.personalInfo.location || "",
+    summary: state.personalInfo.summary || "",
+    education: state.education && state.education[0] ? state.education[0].map((edu) => ({
+      institution: edu.school || "",
+      location: "",
+      startDate: edu.starts_at ? `${edu.starts_at.year}-${String(edu.starts_at.month).padStart(2, "0")}-${String(edu.starts_at.day).padStart(2, "0")}` : "",
+      endDate: edu.ends_at ? `${edu.ends_at.year}-${String(edu.ends_at.month).padStart(2, "0")}-${String(edu.ends_at.day).padStart(2, "0")}` : "",
+      currentlyStudying: false,
+    })) : [],
+    experience: state.experience && state.experience[0] ? state.experience[0].map((exp) => ({
+      organization: exp.company || "",
+      role: exp.title || "",
+      location: exp.location || "",
+      startDate: exp.starts_at ? `${exp.starts_at.year}-${String(exp.starts_at.month).padStart(2, "0")}-${String(exp.starts_at.day).padStart(2, "0")}` : "",
+      endDate: exp.ends_at ? `${exp.ends_at.year}-${String(exp.ends_at.month).padStart(2, "0")}-${String(exp.ends_at.day).padStart(2, "0")}` : "",
+      currentlyWorking: false,
+      responsibilities: Array.isArray(exp.description) ? exp.description : [exp.description || ""],
+    })) : [],
+    projects: state.projects && state.projects[0] ? state.projects[0].map((proj) => ({
+      title: proj.title || "",
+      technologies: proj.technologies || "",
+      link: proj.url || "",
+      startDate: proj.starts_at ? `${proj.starts_at.year}-${String(proj.starts_at.month).padStart(2, "0")}-${String(proj.starts_at.day).padStart(2, "0")}` : "",
+      endDate: proj.ends_at ? `${proj.ends_at.year}-${String(proj.ends_at.month).padStart(2, "0")}-${String(proj.ends_at.day).padStart(2, "0")}` : "",
+      description: Array.isArray(proj?.description) ? proj.description : [proj.description || ""],
+    })) : [],
+    skills: Array.isArray(state.skills) ? state.skills : [state.skills || ""],
   });
 
   const [errors, setErrors] = useState({});
   const [showModal, setShowModal] = useState(false);
+  const [loading, setLoading] = useState(false); // Loading state
+  const [errorMessage, setErrorMessage] = useState(""); // To hold any error messages
+  const [previewUrl, setPreviewUrl] = useState(""); // URL for the resume preview
+  const [isPreview, setIsPreview] = useState(false); // Whether to show preview or not
 
   // Regular expressions for validation
   const phoneRegex = /^\+?[1-9]\d{1,14}$/;
   const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/; // Basic email validation
   const titleRegex = /\d/; // Title should not contain any digits
+
+  const location = useLocation();
+  const navigate = useNavigate(); 
+  // const jobId = location.state?.jobId;
+  const jobId = localStorage.getItem("jobIdForApplication");
+
+  useEffect(() => {
+    console.log("Job ID from route state:", jobId); // Debug log
+  }, [jobId]);
+
 
   const validateForm = () => {
     const newErrors = {};
@@ -128,33 +169,87 @@ const CreateResume = () => {
     e.preventDefault();
     const formErrors = validateForm();
     setErrors(formErrors);
-    console.log("Form data", formData);
-
+    // console.log("Form data", formData);
+  
     if (Object.keys(formErrors).length === 0) {
-      await axios.post(`${BACK_END_URI}/resumes/generate`, formData, {
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        responseType: 'blob' // Important for handling binary data
-      })
-        .then(response => {
-          const url = window.URL.createObjectURL(new Blob([response.data]));
-          const link = document.createElement('a');
-          link.href = url;
-          link.setAttribute('download', 'resume.pdf'); // Specify the file name
-          document.body.appendChild(link);
-          link.click();
-          link.remove();
-          console.log("Form submitted successfully");
-
-          // Show the modal
-          setShowModal(true);
-          setTimeout(() => setShowModal(false), 3000); // Hide the modal after 3 seconds
-        })
-        .catch(error => {
-          console.error("There was an error submitting the form", error);
+      setLoading(true);
+      setErrorMessage("");
+  
+      try {
+        const response = await axios.post(`${BACK_END_URI}/resumes/generate`, formData, {
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          responseType: 'blob' // Important for handling binary data
         });
+  
+        setLoading(false);
+        // console.log(response.data);
+  
+        const url = window.URL.createObjectURL(new Blob([response.data]));
+        setPreviewUrl(url); // Set the preview URL here
+        setIsPreview(true); // Show the preview modal
+  
+        // Create a URL for the Blob response
+        const fileURL = URL.createObjectURL(response.data);
+  
+        // Open the PDF in a new tab
+        window.open(fileURL, '_blank');
+  
+        // Trigger the download directly
+        const link = document.createElement('a');
+        link.href = fileURL;
+        // console.log(link.href);
+        link.download = 'resume.pdf';
+        link.click(); // Only call click once to trigger the download
+  
+        console.log("Form submitted successfully");
+  
+        // Show success modal
+        setShowModal(true);
+        setTimeout(() => setShowModal(false), 3000); // Hide the modal after 3 seconds
+      } catch (error) {
+        setLoading(false);
+        setErrorMessage("There was an error submitting the form. Please try again.");
+        console.error("There was an error submitting the form", error);
+  
+        // Show error modal
+        setShowModal(true); 
+      }
     }
+  };
+  
+  const handleDownload = async () => {
+    try{  
+      // Trigger the download after previewing
+        const link = document.createElement("a");
+        link.href = previewUrl;
+        link.setAttribute("download", "resume.pdf"); // Specify the file name
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        // setIsPreview(false); // Close preview after downloading
+
+        const jobId = localStorage.getItem("jobIdForApplication");
+        console.log("Job ID for application:", jobId);
+        const token = localStorage.getItem("studentAuthToken");
+        if (jobId && token) {
+          const response = await axios.post(
+            `${BACK_END_URI}/student/jobs/${jobId}/apply`,
+            {},
+            { headers: { Authorization: `Bearer ${token}` } }
+          );
+          console.log("Applied response:", response.data);
+        } else {
+          console.error("Missing jobId or token");
+        }
+
+        // ✅ Redirect to applied jobs
+        navigate("/applied-jobs");
+    } catch (error) {
+      console.error("Error during apply or navigation:", error);
+    }
+    localStorage.removeItem("jobIdForApplication");
   };
 
   return (
@@ -165,6 +260,8 @@ const CreateResume = () => {
             <h2>User Information Form</h2>
             <form onSubmit={handleSubmit}>
               {/* Basic Information */}
+              {/* Loading spinner */}
+              
               <div className="row mb-3">
                 <div className="col-md-4 col-12 col-sm-12 col-lg-4">
                   <label className="form-label create-resume-label">Name</label>
@@ -328,27 +425,40 @@ const CreateResume = () => {
                 <button type="button" className="btn edit-btn" onClick={() => setFormData({ ...formData, skills: [...formData.skills, ""] })}>Add Skill</button>
               </div>
 
-              <button type="submit" className="btn save-btn">Generate Resume</button>
+              {loading && (
+                <div className="text-center">
+                  <div className="spinner-border text-primary" role="status">
+                    <span className="visually-hidden">Loading...</span>
+                  </div>
+                  <p>Generating your resume...</p>
+                </div>
+              )}
+
+<button type="submit"  className="btn save-btn" disabled={loading}>
+                {loading ? "Generating..." : "Generate Resume"}
+              </button>
             </form>
           </div>
         </div>
       </div>
 
-      {/* Modal */}
-      {showModal && (
-        <div className="modal" style={{ display: 'block', backgroundColor: 'rgba(250, 250, 250, 0)' }}>
-          <div className="modal-dialog modal-dialog-centered"> 
-            <div className="modal-content modal-content-centered">
-              <div className="modal-body text-center p-4">
-                <div className="text-success mb-3">
-                  <i className="fas fa-check-circle " style={{ fontSize: '2rem' }}></i>
-                </div>
-                <p>Downloaded</p>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
+      {/* Modal for Preview */}
+      {isPreview && (
+  <div className="preview-modal">
+    <div className="preview-modal-content">
+      <h3>Preview Your Resume</h3>
+      <iframe 
+        src={resume}
+        width="100%" 
+        height="600px" 
+        title="Resume Preview" 
+      ></iframe>
+      <button onClick={handleDownload} className="btn btn-primary">Apply For the job</button>
+      <button onClick={() => setIsPreview(false)} className="btn btn-secondary">Close Preview</button>
+    </div>
+  </div>
+)}
+
     </div>
   );
 }
