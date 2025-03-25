@@ -1,6 +1,6 @@
 import React from "react";
 import { NavLink, useNavigate } from "react-router-dom";
-import { FaPlus, FaList, FaUniversity, FaHome } from "react-icons/fa";
+import { FaList, FaUniversity, FaHome } from "react-icons/fa";
 import { IoLogOut } from "react-icons/io5";
 import whiteLogo from "../../../assets/white_logo.png"; // Adjust the path as needed
 

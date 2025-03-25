@@ -1,336 +1,262 @@
-/* Job Detail Page Styles */
-.job-detail-page {
-    padding: 24px;
-    max-width: 1200px;
-    margin: 0 auto;
-  }
-  
-  .back-button-container {
-    margin-bottom: 20px;
-  }
-  
-  .back-button {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    padding: 8px 16px;
-    background-color: #f5f5f5;
-    border: none;
-    border-radius: 4px;
-    cursor: pointer;
-    font-weight: 500;
-    transition: background-color 0.2s;
-  }
-  
-  .back-button:hover {
-    background-color: #e0e0e0;
-  }
-  
-  .job-detail-header {
-    margin-bottom: 24px;
-    border-bottom: 1px solid #e0e0e0;
-    padding-bottom: 16px;
-  }
-  
-  .job-detail-header h1 {
-    font-size: 28px;
-    margin-bottom: 8px;
-    color: #333;
-  }
-  
-  .job-meta {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 16px;
-    font-size: 14px;
-    color: #666;
-  }
-  
-  .job-company {
-    font-weight: 600;
-  }
-  
-  .job-status {
-    display: inline-block;
-    padding: 4px 8px;
-    border-radius: 4px;
-    font-weight: 500;
-    text-transform: uppercase;
-    font-size: 12px;
-  }
-  
-  .job-status.active {
-    background-color: #e6f7e6;
-    color: #2e7d32;
-  }
-  
-  .job-status.closed {
-    background-color: #f5f5f5;
-    color: #757575;
-  }
-  
-  .job-detail-content {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 32px;
-  }
-  
-  @media (max-width: 768px) {
-    .job-detail-content {
-      grid-template-columns: 1fr;
-    }
-  }
-  
-  .job-info-section {
-    background-color: #fff;
-    border-radius: 8px;
-    padding: 24px;
-    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
-  }
-  
-  .job-info-section h2 {
-    font-size: 20px;
-    margin-bottom: 16px;
-    padding-bottom: 8px;
-    border-bottom: 1px solid #f0f0f0;
-  }
-  
-  .job-detail-item {
-    margin-bottom: 24px;
-  }
-  
-  .job-detail-item h3 {
-    font-size: 16px;
-    margin-bottom: 8px;
-    color: #555;
-  }
-  
-  .job-stats {
-    display: flex;
-    gap: 16px;
-    margin-top: 24px;
-    flex-wrap: wrap;
-  }
-  
-  .stat-item {
-    background-color: #f9f9f9;
-    padding: 12px 16px;
-    border-radius: 6px;
-    flex: 1;
-    min-width: 120px;
-  }
-  
-  .stat-label {
-    display: block;
-    font-size: 12px;
-    color: #666;
-    margin-bottom: 4px;
-  }
-  
-  .stat-value {
-    font-size: 16px;
-    font-weight: 600;
-    color: #333;
-  }
-  
-  /* Applicants Section */
-  .applicants-section {
-    background-color: #fff;
-    border-radius: 8px;
-    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
-    display: flex;
-    flex-direction: column;
-    max-height: 800px;
-  }
-  
-  .applicants-header {
-    padding: 20px 24px;
-    border-bottom: 1px solid #f0f0f0;
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    align-items: center;
-    gap: 16px;
-  }
-  
-  .applicants-header h2 {
-    font-size: 20px;
-    margin: 0;
-  }
-  
-  .sorting-controls {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    flex-wrap: wrap;
-  }
-  
-  .sort-button {
-    background: none;
-    border: 1px solid #e0e0e0;
-    border-radius: 4px;
-    padding: 6px 12px;
-    font-size: 13px;
-    display: flex;
-    align-items: center;
-    gap: 4px;
-    cursor: pointer;
-    transition: all 0.2s;
-  }
-  
-  .sort-button:hover {
-    background-color: #f5f5f5;
-  }
-  
-  .sort-button.active {
-    background-color: #f0f7ff;
-    border-color: #d0e3ff;
-    color: #0066cc;
-  }
-  
-  .sort-icon {
-    font-size: 12px;
-  }
-  
-  .sort-icon.asc {
-    transform: rotate(180deg);
-  }
-  
-  .applicants-list {
-    padding: 16px 24px;
-    overflow-y: auto;
-    flex: 1;
-  }
-  
-  .no-applicants {
-    text-align: center;
-    padding: 32px 0;
-    color: #666;
-  }
-  
-  .applicant-card {
-    display: flex;
-    padding: 16px;
-    border: 1px solid #f0f0f0;
-    border-radius: 8px;
-    margin-bottom: 16px;
-    background-color: #fff;
-    transition: box-shadow 0.2s;
-    flex-wrap: wrap;
-    gap: 16px;
-  }
-  
-  .applicant-card:hover {
-    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.05);
-  }
-  
-  .applicant-info {
-    flex: 1;
-    min-width: 300px;
-  }
-  
-  .applicant-name {
-    font-size: 18px;
-    margin: 0 0 8px 0;
-    color: #333;
-  }
-  
-  .applicant-meta {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 16px;
-    margin-bottom: 12px;
-  }
-  
-  .meta-item {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-  }
-  
-  .meta-label {
-    font-size: 13px;
-    color: #666;
-    font-weight: 500;
-  }
-  
-  .meta-value {
-    font-size: 14px;
-  }
-  
-  .ats-score {
-    font-weight: 600;
-  }
-  
-  .ats-score.high {
-    color: #2e7d32;
-  }
-  
-  .ats-score.medium {
-    color: #f57c00;
-  }
-  
-  .ats-score.low {
-    color: #d32f2f;
-  }
-  
-  .applicant-skills, .applicant-experience {
-    font-size: 14px;
-    margin-top: 8px;
-  }
-  
-  .applicant-actions {
-    display: flex;
-    gap: 8px;
-    flex-wrap: wrap;
-    align-items: flex-start;
-    min-width: 200px;
-  }
-  
-  .action-btn {
-    padding: 8px 16px;
-    border: none;
-    border-radius: 4px;
-    cursor: pointer;
-    font-weight: 500;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    width: 100%;
-    justify-content: center;
-    transition: background-color 0.2s;
-  }
-  
-  .resume-btn {
-    background-color: #f5f5f5;
-    color: #333;
-  }
-  
-  .resume-btn:hover {
-    background-color: #e0e0e0;
-  }
-  
-  .interview-btn {
-    background-color: #e3f2fd;
-    color: #0066cc;
-  }
-  
-  .interview-btn:hover {
-    background-color: #bbdefb;
-  }
-  
-  .interview-selected-btn {
-    background-color: #e6f7e6;
-    color: #2e7d32;
-    cursor: default;
-  }
-  
-  /* Clickable job item style */
-  .job-item.clickable {
-    cursor: pointer;
-    transition: background-color 0.2s;
-  }
-  
-  .job-item.clickable:hover {
-    background-color: #f8f9fa;
-  }
+/* Container: reduce max-width to minimize empty space. Adjust as needed. */
+.job-details-page {
+ /* max-width: 900px;  */
+  margin: 0 auto;
+  padding: 10px;
+}
+
+/* Top header: arrow on left, actions on right */
+.job-details-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center; /* ensures vertical alignment */
+  margin-bottom: 20px;
+}
+
+/* Back button: arrow only */
+.back-button {
+  background-color: transparent;
+  border: 1px solid #ccc;
+  padding: 8px 16px;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 16px; 
+  line-height: 1; 
+}
+
+.back-button:hover {
+  background-color: #f5f5f5;
+}
+
+/* Edit/Delete container on the right */
+.job-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* Common style for both buttons: align icon & text horizontally */
+.action-btn {
+  display: inline-flex; 
+  align-items: center; 
+  justify-content: center;
+  gap: 6px; /* space between icon and text */
+  padding: 8px 16px;
+  font-size: 14px;
+  border-radius: 4px;
+  border: none;
+  cursor: pointer;
+}
+
+/* Edit button styles */
+.edit-btn {
+  background-color: #f0f0f0;
+  color: #333;
+}
+.edit-btn:hover {
+  background-color: #e0e0e0;
+}
+
+/* Delete button styles */
+.delete-btn {
+  background-color: #f8d7da;
+  color: #721c24;
+}
+.delete-btn:hover {
+  background-color: #f1b0b7;
+}
+
+/* Job Title & Status */
+.job-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.job-header h1 {
+  margin: 0;
+  font-size: 24px;
+}
+
+/* Status badge (active, closed, etc.) */
+.status-badge {
+  padding: 4px 10px;
+  border-radius: 16px;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.active {
+  background-color: #e6f7ea;
+  color: #2d8a39;
+}
+.closed {
+  background-color: #f7e6e6;
+  color: #8a2d2d;
+}
+.pending {
+  background-color: #f7f3e6;
+  color: #8a762d;
+}
+.new {
+  background-color: #e6f0f7;
+  color: #2d5f8a;
+}
+
+/* Meta Info (company, location, etc.) */
+.job-meta {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 15px;
+  margin-bottom: 30px;
+  background-color: #f9f9f9;
+  padding: 15px;
+  border-radius: 8px;
+}
+
+.meta-item {
+  display: flex;
+  flex-direction: column;
+}
+
+.meta-label {
+  font-size: 12px;
+  color: #666;
+  margin-bottom: 4px;
+}
+
+.meta-value {
+  font-size: 16px;
+  font-weight: 500;
+}
+
+/* Generic sections (Description, Requirements, etc.) */
+.job-section {
+  margin-bottom: 30px;
+}
+
+.job-section h2 {
+  font-size: 18px;
+  margin-bottom: 15px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid #eee;
+}
+
+/* Skills & Universities */
+.skills-list,
+.university-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.skill-tag,
+.university-tag {
+  background-color: #f0f0f0;
+  padding: 5px 10px;
+  border-radius: 16px;
+  font-size: 14px;
+}
+
+.university-tag {
+  background-color: #e6f0f7;
+  color: #2d5f8a;
+}
+
+/* Applicants Section */
+.applicants-section {
+  margin-bottom: 20px;
+}
+
+.applicants-container {
+  max-height: 450px;
+  overflow-y: auto;
+  border: 1px solid #eee;
+  border-radius: 8px;
+  padding: 10px;
+}
+
+.applicants-list {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.applicant-card {
+  border: 1px solid #e0e0e0;
+  border-radius: 8px;
+  padding: 15px;
+  background-color: #fff;
+}
+
+.applicant-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+.applicant-header h3 {
+  margin: 0;
+  font-size: 18px;
+}
+
+.applicant-meta {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 10px;
+  margin-bottom: 15px;
+}
+
+.applicant-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.view-resume-btn,
+.contact-btn {
+  padding: 8px 15px;
+  border-radius: 4px;
+  border: none;
+  cursor: pointer;
+  font-size: 14px;
+}
+
+.view-resume-btn {
+  background-color: #f0f0f0;
+  color: #333;
+}
+.view-resume-btn:hover {
+  background-color: #e0e0e0;
+}
+
+.contact-btn {
+  background-color: #4a6fdc;
+  color: #fff;
+}
+.contact-btn:hover {
+  background-color: #3a5fcc;
+}
+
+.no-applicants {
+  text-align: center;
+  padding: 20px;
+  color: #666;
+}
+
+/* Loading & Error states */
+.loading-container,
+.error-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 300px;
+  text-align: center;
+}
+
+.error-container .back-button {
+  margin-top: 20px;
+}

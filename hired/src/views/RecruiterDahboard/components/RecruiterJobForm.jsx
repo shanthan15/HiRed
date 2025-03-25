@@ -1,6 +1,7 @@
-import React, { useState } from "react";
-import { FaSave, FaTimes } from "react-icons/fa";
+import React, { useState, useEffect, useRef } from "react";
+import { FaSave, FaTimes, FaSyncAlt } from "react-icons/fa";
 import SkillsInput from "../../CreateJob/components/SkillsInput";
+import axios from "axios";
 
 const RecruiterJobForm = ({ onClose, onSave }) => {
   const [formData, setFormData] = useState({
@@ -13,22 +14,62 @@ const RecruiterJobForm = ({ onClose, onSave }) => {
     salary: "",
     status: "Active",
     posted: new Date().toISOString().split('T')[0],
-    applicants: 0,
+    applicantCount: 0,
     isUniversitySpecific: false,
     selectedUniversities: []
   });
 
   const [errors, setErrors] = useState({});
+  const [universities, setUniversities] = useState([]);
+  const [loading, setLoading] = useState(false);
+  const [apiError, setApiError] = useState("");
+  const isSubmitting = useRef(false); // Use ref to track submission state
 
-  // Mock universities data - in a real app this would come from an API
-  const universities = [
-    { id: 1, name: "University of California, Berkeley" },
-    { id: 2, name: "Stanford University" },
-    { id: 3, name: "Massachusetts Institute of Technology" },
-    { id: 4, name: "Harvard University" },
-    { id: 5, name: "University of Michigan" },
-    { id: 6, name: "New York University" }
-  ];
+  const token = localStorage.getItem("recruiterToken");
+
+  // Fetch universities that the recruiter has access to
+  useEffect(() => {
+    const fetchAccessibleUniversities = async () => {
+      try {
+        setLoading(true);
+        
+        // First, get all access requests for the current recruiter
+        const accessRequestsResponse = await axios.get(
+          `${process.env.REACT_APP_BACK_END_API_URL}/api/access-requests`, 
+          {
+            headers: {
+              "Content-Type": "application/json",
+              Authorization: `Bearer ${token}`
+            }
+          }
+        );
+        
+        // Filter for approved access requests only (status = 1)
+        const approvedRequests = accessRequestsResponse.data.filter(request => request.status === 1);
+        
+        if (approvedRequests.length === 0) {
+          setUniversities([]);
+          setLoading(false);
+          return;
+        }
+        
+        // Extract university data from approved requests
+        const accessibleUniversities = approvedRequests.map(request => ({
+          id: request.university._id,
+          name: request.university.name
+        }));
+        
+        setUniversities(accessibleUniversities);
+        setLoading(false);
+      } catch (error) {
+        console.error("Error fetching accessible universities:", error);
+        setApiError("Failed to load universities. Please try again later.");
+        setLoading(false);
+      }
+    };
+
+    fetchAccessibleUniversities();
+  }, []);
 
   const handleChange = (e) => {
     const { name, value, type, checked } = e.target;
@@ -119,17 +160,51 @@ const RecruiterJobForm = ({ onClose, onSave }) => {
     return Object.keys(newErrors).length === 0;
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     
+    // Prevent duplicate submissions
+    if (isSubmitting.current) {
+      return;
+    }
+    
     if (validateForm()) {
-      // Generate a new ID in a real app this would be handled by the backend
-      const newJob = {
-        ...formData,
-        id: Date.now()
-      };
+      setLoading(true);
+      setApiError("");
+      isSubmitting.current = true; // Mark as submitting
       
-      onSave(newJob);
+      try {
+        // Prepare the job data
+        const jobData = {
+          ...formData,
+          // Convert selectedUniversities to array of IDs for API
+          selectedUniversities: formData.isUniversitySpecific 
+            ? formData.selectedUniversities.map(uni => uni.id) 
+            : []
+        };
+        
+        // Send the POST request to create the job
+        const response = await axios.post(
+          `${process.env.REACT_APP_BACK_END_API_URL}/api/recruiter/jobs`, 
+          jobData, 
+          {
+            headers: {
+              "Content-Type": "application/json",
+              Authorization: `Bearer ${token}`
+            }
+          }
+        );
+        
+         
+        // Close the form modal
+        onClose();
+      } catch (error) {
+        console.error("Error creating job:", error);
+        setApiError(error.response?.data?.message || "Failed to create job. Please try again.");
+      } finally {
+        setLoading(false);
+        isSubmitting.current = false; // Reset submission state regardless of outcome
+      }
     }
   };
 
@@ -138,6 +213,13 @@ const RecruiterJobForm = ({ onClose, onSave }) => {
       <div className="job-modal">
         <div className="job-modal-content">
           <h3>Post New Job</h3>
+          
+          {apiError && (
+            <div className="alert alert-danger" role="alert">
+              {apiError}
+            </div>
+          )}
+          
           <form onSubmit={handleSubmit}>
             <div className="mb-3">
               <label className="form-label">Job Title:</label>
@@ -259,22 +341,32 @@ const RecruiterJobForm = ({ onClose, onSave }) => {
             {formData.isUniversitySpecific && (
               <div className="mb-3">
                 <label className="form-label">Select Universities:</label>
-                <div className={`border rounded p-2 ${errors.selectedUniversities ? 'border-danger' : ''}`}>
-                  {universities.map(uni => (
-                    <div key={uni.id} className="form-check mb-1">
-                      <input
-                        type="checkbox"
-                        className="form-check-input"
-                        id={`uni-${uni.id}`}
-                        checked={formData.selectedUniversities.some(selectedUni => selectedUni.id === uni.id)}
-                        onChange={() => handleUniversityToggle(uni.id)}
-                      />
-                      <label className="form-check-label" htmlFor={`uni-${uni.id}`}>
-                        {uni.name}
-                      </label>
-                    </div>
-                  ))}
-                </div>
+                {loading ? (
+                  <div className="text-center p-3">
+                    <FaSyncAlt className="spinner" /> Loading universities...
+                  </div>
+                ) : (
+                  <div className={`border rounded p-2 ${errors.selectedUniversities ? 'border-danger' : ''}`}>
+                    {universities.length > 0 ? (
+                      universities.map(uni => (
+                        <div key={uni.id} className="form-check mb-1">
+                          <input
+                            type="checkbox"
+                            className="form-check-input"
+                            id={`uni-${uni.id}`}
+                            checked={formData.selectedUniversities.some(selectedUni => selectedUni.id === uni.id)}
+                            onChange={() => handleUniversityToggle(uni.id)}
+                          />
+                          <label className="form-check-label" htmlFor={`uni-${uni.id}`}>
+                            {uni.name}
+                          </label>
+                        </div>
+                      ))
+                    ) : (
+                      <div className="text-muted">You don't have access to any universities. Please request access first.</div>
+                    )}
+                  </div>
+                )}
                 {formData.selectedUniversities.length > 0 && (
                   <div className="mt-2 small">
                     <strong>Selected:</strong> {formData.selectedUniversities.map(uni => uni.name).join(', ')}
@@ -287,10 +379,27 @@ const RecruiterJobForm = ({ onClose, onSave }) => {
             )}
             
             <div className="modal-buttons">
-              <button type="submit" className="btn btn-success">
-                <FaSave /> Post Job
+              <button 
+                type="submit" 
+                className="btn btn-success" 
+                disabled={loading || isSubmitting.current}
+              >
+                {loading ? (
+                  <>
+                    <FaSyncAlt className="spinner" /> Posting...
+                  </>
+                ) : (
+                  <>
+                    <FaSave /> Post Job
+                  </>
+                )}
               </button>
-              <button type="button" className="btn btn-secondary" onClick={onClose}>
+              <button 
+                type="button" 
+                className="btn btn-secondary" 
+                onClick={onClose}
+                disabled={loading || isSubmitting.current}
+              >
                 <FaTimes /> Cancel
               </button>
             </div>

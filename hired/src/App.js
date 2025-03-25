@@ -42,6 +42,10 @@ import RecruiterHome from "./views/RecruiterDahboard/components/RecruiterHome";
 import UniversityAccess from "./views/RecruiterDahboard/components/UniversityAccess";
 import RecruiterJobList from "./views/RecruiterDahboard/components/RecruiterJobList";
 import RecruiterJobDetailPage from "./views/RecruiterDahboard/RecruiterJobDetails";
+
+import RecruiterLogin from './views/RecruiterLogin';
+import RecruiterSignup from './views/RecruiterSignup';
+
 const App = () => {
   // Protected Route Component
   const ProtectedRoute = ({ children }) => {
@@ -278,6 +282,8 @@ const App = () => {
         <Route path="/login" element={<Student_Login />} />
         <Route path="/forget-password" element={<Student_ForgetPassword />} />
         <Route path="/reset-password" element={<Student_ResetPassword />} />
+        <Route path="/recruiter-login" element={<RecruiterLogin />} />
+        <Route path="/recruiter-signup" element={<RecruiterSignup />} />
 
         <Route path="/admin-login" element={<AdminLogin/>} />
         <Route
