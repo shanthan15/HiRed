@@ -21,6 +21,8 @@ import {AdminRoute} from "./routes/AdminRoutes.js";
 import { Strategy as GoogleStrategy } from "passport-google-oauth20";
 import { getNotificationsForUser, createJobNotifications, markNotificationAsRead } from './controllers/notifications.js';
 import { createRequire } from 'module';
+import { getNotificationsForUser, createJobNotifications, markNotificationAsRead } from './controllers/notifications.js';
+import { createRequire } from 'module';
 
 import recruiterAuthRoutes from './routes/recruiterAuthRoutes.js';
 import accessRequestRoutes from './routes/accessRequestRoutes.js';
