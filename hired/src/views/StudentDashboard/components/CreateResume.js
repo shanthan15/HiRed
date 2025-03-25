@@ -1,7 +1,8 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import axios from "axios";
 import resume from "../../../assets/resume.pdf";
 import {useResume } from "../../../contexts/resumeContext";
+import { useLocation, useNavigate } from "react-router-dom";
 
 const CreateResume = () => {
   const { state } = useResume();
@@ -54,6 +55,16 @@ const CreateResume = () => {
   const phoneRegex = /^\+?[1-9]\d{1,14}$/;
   const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/; // Basic email validation
   const titleRegex = /\d/; // Title should not contain any digits
+
+  const location = useLocation();
+  const navigate = useNavigate(); 
+  // const jobId = location.state?.jobId;
+  const jobId = localStorage.getItem("jobIdForApplication");
+
+  useEffect(() => {
+    console.log("Job ID from route state:", jobId); // Debug log
+  }, [jobId]);
+
 
   const validateForm = () => {
     const newErrors = {};
@@ -208,15 +219,37 @@ const CreateResume = () => {
     }
   };
   
-  const handleDownload = () => {
-    // Trigger the download after previewing
-    const link = document.createElement("a");
-    link.href = previewUrl;
-    link.setAttribute("download", "resume.pdf"); // Specify the file name
-    document.body.appendChild(link);
-    link.click();
-    link.remove();
-    setIsPreview(false); // Close preview after downloading
+  const handleDownload = async () => {
+    try{  
+      // Trigger the download after previewing
+        const link = document.createElement("a");
+        link.href = previewUrl;
+        link.setAttribute("download", "resume.pdf"); // Specify the file name
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        // setIsPreview(false); // Close preview after downloading
+
+        const jobId = localStorage.getItem("jobIdForApplication");
+        console.log("Job ID for application:", jobId);
+        const token = localStorage.getItem("studentAuthToken");
+        if (jobId && token) {
+          const response = await axios.post(
+            `${BACK_END_URI}/student/jobs/${jobId}/apply`,
+            {},
+            { headers: { Authorization: `Bearer ${token}` } }
+          );
+          console.log("Applied response:", response.data);
+        } else {
+          console.error("Missing jobId or token");
+        }
+
+        // ✅ Redirect to applied jobs
+        navigate("/applied-jobs");
+    } catch (error) {
+      console.error("Error during apply or navigation:", error);
+    }
+    localStorage.removeItem("jobIdForApplication");
   };
 
   return (

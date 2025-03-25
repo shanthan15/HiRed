@@ -123,6 +123,7 @@ const JobListing = (selectedJobId) => {
     // Function to open popup for a specific job
     const handleOpenPopup = (job) => {
         setSelectedJob(job);
+        localStorage.setItem("jobIdForApplication", job._id);
     };
 
     // Function to close popup

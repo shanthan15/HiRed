@@ -59,11 +59,8 @@ const CreateJob = ({ setJobs }) => {
 
     const handleSubmit = async (e) => {
         e.preventDefault();
-        console.log(jobData);
-        console.log("Submitting job:", jobData);
 
         const token = getTokenFromLocalStorage();
-        console.log("Retrieved Token:", token);
 
         if (!token) {
             console.error("No token found, access denied.");

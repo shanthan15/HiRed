@@ -25,6 +25,9 @@ test:
   before_script:
     - apt-get update -y
     - apt-get install -y texlive texlive-latex-extra texlive-fonts-recommended
+  artifacts:
+    paths:
+      - coverage/
   
 
 # sonarqube stage to find the code smells
