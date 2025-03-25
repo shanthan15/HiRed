@@ -19,7 +19,6 @@ import P404 from "./views/p404";
 import "./styles/style.css";
 import "./styles/Dashboard.css";
 import "./styles/StudentDashboard.css";
-import "./styles/RecruiterDashboard.css";
 import "./styles/RecruiterJobDetails.css"
 
 import Student_Signup from "./views/Student_Signup";
@@ -45,6 +44,8 @@ import RecruiterJobDetailPage from "./views/RecruiterDahboard/RecruiterJobDetail
 
 import RecruiterLogin from './views/RecruiterLogin';
 import RecruiterSignup from './views/RecruiterSignup';
+
+import AccessRequests from "./views/JobList/components/AccessRequestsPage"; // Ensure correct path
 
 const App = () => {
   // Protected Route Component
@@ -315,6 +316,15 @@ const App = () => {
         
         
         
+        <Route
+          path="/access-requests"
+          element={
+            <DashboardLayout>
+              <AccessRequests />
+            </DashboardLayout>
+          }
+        />
+      
         {/* Catch-all for 404 handling */}
         <Route path="*" element={<P404 />} />
       </Routes>

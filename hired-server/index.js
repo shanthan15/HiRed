@@ -15,24 +15,27 @@ import { request } from "http";
 import { error } from "console";
 import JobModel from "./models/Job.js";
 import { resumeRoutes } from "./routes/resumeRoutes.js";
-import AdminModel from './models/Admin.js';
-import RecruiterModel from './models/Recruiter.js';
-import {AdminRoute} from "./routes/AdminRoutes.js";
 import { Strategy as GoogleStrategy } from "passport-google-oauth20";
-import { getNotificationsForUser, createJobNotifications, markNotificationAsRead } from './controllers/notifications.js';
 import { createRequire } from 'module';
 
 import multer from 'multer';
 const require = createRequire(import.meta.url);
 const pdfParse = require('pdf-parse');
 import ResumeModel from './models/Resume.js';
-import JobRoutes from './routes/JobRoutes.js'
 
 
 import recruiterAuthRoutes from './routes/recruiterAuthRoutes.js';
 import accessRequestRoutes from './routes/accessRequestRoutes.js';
 import recruiterJobRoutes from './routes/recruiterJobRoutes.js';
+import recruiterroutes from './routes/RecruiterRoutes.js'
+import universityAccessRequestRoutes from './routes/universityAccessRequestRoutes.js';
+import universityRecruiterJobRoutes from './routes/universityRecruiterJobRoutes.js';
+import universityRecruiterRoutes from './routes/UniversityRecruiterRoutes.js';
+import studentJobRoutes from './routes/studentJobRoutes.js';
+import recruiterApplyJobRoutes from './routes/recruiterApplyJobRoutes.js'
+import recruiterStudentRoutes from "./routes/RecruiterStudentRoutes.js";
 
+// import universityAccessRoutes from './routes/universityAccessRoutes.js';  
 // Configure multer for file upload
 const storage = multer.memoryStorage();
 const upload = multer({
@@ -84,7 +87,18 @@ app.use(express.static(path.join(__dirname, "../hired/build")));
 app.use('/api/recruiters/auth', recruiterAuthRoutes);
 app.use('/api/access-requests', accessRequestRoutes);
 app.use('/api/recruiter/jobs', recruiterJobRoutes);
+app.use('/api/recruiter/access-requests', accessRequestRoutes); 
+app.use('api/recruiters',recruiterAuthRoutes) // Existing recruiter routes
 
+app.use('/api/recruiterinfo', recruiterroutes);  // New recruiter routes
+app.use('/api/university/recruiterinfo', universityRecruiterRoutes);
+app.use('/api/university/jobs', universityRecruiterJobRoutes);
+app.use('/api/university/access-requests', universityAccessRequestRoutes);
+app.use('/api/student/jobs', studentJobRoutes);
+app.use('/api/recruiter-apply', recruiterApplyJobRoutes);
+app.use("/api/recruiter", recruiterStudentRoutes);
+
+// app.use('/api/university/access-requests', universityAccessRoutes);  // New university routes
 // Serialize and Deserialize user
 passport.serializeUser((user, done) => done(null, user));
 passport.deserializeUser((obj, done) => done(null, obj));
@@ -437,13 +451,21 @@ app.post("/university-login", async (req, res) => {
 
     // Generate JWT token
     const token = jwt.sign(
-      { id: user._id, email: user.email },
+      { id: user._id, email: user.email, role: 'university' },
       process.env.SECRET_KEY,
       {
         expiresIn: "1h",
       }
     );
-    res.json({ message: "Login successful", token, user });
+    res.json({ 
+      message: "Login successful", 
+      token, 
+      user: {
+        id: user._id,
+        name: user.name,
+        email: user.email
+      } 
+    });
   } catch (err) {
     console.error(err);
     return res.status(500).json({ message: "Internal server error" });
@@ -614,19 +636,22 @@ app.post("/createjobs", verifyToken, async (req, res) => {
 
     const savedJob = await newJob.save();
 
-    console.log("universityId:", universityId);
-    console.log("universityName:", universityName);
-    console.log("savedJob._id:", savedJob._id);
+    // //  --- START:  Notification Logic ---
+    // if (universityId) {
+      //   // Find all students associated with this university
+      //   const students = await StudentModel.find({ university: universityId });
 
-    //  --- START:  Notification Logic ---
-    console.log("About to call createJobNotifications..."); // Add this line
-    try {
-      await createJobNotifications(savedJob._id, universityId, universityName, jobDetails);
-    } catch (notificationError) {
-      console.error("Error creating notifications:", notificationError);
-      return res.status(500).json({ message: "Job created, but error creating notifications", error: notificationError.message });
-    }
-    //  --- END: Notification Logic ---
+      //   // Create notifications for each student
+      //   for (const student of students) {
+        //     const notificationModel = new NotificationModel({
+          //       user: student._id,
+          //       message: `New job listing posted by your university: ${jobDetails.title}`, // Customize the message
+          //       job: savedJob._id  // Optional: Link to the job
+        //     });
+        //     await notificationModel.save();
+  //   }
+    // }
+    // //  --- END: Notification Logic ---
 
     res
       .status(201)
@@ -637,41 +662,20 @@ app.post("/createjobs", verifyToken, async (req, res) => {
   }
 });
 
-// GET Notifications for a user (Protected Route)
-app.get("/notifications", verifyToken, async (req, res) => {
-  console.log("GET /notifications route hit!");
-  try {
-    const userId = req.user.id;
-    const page = parseInt(req.query.page) || 1;
-    const limit = parseInt(req.query.limit) || 10;
+// app.get("/notifications", verifyToken, async (req, res) => {
+  //   try {
+    //     const userId = req.user.id; // Get the user's ID from the token
+    //     const notifications = await NotificationModel.find({ user: userId, read: false })
+      //       .sort({ createdAt: -1 })
+      //       .limit(10)
+      //       .populate('job');
 
-    const notificationData = await getNotificationsForUser(userId, page, limit);
-
-    res.json(notificationData);
-  } catch (err) {
-    console.error("Error fetching notifications:", err);
-    res.status(500).json({ message: "Failed to fetch notifications", error: err.message });
-  }
-});
-
-// PUT Mark a notification as read (Protected Route)
-app.put("/notifications/:id/read", verifyToken, async (req, res) => {
-  try {
-    const notificationId = req.params.id;
-    const userId = req.user.id;
-
-    const result = await markNotificationAsRead(notificationId, userId);
-
-    if (!result) {
-      return res.status(404).json({ message: "Notification not found" });
-    }
-
-    res.json({ message: "Notification marked as read" });
-  } catch (err) {
-    console.error("Error marking notification as read:", err);
-    res.status(500).json({ message: "Failed to mark notification as read", error: err.message });
-  }
-});
+    //     res.json(notifications);
+  //   } catch (err) {
+    //     console.error("Error fetching notifications:", err);
+    //     res.status(500).json({ message: "Failed to fetch notifications", error: err.message });
+  //   }
+// });
 
 // PUT (Update) a job (Protected Route)
 app.put("/jobs/:id", verifyToken, async (req, res) => {
@@ -755,25 +759,23 @@ app.get("/logout", (req, res) => {
 // Resume Routes
 app.use("/resumes", resumeRoutes);
 
-//Admin route
-app.use("/admin", AdminRoute);
-
 // Upload and parse resume
 const natural = require('natural');
 const tokenizer = new natural.WordTokenizer();
 
 // Education-related keywords for better matching
 const educationKeywords = {
-  degrees: ['bachelor', 'master', 'phd', 'bs', 'ba', 'mba', 'ms', 'btech', 'mtech', 'associate'],
-  institutions: ['university', 'college', 'institute', 'school'],
-  graduationIndicators: ['graduated', 'graduation', 'class of', 'expected']
+  degrees: ['bachelor', 'master', 'phd', 'bs', 'ba', 'mba', 'ms', 'btech', 'mtech', 'associate', 'diploma', 'certification', 'certified', 'doctorate', 'doctoral', 'b.sc', 'm.sc', 'b.e', 'm.e', 'b.a', 'm.a', 'bcom', 'mcom', 'bca', 'mca', 'bba', 'mba', 'b.arch', 'm.arch', 'bds', 'mds', 'llb', 'llm', 'ph.d'],
+  institutions: ['university', 'college', 'institute', 'school', 'academy', 'polytechnic', 'polytechnique',],
+  graduationIndicators: ['graduated', 'graduation', 'class of', 'expected', 'expected in', 'completed', 'completed in', 'passing year', 'passing date', 'passing out year', 'passing out date']
+
 };
 
 // Common section headers in resumes
 const sectionHeaders = {
-  experience: ['experience', 'work experience', 'employment history', 'work history'],
-  education: ['education', 'academic background', 'academic history', 'qualifications'],
-  skills: ['skills', 'technical skills', 'core competencies', 'expertise']
+  experience: ['experience', 'work experience', 'employment history', 'work history', 'professional experience', 'professional background', 'professional history', 'career history', 'career summary', 'professional summary'],
+  education: ['education', 'academic background', 'academic history', 'qualifications', 'academic qualifications', 'educational qualifications', 'certifications', 'certification', 'academic details', 'education details', 'educational details', 'academic credentials', 'education credentials', 'educational credentials'],
+  skills: ['skills', 'technical skills', 'core competencies', 'expertise', 'proficiencies', 'strengths', 'competencies', 'areas of expertise', 'areas of strength', 'technical proficiencies', 'technical expertise', 'professional skills', 'soft skills', 'hard skills', 'technical strengths', 'professional strengths', 'technical competencies', 'professional competencies', 'skills summary', 'skills matrix', 'skills snapshot', 'skills profile', 'skills section', 'skills list', 'skills table', 'skills chart', 'skills graph', 'skills inventory', 'skills assessment', 'skills evaluation', 'skills matrix', 'skills wheel', 'skills cloud', 'skills radar', 'skills profile']
 };
 
 const extractPersonalInfo = (content) => {
@@ -905,10 +907,45 @@ const extractSkills = (content) => {
     'aws', 'azure', 'gcp', 'docker', 'kubernetes',
     'html', 'css', 'sass', 'less', 'bootstrap',
     'git', 'jenkins', 'jira', 'agile', 'scrum',
+    'typescript', 'ruby on rails', 'laravel', 'spring boot',
+    'tensorflow', 'pytorch', 'scikit-learn', 'keras',
+    'webpack', 'babel', 'redux', 'graphql', 'rest api',
+    'mern stack', 'mean stack', 'lamp stack', 'jam stack',
+    'agile methodology', 'scrum framework', 'kanban methodology',
+    'test-driven development', 'continuous integration', 'continuous deployment',
+    'object-oriented programming', 'functional programming', 'design patterns',
+    'data structures', 'algorithms', 'big o notation', 'machine learning',
+    'deep learning', 'artificial intelligence', 'natural language processing',
+    'computer vision', 'data analysis', 'data visualization', 'data engineering',
+    'cloud computing', 'microservices', 'serverless architecture', 'devops',
+    'front-end development', 'back-end development', 'full-stack development',
+    'mobile development', 'web development', 'desktop development',
+    'game development', 'blockchain development', 'security engineering',
+    'network engineering', 'system administration', 'database administration',
     
     // Common frameworks and tools
     'spring boot', 'laravel', 'tensorflow', 'pytorch', 'scikit-learn',
     'webpack', 'babel', 'redux', 'graphql', 'rest api',
+    'mern stack', 'mean stack', 'lamp stack', 'jam stack',
+    'agile methodology', 'scrum framework', 'kanban methodology',
+    'test-driven development', 'continuous integration', 'continuous deployment',
+    'object-oriented programming', 'functional programming', 'design patterns',
+    'data structures', 'algorithms', 'big o notation', 'machine learning',
+    'deep learning', 'artificial intelligence', 'natural language processing',
+    'computer vision', 'data analysis', 'data visualization', 'data engineering',
+    'cloud computing', 'microservices', 'serverless architecture', 'devops',
+    'front-end development', 'back-end development', 'full-stack development',
+    'mobile development', 'web development', 'desktop development',
+    'game development', 'blockchain development', 'security engineering',
+    'network engineering', 'system administration', 'database administration',
+    'quality assurance', 'software testing', 'technical support',
+    'technical writing', 'documentation', 'project management',
+    'product management', 'technical recruitment', 'technical training',
+    'technical sales', 'technical marketing', 'technical consulting',
+    'technical support', 'technical writing', 'technical documentation',
+    'technical project management', 'technical product management',
+    'technical recruitment', 'technical training', 'technical sales',
+
     
     // Soft Skills
     'leadership', 'communication', 'problem solving', 'team management',
@@ -917,6 +954,24 @@ const extractSkills = (content) => {
     'Creativity','Work Ethic','Leadership','Positivity','Time Management','Critical Thinking',
     'Communication','Flexibility','Attention to Detail','Organization','Emotional Intelligence',
     'Persuasion','Resilience','Stress Management','Decision Making','Empathy','Patience',
+    'Conflict Resolution','Customer Service','Negotiation','Public Speaking','Delegation',
+    'Motivation','Collaboration','Innovation','Analytical Skills','Problem-Solving',
+    'Attention to Detail','Critical Thinking','Organizational Skills','Communication Skills',
+    'Interpersonal Skills','Leadership Skills','Teamwork','Technical Skills','Creativity',
+    'Time Management','Adaptability','Problem Solving Skills','Decision Making Skills',
+    'Conflict Resolution Skills','Customer Service Skills','Negotiation Skills',
+    'Emotional Intelligence','Stress Management','Analytical Skills','Communication Skills',
+    'Problem-Solving Skills','Attention to Detail','Critical Thinking','Organizational Skills',
+    'Communication Skills','Interpersonal Skills','Leadership Skills','Teamwork',
+    'Technical Skills','Creativity','Time Management','Adaptability','Problem Solving Skills',
+    'Decision Making Skills','Conflict Resolution Skills','Customer Service Skills',
+    'Negotiation Skills','Emotional Intelligence','Stress Management','Analytical Skills',
+    'Communication Skills','Problem-Solving Skills','Attention to Detail','Critical Thinking',
+    'Organizational Skills','Communication Skills','Interpersonal Skills','Leadership Skills',
+    'Teamwork','Technical Skills','Creativity','Time Management','Adaptability',
+    'Problem Solving Skills','Decision Making Skills','Conflict Resolution Skills',
+    'Customer Service Skills','Negotiation Skills','Emotional Intelligence',
+    'Stress Management','Analytical Skills','Communication Skills','Problem-Solving Skills',
   ];
 
   const words = content.toLowerCase().split(/[\s,]+/);
@@ -1236,47 +1291,32 @@ app.get("/api/student/profile", verifyToken, async (req, res) => {
 // Apply to Job API Endpoint
 app.post("/student/jobs/:jobId/apply", verifyToken, async (req, res) => {
   const { jobId } = req.params;
-  const studentId = req.user.id;
+  const studentId = req.user.id; // Student ID from token
 
   try {
-    const job = await JobModel.findById(jobId);
-    const student = await StudentModel.findById(studentId);
+      const job = await JobModel.findById(jobId);
+      const student = await StudentModel.findById(studentId);
 
-    if (!job) {
-      return res.status(404).json({ message: "Job not found" });
-    }
-
-    if (!student) {
-      return res.status(404).json({ message: "Student not found" });
-    }
-
-    if (job.applicants.includes(studentId)) {
-      return res
-        .status(400)
-        .json({ message: "You have already applied for this job" });
-    }
-
-    // Add student ID only if it's valid
-    if (studentId) {
+      if (!job) {
+          return res.status(404).json({ message: "Job not found" });
+      }
+      if (!student) {
+          return res.status(404).json({ message: "Student not found" });
+      }
+      if (job.applicants.includes(studentId)) {
+          return res
+              .status(400)
+              .json({ message: "You have already applied for this job" });
+      }
       job.applicants.push(studentId);
-    }
+      await job.save();
 
-    await job.save();
-
-    // Convert to plain JS object and add applied: true
-    const jobWithStatus = job.toObject();
-    jobWithStatus.applied = true;
-
-    res.status(200).json({
-      message: "Application submitted successfully",
-      job: jobWithStatus
-    });
+      res.status(200).json({ message: "Application submitted successfully" });
   } catch (error) {
-    console.error("Error applying to job:", error);
-    res.status(500).json({
-      message: "Failed to apply for the job",
-      error: error.message
-    });
+      console.error("Error applying to job:", error);
+      res
+          .status(500)
+          .json({ message: "Failed to apply for the job", error: error.message });
   }
 });
 
@@ -1301,7 +1341,43 @@ app.get("/student/jobs/applied", verifyToken, async (req, res) => {
   }
 });
 
-app.use('/student/jobs', verifyToken, JobRoutes); // Add verifyToken if you want JWT protected route
+// Get all access requests with populated data
+app.get('/approverequests', verifyToken, async (req, res) => {
+  try {
+    const requests = await AccessRequest.find()
+      .populate('recruiter', 'name email') // Populate recruiter details
+      .populate('university', 'name'); // Populate university name
+    res.json(requests);
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+});
+
+// Update request status (approve/revoke)
+app.put('/approverequest/:id', verifyToken, async (req, res) => {
+  const { status } = req.body;
+  try {
+    const updatedRequest = await AccessRequest.findByIdAndUpdate(
+      req.params.id,
+      { status },
+      { new: true }
+    ).populate('recruiter university');
+    res.json(updatedRequest);
+  } catch (error) {
+    res.status(400).json({ message: error.message });
+  }
+});
+
+// Delete request (reject)
+app.delete('/approverequest/:id', verifyToken, async (req, res) => {
+  try {
+    await AccessRequest.findByIdAndDelete(req.params.id);
+    res.json({ message: 'Request deleted successfully' });
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+});
+
 
 app.listen(PORT, () => {
 console.log(`Server is running on ${PORT}.`);

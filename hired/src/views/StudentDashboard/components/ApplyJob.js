@@ -2,7 +2,7 @@ import React, { useState, useRef, useEffect } from 'react';
 import StudentSidebar from './StudentSidebar';
 import Button from '@mui/material/Button';
 import { IoDocumentAttachSharp, IoDocumentAttachOutline } from 'react-icons/io5';
-import { useNavigate, useLocation } from 'react-router-dom';  // Import useLocation
+import { useNavigate, useLocation } from 'react-router-dom';
 import Header from './Header';
 import Dialog from '@mui/material/Dialog';
 import DialogActions from '@mui/material/DialogActions';
@@ -16,26 +16,30 @@ const ResumeUpload = () => {
     const [previewData, setPreviewData] = useState(null);
     const [openDialog, setOpenDialog] = useState(false);
     const [openPreviewDialog, setOpenPreviewDialog] = useState(false);
+    const [errorMessage, setErrorMessage] = useState('');
+    const [resumePath, setResumePath] = useState('');
     const fileInputRef = useRef(null);
     const navigate = useNavigate();
-    const location = useLocation();  // Use useLocation hook
+    const location = useLocation();
 
-    const handleCreateResumeClick = () => {
-        localStorage.setItem("jobIdForApplication", jobId);  // Store jobId in localStorage
-        navigate('/create-resume');
-      };
+    //removed this while solving merge conflicts 
+    // const handleCreateResumeClick = () => {
+    //     localStorage.setItem("jobIdForApplication", jobId);  // Store jobId in localStorage
+    //     navigate('/create-resume');
+    //   };
       
 
-    // Get the job ID from the route state (using useLocation)
-    // const jobId = location.state?.jobId;
+    // // Get the job ID from the route state (using useLocation)
+    // // const jobId = location.state?.jobId;
 
-    const jobId = localStorage.getItem("jobIdForApplication");
+    // const jobId = localStorage.getItem("jobIdForApplication");
 
+    // Get the job ID from the route state
+    const jobId = location.state?.jobId;
 
     useEffect(() => {
-        console.log("Job ID from location state:", jobId);  // Debugging
+        console.log("Job ID from location state:", jobId);
     }, [jobId]);
-
 
     const handleFileUpload = () => {
         fileInputRef.current.click();
@@ -49,7 +53,7 @@ const ResumeUpload = () => {
             formData.append('resume', file);
 
             try {
-                const token = localStorage.getItem('token');
+                const token = localStorage.getItem('studentAuthToken');
                 const response = await axios.post(`${BACK_END_URI}/resume/upload`, formData, {
                     headers: {
                         'Content-Type': 'multipart/form-data',
@@ -57,6 +61,10 @@ const ResumeUpload = () => {
                     }
                 });
                 setPreviewData(response.data);
+                // Save the resume path for later use
+                if (response.data.resumePath) {
+                    setResumePath(response.data.resumePath);
+                }
             } catch (error) {
                 console.error('Error uploading resume:', error);
             }
@@ -64,19 +72,24 @@ const ResumeUpload = () => {
     };
 
     const handleApplyClick = async () => {
-        if (fileName && jobId) {  // Check jobId here
+        if (fileName && jobId && resumePath) {
+            setErrorMessage('');
+            // Use the same token variable consistently
+            const token = localStorage.getItem('studentAuthToken');
+            
+            // First try to apply for a regular job
             try {
-                const token = localStorage.getItem('studentAuthToken');
                 const response = await axios.post(
-                    `${BACK_END_URI}/student/jobs/${jobId}/apply`, // Use the jobId from the route state
-                    {}, // No body needed
+                    `${BACK_END_URI}/student/jobs/${jobId}/apply`,
+                    { resumePath },
                     {
                         headers: {
                             Authorization: `Bearer ${token}`,
+                            'Content-Type': 'application/json'
                         },
                     }
                 );
-
+    
                 if (response.status === 200) {
                     try {
                         await axios.post(
@@ -93,16 +106,38 @@ const ResumeUpload = () => {
                         // Optionally, handle this error (e.g., notify the user or log it)
                     }
                     setOpenDialog(true); // Show success dialog
-                } else {
-                    console.error("Failed to apply for job:", response.status, response.data);
-                    // Handle error - maybe show an error message to the user
+                    return; // Exit if successful
                 }
-            } catch (error) {
-                console.error("Error applying for job:", error);
-                // Handle error - show error to the user
+            } catch (regularJobError) {
+                console.log("Regular job application failed, trying recruiter job...");
+                
+                try {
+                    const recruiterResponse = await axios.post(
+                        `${BACK_END_URI}/api/recruiter-apply/recruiter-jobs/${jobId}/apply`,
+                        { resumePath },
+                        {
+                            headers: {
+                                Authorization: `Bearer ${token}`,
+                                'Content-Type': 'application/json'
+                            },
+                        }
+                    );
+    
+                    if (recruiterResponse.status === 200) {
+                        setOpenDialog(true); // Show success dialog
+                        return; // Exit if successful
+                    } 
+                } catch (recruiterJobError) {
+                    console.error("Error applying for recruiter job:", recruiterJobError);
+                    setErrorMessage("Failed to apply for this job. The job may not exist or you've already applied.");
+                }
             }
         } else {
-            console.log("Job ID is missing or filename not there");
+            if (!resumePath) {
+                setErrorMessage("Please upload a resume before applying");
+            } else {
+                setErrorMessage("Please upload a resume and ensure job ID is provided");
+            }
         }
     };
 
@@ -180,7 +215,7 @@ const ResumeUpload = () => {
                                                 onClick={handleApplyClick}
                                                 variant="contained"
                                                 style={{ backgroundColor: '#4169E1' }}
-                                                disabled={!jobId}
+                                                disabled={!jobId || !resumePath}
                                             >
                                                 APPLY WITH RESUME
                                             </Button>
@@ -189,6 +224,7 @@ const ResumeUpload = () => {
                                             Uploaded Resume: {fileName}
                                         </p>
                                         {!jobId && <p className="text-danger">Error: Job ID is missing. Please try again.</p>}
+                                        {errorMessage && <p className="text-danger">{errorMessage}</p>}
                                     </div>
                                 )}
                             </div>
@@ -261,9 +297,12 @@ const ResumeUpload = () => {
                                 </div>
                             )}
 
-                            {/* Resume ID */}
+                            {/* Resume ID and Path */}
                             <div className="mt-4 text-muted">
                                 <small>Resume ID: {previewData.resumeId}</small>
+                                {resumePath && (
+                                    <small><br />Resume Path: {resumePath}</small>
+                                )}
                             </div>
                         </div>
                     )}

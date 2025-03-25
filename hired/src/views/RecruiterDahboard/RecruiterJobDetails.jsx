@@ -1,9 +1,8 @@
 import React, { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import axios from "axios";
-import { FaEdit, FaTrash } from "react-icons/fa";
+import { FaEdit, FaTrash, FaUsers } from "react-icons/fa";
 import "../../styles/RecruiterJobDetails.css"; 
-// Make sure the path to your CSS file is correct
 
 // Import your modal components
 import JobModal from "./components/RecruieterJobModel";
@@ -13,7 +12,9 @@ const RecruiterJobDetailPage = () => {
   const { jobId } = useParams();
   const navigate = useNavigate();
   const [job, setJob] = useState(null);
+  const [applicants, setApplicants] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [applicantsLoading, setApplicantsLoading] = useState(false);
   const [error, setError] = useState(null);
   const [isEditing, setIsEditing] = useState(false);
   const [showDeleteConfirmation, setShowDeleteConfirmation] = useState(false);
@@ -34,6 +35,11 @@ const RecruiterJobDetailPage = () => {
         );
         setJob(response.data);
         setError(null);
+        
+        // If job has applicants, fetch their details
+        if (response.data.applicants && response.data.applicants.length > 0) {
+          fetchApplicants();
+        }
       } catch (err) {
         console.error("Error fetching job details:", err);
         setError("Failed to load job details. Please try again later.");
@@ -44,6 +50,26 @@ const RecruiterJobDetailPage = () => {
 
     fetchJobDetails();
   }, [jobId]);
+
+  const fetchApplicants = async () => {
+    try {
+      setApplicantsLoading(true);
+      const response = await axios.get(
+        `${process.env.REACT_APP_BACK_END_API_URL}/api/recruiter/jobs/${jobId}/applicants`,
+        {
+          headers: {
+            Authorization: `Bearer ${getToken()}`
+          }
+        }
+      );
+      setApplicants(response.data.applicants);
+    } catch (err) {
+      console.error("Error fetching applicants:", err);
+      // Don't set an error state here, just show a fallback UI for applicants
+    } finally {
+      setApplicantsLoading(false);
+    }
+  };
 
   const handleEditJob = async (updatedJob) => {
     try {
@@ -79,6 +105,10 @@ const RecruiterJobDetailPage = () => {
       console.error("Error deleting job:", err);
       alert("Failed to delete job. Please try again.");
     }
+  };
+
+  const handleViewAllApplicants = () => {
+    navigate(`/company/`);
   };
 
   if (loading) {
@@ -195,50 +225,70 @@ const RecruiterJobDetailPage = () => {
 
       {/* Applicants Section */}
       <div className="job-section applicants-section">
-        <h2>Applicants ({job.applicants?.length || 0})</h2>
+        <div className="applicants-header">
+          <h2>Applicants ({job.applicants?.length || 0})</h2>
+          {job.applicants?.length > 0 && (
+            <button 
+              className="view-all-btn" 
+              onClick={handleViewAllApplicants}
+              title="View All Applicants"
+            >
+              <FaUsers /> View All
+            </button>
+          )}
+        </div>
+        
         <div className="applicants-container">
-          {job.applicants && job.applicants.length > 0 ? (
+          {applicantsLoading ? (
+            <div className="loading-applicants">Loading applicants...</div>
+          ) : job.applicants && job.applicants.length > 0 ? (
             <div className="applicants-list">
-              {job.applicants.map((applicant, index) => (
-                <div className="applicant-card" key={index}>
-                  <div className="applicant-header">
-                    <h3>{applicant.name}</h3>
-                    <span className={`status-badge ${applicant.status?.toLowerCase() || "new"}`}>
-                      {applicant.status || "New"}
-                    </span>
-                  </div>
-                  <div className="applicant-meta">
-                    <div className="applicant-meta-item">
-                      <span className="meta-label">Email:</span>
-                      <span className="meta-value">{applicant.email}</span>
+              {applicants.length > 0 ? (
+                applicants.map((applicant, index) => (
+                  <div className="applicant-card" key={applicant._id || index}>
+                    <div className="applicant-header">
+                      <h3>{applicant.name}</h3>
+                      <span className={`status-badge ${(applicant.status || "new").toLowerCase()}`}>
+                        {applicant.status || "New"}
+                      </span>
                     </div>
-                    {applicant.phone && (
+                    <div className="applicant-meta">
                       <div className="applicant-meta-item">
-                        <span className="meta-label">Phone:</span>
-                        <span className="meta-value">{applicant.phone}</span>
+                        <span className="meta-label">Email:</span>
+                        <span className="meta-value">{applicant.email}</span>
                       </div>
-                    )}
-                    {applicant.university && (
-                      <div className="applicant-meta-item">
-                        <span className="meta-label">University:</span>
-                        <span className="meta-value">{applicant.university}</span>
-                      </div>
-                    )}
-                    {applicant.appliedDate && (
-                      <div className="applicant-meta-item">
-                        <span className="meta-label">Applied:</span>
-                        <span className="meta-value">
-                          {new Date(applicant.appliedDate).toLocaleDateString()}
-                        </span>
-                      </div>
-                    )}
+                      {applicant.phone && (
+                        <div className="applicant-meta-item">
+                          <span className="meta-label">Phone:</span>
+                          <span className="meta-value">{applicant.phone}</span>
+                        </div>
+                      )}
+                      {applicant.university && (
+                        <div className="applicant-meta-item">
+                          <span className="meta-label">University:</span>
+                          <span className="meta-value">{applicant.university}</span>
+                        </div>
+                      )}
+                      {applicant.appliedDate && (
+                        <div className="applicant-meta-item">
+                          <span className="meta-label">Applied:</span>
+                          <span className="meta-value">
+                            {new Date(applicant.appliedDate).toLocaleDateString()}
+                          </span>
+                        </div>
+                      )}
+                    </div>
+                    <div className="applicant-actions">
+                      <button className="view-resume-btn">View Resume</button>
+                      <button className="contact-btn">Contact</button>
+                    </div>
                   </div>
-                  <div className="applicant-actions">
-                    <button className="view-resume-btn">View Resume</button>
-                    <button className="contact-btn">Contact</button>
-                  </div>
+                ))
+              ) : (
+                <div className="applicant-data-error">
+                  Unable to load applicant details. Try refreshing the page.
                 </div>
-              ))}
+              )}
             </div>
           ) : (
             <div className="no-applicants">

@@ -1,13 +1,14 @@
 import React, { useState, useEffect } from "react";
 import { FaUniversity, FaBriefcase, FaUserGraduate, FaRegClock, FaSyncAlt } from "react-icons/fa";
 import axios from "axios";
+import '../../../styles/RecruiterDashboard.css'
 
 const RecruiterHome = () => {
   // State for dashboard stats
   const [stats, setStats] = useState({
     accessedUniversities: 0,
     activeJobs: 0,
-    applicants: 87, // Keep this as is per requirements
+    applicants: 0, // Changed from hardcoded 87 to dynamic value
     pendingRequests: 0
   });
   
@@ -60,11 +61,16 @@ const RecruiterHome = () => {
           job.status === "Active"
         ).length;
 
+        // Calculate total applicants by summing applicantCount from all jobs
+        const totalApplicants = jobsRes.data.reduce((total, job) => {
+          return total + (job.applicantCount || 0);
+        }, 0);
+
         // Update stats state
         setStats({
           accessedUniversities: approvedUniversities,
           activeJobs: activeJobs,
-          applicants: 87, // Keep this as is per requirements
+          applicants: totalApplicants, // Now using the calculated sum of applicantCount
           pendingRequests: pendingRequests
         });
 

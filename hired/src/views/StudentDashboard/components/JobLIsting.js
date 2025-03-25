@@ -6,235 +6,289 @@ import DialogContent from "@mui/material/DialogContent";
 import Select from "@mui/material/Select";
 import MenuItem from "@mui/material/MenuItem";
 import { useNavigate } from "react-router-dom";
+import Chip from "@mui/material/Chip";
+import axios from "axios";
 
-// Job component to handle individual job listings and popups
-const Job = ({ job, handleOpenPopup }) => {
-    const { title, company, location, salary, skills, description, _id, applied } = job;
+const Job = ({
+  title,
+  company,
+  location,
+  salary,
+  skills,
+  description,
+  jobId,
+  isRecruiterJob,
+  isOpenForAll,
+  isUniversitySpecific,
+  applied,
+  isOpen,
+  onOpen,
+  onClose
+}) => {
+  const navigate = useNavigate();
 
-    return (
-        <div className="row job-list-row-1" data-aos="fade-right">
-            <div className="col-md-5 col-12 col-sm-12 col-lg-5">
-                <h1 className="job-name">{title}</h1>
-                <p className="job-location">{location}</p>
-            </div>
-            <div className="col-md-5 col-12 col-sm-12 col-lg-5"></div>
-            <div className="col-md-2 col-12 col-sm-12 col-lg-2 job-apply-btn">
-                <Button 
-                    className="w-100" 
-                    style={{ borderRadius: "0px" }} 
-                    variant="contained" 
-                    onClick={() => !applied && handleOpenPopup(job)}
-                    disabled={applied}
-                >
-                    {applied ? "Applied" : "Apply"}
-                </Button>
-            </div>
-        </div>
-    );
+  const handleSubmit = () => {
+    onClose();
+    navigate("/resume-upload", {
+      state: {
+        jobId: jobId,
+        isRecruiterJob: isRecruiterJob
+      }
+    });
+  };
+
+  return (
+    <div className="row job-list-row-1" data-aos="fade-right">
+      <div className="col-md-5 col-12 col-sm-12 col-lg-5">
+        <h1 className="job-name">
+          {title}
+          {isRecruiterJob && (
+            <Chip
+              label={isOpenForAll ? "Open for All" : "University Specific"}
+              size="small"
+              color={isOpenForAll ? "success" : "secondary"}
+              style={{ marginLeft: "10px", fontSize: "0.7rem" }}
+            />
+          )}
+        </h1>
+        <p className="job-location">{location}</p>
+      </div>
+      <div className="col-md-5 col-12 col-sm-12 col-lg-5"></div>
+      <div className="col-md-2 col-12 col-sm-12 col-lg-2 job-apply-btn">
+        <Button
+          className="w-100"
+          style={{ borderRadius: "0px" }}
+          variant="contained"
+          onClick={onOpen}
+          disabled={applied}
+        >
+          {applied ? "Applied" : "Apply"}
+        </Button>
+      </div>
+
+      <Dialog open={isOpen} onClose={onClose}>
+        <DialogContent>
+          <h2>
+            {title}
+            {isRecruiterJob && (
+              <Chip
+                label={isOpenForAll ? "Open for All" : "University Specific"}
+                size="small"
+                color={isOpenForAll ? "success" : "secondary"}
+                style={{ marginLeft: "10px", fontSize: "0.7rem" }}
+              />
+            )}
+          </h2>
+          <p>Company: {company}</p>
+          <p>Location: {location}</p>
+          <p>Skills: {skills}</p>
+          <p>Salary: {salary}</p>
+          <p>{description}</p>
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={onClose} className="btn edit-btn">
+            Close
+          </Button>
+          <Button onClick={handleSubmit} className="btn save-btn">
+            Submit Application
+          </Button>
+        </DialogActions>
+      </Dialog>
+    </div>
+  );
 };
 
-const JobListing = (selectedJobId) => {
-    const BACK_END_URI = process.env.REACT_APP_BACK_END_API_URL;
-    const [jobs, setJobs] = useState([]);
-    const [loading, setLoading] = useState(true);
-    const [error, setError] = useState(null);
-    const [filterLocation, setFilterLocation] = useState("");
-    const [filterSalaryRange, setFilterSalaryRange] = useState("");
-    const [selectedJob, setSelectedJob] = useState(null); // State for opening popup
-    const [openJobId, setOpenJobId] = useState(null); // Track which job's modal is open
+const JobListing = ({ selectedJobId: initialSelectedJobId }) => {
+  const BACK_END_URI = process.env.REACT_APP_BACK_END_API_URL;
+  const [regularJobs, setRegularJobs] = useState([]);
+  const [recruiterJobs, setRecruiterJobs] = useState([]);
+  const [selectedJobId, setSelectedJobId] = useState(initialSelectedJobId || null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+  const [filterLocation, setFilterLocation] = useState("");
+  const [filterSalaryRange, setFilterSalaryRange] = useState("");
+  const [filterJobType, setFilterJobType] = useState("all");
+  const [studentUniversity, setStudentUniversity] = useState("");
 
-    const navigate = useNavigate();
+  const fetchStudentProfile = async () => {
+    try {
+      const studentToken = localStorage.getItem('studentAuthToken');
+      const profileResponse = await fetch(`${BACK_END_URI}/api/student/profile`, {
+        headers: { Authorization: `Bearer ${studentToken}` }
+      });
+      const studentData = await profileResponse.json();
+      setStudentUniversity(studentData.university);
+      return studentData.university;
+    } catch (err) {
+      console.error("Error fetching student details:", err);
+      return null;
+    }
+  };
 
-    useEffect(() => {
-        const fetchUniversityJobs = async () => {
-            setLoading(true);
-            setError(null);
+  const fetchAllJobs = async () => {
+    setLoading(true);
+    try {
+      const universityName = await fetchStudentProfile();
+      const studentToken = localStorage.getItem('studentAuthToken');
 
-            try {
-                const token = localStorage.getItem('studentAuthToken');
-                console.log(token);
-                if (!token) {
-                    setError("No token found. Please login.");
-                    setLoading(false);
-                    return;
-                }
+      // Fetch regular jobs with applied status
+      const regularResponse = await fetch(`${BACK_END_URI}/student/jobs/with-status`, {
+        headers: { Authorization: `Bearer ${studentToken}` }
+      });
+      const regularJobsData = await regularResponse.json();
 
-                const response = await fetch(`${BACK_END_URI}/student/jobs/with-status`, {
-                    headers: {
-                        Authorization: `Bearer ${token}`,
-                        "Content-Type": "application/json",
-                    },
-                });
+      // Fetch recruiter jobs
+      const recruiterResponse = await axios.get(`${BACK_END_URI}/api/student/jobs`, {
+        headers: { Authorization: `Bearer ${studentToken}` }
+      });
+      let recruiterJobsData = recruiterResponse.data;
 
-                if (!response.ok) {
-                    const errorMessage = await response.text();
-                    setError(`Error fetching jobs: ${response.status} - ${errorMessage}`);
-                    setLoading(false);
-                    return;
-                }
+      // Filter recruiter jobs based on university
+      const filteredRecruiterJobs = recruiterJobsData.filter(job => {
+        if (!job.isUniversitySpecific) return true;
+        return job.selectedUniversities?.some(uni => 
+          uni.name?.toLowerCase() === universityName?.toLowerCase()
+        );
+      });
 
-                const data = await response.json();
-                setJobs(data);
-                setLoading(false);
-            } catch (err) {
-                console.error("Error fetching jobs:", err);
-                setError('Error fetching jobs: ' + err.message);
-                setLoading(false);
-            }
-        };
+      // Fetch applied job IDs for recruiter jobs
+      const applicationsResponse = await axios.get(`${BACK_END_URI}/student/applications`, {
+        headers: { Authorization: `Bearer ${studentToken}` }
+      });
+      const appliedJobIds = applicationsResponse.data.map(app => app.jobId);
 
-        fetchUniversityJobs();
-    }, []);
+      // Mark applied status for recruiter jobs
+      const markedRecruiterJobs = filteredRecruiterJobs.map(job => ({
+        ...job,
+        applied: appliedJobIds.includes(job._id),
+        isRecruiterJob: true,
+        isOpenForAll: !job.isUniversitySpecific
+      }));
 
-    useEffect(() => {
-        if (selectedJobId && jobs.length > 0) {
-            const job = jobs.find(j => j._id === selectedJobId);
-            if (job) {
-                setSelectedJob(job);
-            }
-        }
-    }, [selectedJobId, jobs]);
+      setRegularJobs(regularJobsData);
+      setRecruiterJobs(markedRecruiterJobs);
+      setLoading(false);
+    } catch (err) {
+      console.error("Error fetching jobs:", err);
+      setError(`Error fetching jobs: ${err.message}`);
+      setLoading(false);
+    }
+  };
 
-    const uniqueLocations = [...new Set(jobs.map((job) => job.location))];
-    const salaryRanges = [
-        { label: "Below $100,000", min: 0, max: 100000 },
-        { label: "$100,000 - $150,000", min: 100000, max: 150000 },
-        { label: "$150,000 and above", min: 150000, max: Infinity },
-    ];
+  useEffect(() => {
+    fetchAllJobs();
+  }, []);
 
-    const filteredJobs = jobs.filter((job) => {
-        const locationMatch = filterLocation ? job.location === filterLocation : true;
-        const salaryRangeMatch = filterSalaryRange
-            ? job.salary >= salaryRanges.find((range) => range.label === filterSalaryRange).min &&
-              job.salary <= salaryRanges.find((range) => range.label === filterSalaryRange).max
-            : true;
-        return locationMatch && salaryRangeMatch;
+  useEffect(() => {
+    if (initialSelectedJobId) {
+      setSelectedJobId(initialSelectedJobId);
+    }
+  }, [initialSelectedJobId]);
+
+  const getFilteredJobs = () => {
+    let combinedJobs = [];
+    if (filterJobType === "all" || filterJobType === "regular") {
+      combinedJobs = [...combinedJobs, ...regularJobs];
+    }
+    if (filterJobType === "all" || filterJobType === "recruiter") {
+      combinedJobs = [...combinedJobs, ...recruiterJobs];
+    }
+
+    return combinedJobs.filter(job => {
+      const locationMatch = filterLocation ? job.location === filterLocation : true;
+      const salaryMatch = filterSalaryRange ? 
+        salaryRanges.find(range => range.label === filterSalaryRange)?.check(job.salary) :
+        true;
+      return locationMatch && salaryMatch;
     });
+  };
 
-    useEffect(() => {
-        if (selectedJobId) {
-            const job = jobs.find(j => j._id === selectedJobId);
-            if (job) {
-                setSelectedJob(job);
-            }
-        }
-    }, [selectedJobId, jobs]);
-    
-    // Function to open popup for a specific job
-    const handleOpenPopup = (job) => {
-        setSelectedJob(job);
-        localStorage.setItem("jobIdForApplication", job._id);
-    };
+  const salaryRanges = [
+    { label: "Below $100,000", check: salary => salary < 100000 },
+    { label: "$100,000 - $150,000", check: salary => salary >= 100000 && salary <= 150000 },
+    { label: "$150,000 and above", check: salary => salary > 150000 }
+  ];
 
-    // Function to close popup
-    const handleClosePopup = () => {
-        setSelectedJob(null);
-    };
+  const filteredJobs = getFilteredJobs();
 
-    // Function to handle notification click and open job popup
-    const handleNotificationClick = (jobId) => {
-        const job = jobs.find((j) => j._id === jobId);
-        if (job) {
-            setSelectedJob(job);
-        }
-    };
+  if (loading) return <p>Loading jobs...</p>;
+  if (error) return <p>Error: {error}</p>;
 
-    if (loading) return <p>Loading jobs...</p>;
-    if (error) return <p>Error: {error}</p>;
+  return (
+    <div className="right-content">
+      <div className="container filter-container">
+        <div className="row">
+          <div className="col-md-3">
+            <Select
+              value={filterJobType}
+              onChange={(e) => setFilterJobType(e.target.value)}
+              displayEmpty
+              fullWidth
+              variant="outlined"
+              size="small"
+            >
+              <MenuItem value="all">All Jobs</MenuItem>
+              <MenuItem value="regular">University Jobs</MenuItem>
+              <MenuItem value="recruiter">Third Party Jobs</MenuItem>
+            </Select>
+          </div>
+          <div className="col-md-3">
+            <Select
+              value={filterLocation}
+              onChange={(e) => setFilterLocation(e.target.value)}
+              displayEmpty
+              fullWidth
+              variant="outlined"
+              size="small"
+            >
+              <MenuItem value="">All Locations</MenuItem>
+              {[...new Set([...regularJobs, ...recruiterJobs].map(j => j.location))].map(loc => (
+                <MenuItem key={loc} value={loc}>{loc}</MenuItem>
+              ))}
+            </Select>
+          </div>
+          <div className="col-md-3">
+            <Select
+              value={filterSalaryRange}
+              onChange={(e) => setFilterSalaryRange(e.target.value)}
+              displayEmpty
+              fullWidth
+              variant="outlined"
+              size="small"
+            >
+              <MenuItem value="">All Salary Ranges</MenuItem>
+              {salaryRanges.map(range => (
+                <MenuItem key={range.label} value={range.label}>{range.label}</MenuItem>
+              ))}
+            </Select>
+          </div>
+        </div>
+      </div>
 
-    return (
-        <>
-            <div className="right-content">
-                <div className="container" style={{ marginBottom: "20px" }}>
-                    <div className="row">
-                        <div className="col-md-6"></div>
-                        <div className="col-md-3">
-                            <Select
-                                value={filterLocation}
-                                onChange={(e) => setFilterLocation(e.target.value)}
-                                displayEmpty
-                                className="filter-box"
-                                fullWidth
-                                variant="outlined"
-                                size="small"
-                            >
-                                <MenuItem value="">All Locations</MenuItem>
-                                {uniqueLocations.map((location, index) => (
-                                    <MenuItem key={index} value={location}>
-                                        {location}
-                                    </MenuItem>
-                                ))}
-                            </Select>
-                        </div>
-                        <div className="col-md-3">
-                            <Select
-                                value={filterSalaryRange}
-                                onChange={(e) => setFilterSalaryRange(e.target.value)}
-                                displayEmpty
-                                fullWidth
-                                className="filter-box"
-                                variant="outlined"
-                                size="small"
-                            >
-                                <MenuItem value="">All Salary Ranges</MenuItem>
-                                {salaryRanges.map((range, index) => (
-                                    <MenuItem key={index} value={range.label}>
-                                        {range.label}
-                                    </MenuItem>
-                                ))}
-                            </Select>
-                        </div>
-                    </div>
-                </div>
-
-                <div className="right-content-header" data-aos="fade-right">
-                    <div className="container">
-                        <div className="row job-listing-row">
-                            <div className="col-md-3 col-12 col-sm-12 col-lg-3">
-                                <span className="right-content-h1">Available Jobs</span>
-                            </div>
-                            <div className="col-md-7 col-12 col-sm-12 col-lg-7"></div>
-                            <div className="col-md-2 col-12 col-sm-12 col-lg-2">
-                                <span className="total-jobs" style={{ textAlign: "right" }}>
-                                    Total Jobs = {filteredJobs.length}
-                                </span>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                {filteredJobs.length === 0 ? (
-                    <p>No jobs available for your university right now.</p>
-                ) : (
-                    filteredJobs.map((job, index) => (
-                        <Job key={index} job={job} handleOpenPopup={handleOpenPopup} />
-                    ))
-                )}
+      <div className="right-content-header">
+        <div className="container">
+          <div className="row job-listing-row">
+            <div className="col-md-3">
+              <h1>Available Jobs</h1>
             </div>
+            <div className="col-md-2 offset-md-7">
+              <span>Total Jobs = {filteredJobs.length}</span>
+            </div>
+          </div>
+        </div>
+      </div>
 
-            {/* Job Details Popup */}
-            {selectedJob && (
-                <Dialog open={Boolean(selectedJob)} onClose={handleClosePopup}>
-                    <DialogContent>
-                        <h2>{selectedJob.title}</h2>
-                        <p>Company: {selectedJob.company}</p>
-                        <p>Location: {selectedJob.location}</p>
-                        <p>Skills: {selectedJob.skills}</p>
-                        <p>Salary: {selectedJob.salary}</p>
-                        <p>{selectedJob.description}</p>
-                    </DialogContent>
-                    <DialogActions>
-                        <Button onClick={handleClosePopup} className="btn edit-btn">
-                            Close
-                        </Button>
-                        <Button onClick={() => navigate("/resume-upload", { state: { jobId: selectedJob._id } })} className="btn save-btn">
-                            Submit Application
-                        </Button>
-                    </DialogActions>
-                </Dialog>
-            )}
-        </>
-    );
+      {filteredJobs.map(job => (
+        <Job
+          key={job._id}
+          {...job}
+          isOpen={selectedJobId === job._id}
+          onOpen={() => setSelectedJobId(job._id)}
+          onClose={() => setSelectedJobId(null)}
+        />
+      ))}
+    </div>
+  );
 };
 
 export default JobListing;
