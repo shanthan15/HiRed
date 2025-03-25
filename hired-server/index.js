@@ -1290,6 +1290,7 @@ app.get("/student/jobs/applied", verifyToken, async (req, res) => {
           });
   }
 });
+app.use(cors());
 
 app.use('/student/jobs', verifyToken, JobRoutes); // Add verifyToken if you want JWT protected route
 
