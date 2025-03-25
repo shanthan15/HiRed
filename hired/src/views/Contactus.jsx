@@ -15,6 +15,7 @@ import logo from "../assets/logo.png";
 const ContactUs = () => {
   const [activeTab, setActiveTab] = useState("recruiter");
   const BACK_END_URI = process.env.REACT_APP_BACK_END_API_URL;
+  console.log(BACK_END_URI);
 
   const handleSubmit = (e) => {
     e.preventDefault();

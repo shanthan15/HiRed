@@ -10,3 +10,4 @@
 /hired-server/assets/*.out
 /hired-server/assets/*.tex
 !/hired-server/assets/resume.tex
+/hired-server/coverage
