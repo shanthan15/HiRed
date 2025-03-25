@@ -34,4 +34,4 @@ recruiterSchema.pre('save', async function(next) {
 });
 
 const Recruiter = mongoose.model('Recruiter', recruiterSchema);
-export default Recruiter; // Fixed export
+export default Recruiter; 

@@ -12,7 +12,13 @@ router.get('/', verifyToken, controller.getAllRequests);
 // Create new access request
 router.post('/', verifyToken, controller.createRequest);
 
-// Delete/revoke request
+// Approve a request (set status to 1)
+router.put('/:id/approve', verifyToken, controller.approveRequest);
+
+// Revoke a request (set status back to 0)
+router.put('/:id/revoke', verifyToken, controller.revokeRequest);
+
+// Delete/reject request
 router.delete('/:id', verifyToken, controller.deleteRequest);
 
 export default router;

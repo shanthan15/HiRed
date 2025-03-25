@@ -48,6 +48,27 @@ class RecruiterJobService {
   async deleteJob(jobId) {
     return await this.RecruiterJobModel.findByIdAndDelete(jobId);
   }
+
+  async getAllActiveJobs() {
+    return await this.RecruiterJobModel.find({ status: "Active" })
+      .populate('selectedUniversities', 'name');
+  }
+  
+  async getJobById(jobId) {
+    return await this.RecruiterJobModel.findById(jobId)
+      .populate('selectedUniversities', 'name');
+  }
+  
+  async addApplicant(jobId, studentId) {
+    return await this.RecruiterJobModel.findByIdAndUpdate(
+      jobId,
+      { 
+        $addToSet: { applicants: studentId },
+        $inc: { applicantCount: 1 }
+      },
+      { new: true }
+    );
+  }
 }
 
 export default RecruiterJobService;

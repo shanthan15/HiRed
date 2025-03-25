@@ -1,4 +1,4 @@
-// services/recruiterAuthService.js
+// services/recruiterAuthService.js (updated)
 import RealRecruiter from '../models/Recruiter.js';
 import realBcrypt from 'bcrypt';
 import realJwt from 'jsonwebtoken';
@@ -14,11 +14,51 @@ class RecruiterAuthService {
     return await this.Recruiter.findOne({ email });
   }
 
+  async findRecruiterById(id) {
+    return await this.Recruiter.findById(id).select('-password');
+  }
+
+  async findAllRecruiters(page, limit) {
+    const skip = (page - 1) * limit;
+    
+    const recruiters = await this.Recruiter
+      .find({})
+      .select('-password')
+      .skip(skip)
+      .limit(limit)
+      .sort({ createdAt: -1 });
+    
+    const total = await this.Recruiter.countDocuments();
+    
+    return {
+      recruiters,
+      pagination: {
+        total,
+        page,
+        pages: Math.ceil(total / limit)
+      }
+    };
+  }
+
   async createRecruiter(recruiterData) {
     const recruiter = new this.Recruiter(recruiterData);
     await recruiter.save();
     const token = this.generateToken(recruiter);
     return { token, recruiter };
+  }
+
+  async updateRecruiter(id, updateData) {
+    // If password is included, hash it
+    if (updateData.password) {
+      const salt = await this.bcrypt.genSalt(10);
+      updateData.password = await this.bcrypt.hash(updateData.password, salt);
+    }
+    
+    return await this.Recruiter.findByIdAndUpdate(
+      id,
+      { $set: updateData },
+      { new: true, runValidators: true }
+    ).select('-password');
   }
 
   async authenticateRecruiter(email, password) {
