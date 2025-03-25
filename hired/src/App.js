@@ -11,10 +11,12 @@ import CreateJob from "./views/CreateJob/CreateJob";
 import JobList from "./views/JobList/JobList";
 import Univloginsignup from "./views/Univloginsignup";
 import Resetpassword from "./views/Resetpassword";
+import Admin from "./views/Admin/AdminDashboard";
+import RegisteredStudents from "./views/Admin/RegisteredStudents";
+import RegisteredEmployers from "./views/Admin/RegisteredEmployers";
+import AdminLogin from "./views/Admin/AdminLogin";
 import P404 from "./views/p404";
-import "./styles/style.css";
-import "./styles/Dashboard.css";
-import "./styles/StudentDashboard.css";
+
 import Student_Signup from "./views/Student_Signup";
 import Student_Login from "./views/Student_Login";
 import Student_ForgetPassword from "./views/Student_ForgetPassword";
@@ -27,13 +29,18 @@ import Profile from "./views/StudentDashboard/ProfilePage";
 import ATSResume from "./views/StudentDashboard/ATSResumeChecker";
 import ApplyJob from "./views/StudentDashboard/components/ApplyJob";
 import AppliedJobs from "./views/StudentDashboard/components/AppliedJobs";
-import ResumeUpload from "./views/StudentDashboard/components/ApplyJob"
+import ResumeUpload from "./views/StudentDashboard/components/ApplyJob";
+import "./styles/style.css";
+import "./styles/Dashboard.css";
+import "./styles/StudentDashboard.css";
+
+
 const App = () => {
   // Protected Route Component
   const ProtectedRoute = ({ children }) => {
     const urlParams = new URLSearchParams(window.location.search);
     const urlToken = urlParams.get("token");
-    console.log(urlToken);
+  
     // Get the token from the URL query parameters
     if (urlToken) {
       localStorage.setItem("authToken", urlToken);
@@ -55,7 +62,7 @@ const App = () => {
   const StudentProtectedRoute = ({ children }) => {
     const urlParams = new URLSearchParams(window.location.search);
     const urlToken = urlParams.get("token");
-    console.log(urlToken);
+    
     // Get the token from the URL query parameters
     if (urlToken) {
       localStorage.setItem("authToken", urlToken);
@@ -74,6 +81,16 @@ const App = () => {
     }
     return children;
   };
+
+  const AdminProtectedRoute = ({ children}) => {
+    const token = localStorage.getItem("adminToken");
+    if (!token) {
+      // Redirect to login if no token is found
+      return <Navigate to="/admin-login" />;
+    }
+    return children;
+  };
+
   const [jobs, setJobs] = useState([
     {
       id: 1,
@@ -240,6 +257,37 @@ const App = () => {
         <Route path="/login" element={<Student_Login />} />
         <Route path="/forget-password" element={<Student_ForgetPassword />} />
         <Route path="/reset-password" element={<Student_ResetPassword />} />
+
+        <Route path="/admin-login" element={<AdminLogin/>} />
+        <Route
+          path="/registered-students"
+          element={
+            <AdminProtectedRoute>
+                <RegisteredStudents/>
+            </AdminProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/registered-employers"
+          element={
+            <AdminProtectedRoute>
+                <RegisteredEmployers/>
+            </AdminProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/admin"
+          element={
+            <AdminProtectedRoute>
+                <Admin/>
+            </AdminProtectedRoute>
+          }
+        />
+        
+        
+        
       </Routes>
     </BrowserRouter>
   );

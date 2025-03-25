@@ -43,9 +43,7 @@ const StudentLogin = () => {
         password,
       });
 
-      console.log("Response Data:", response.data);
       if (response.data.token) {
-        console.log(response.data.token);
         localStorage.setItem("studentAuthToken", response.data.token);
         navigate("/student-dashboard");
         return { success: true, data: response.data };

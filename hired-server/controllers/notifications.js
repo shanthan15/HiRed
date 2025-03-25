@@ -10,11 +10,7 @@ export async function createJobNotifications(
   universityName,
   jobDetails
 ) {
-  console.log("createJobNotifications called!");
-  console.log("jobId:", jobId);
-  console.log("universityId:", universityId);
-  console.log("universityName:", universityName);
-  console.log("jobDetails:", jobDetails);
+
   try {
     if (universityId) {
       const students = await StudentModel.find({ university: universityId });

@@ -12,17 +12,6 @@ const Dashboard = () => {
 
     useEffect(() => {
         const token = localStorage.getItem("authToken");
-        // console.log("The token = ", token);
-    
-        // if (!token) {
-        //     console.log("No token found in localStorage"); // Debugging
-        //     setError("No token found, please login!");
-        //     navigate("/login");
-        //     return;
-        // }
-    
-        // console.log("Token from LocalStorage:", token); // Debugging
-        // console.log(token);
         
         axios.get(`${BACK_END_URI}/dashboard`, {
             headers: { Authorization: `Bearer ${token}` }

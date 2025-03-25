@@ -15,6 +15,9 @@ import { request } from "http";
 import { error } from "console";
 import JobModel from "./models/Job.js";
 import { resumeRoutes } from "./routes/resumeRoutes.js";
+import AdminModel from './models/Admin.js';
+import RecruiterModel from './models/Recruiter.js';
+import {AdminRoute} from "./routes/AdminRoutes.js";
 import { Strategy as GoogleStrategy } from "passport-google-oauth20";
 import { getNotificationsForUser, createJobNotifications, markNotificationAsRead } from './controllers/notifications.js';
 import { createRequire } from 'module';
@@ -741,6 +744,9 @@ app.get("/logout", (req, res) => {
 
 // Resume Routes
 app.use("/resumes", resumeRoutes);
+
+//Admin route
+app.use("/admin", AdminRoute);
 
 // Upload and parse resume
 const natural = require('natural');
