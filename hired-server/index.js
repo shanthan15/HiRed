@@ -19,8 +19,9 @@ import AdminModel from './models/Admin.js';
 import RecruiterModel from './models/Recruiter.js';
 import {AdminRoute} from "./routes/AdminRoutes.js";
 import { Strategy as GoogleStrategy } from "passport-google-oauth20";
-import { getNotificationsForUser, createJobNotifications, markNotificationAsRead } from './controllers/notifications.js';
-import { createRequire } from 'module';
+// commented to reslove conficlts
+// import { getNotificationsForUser, createJobNotifications, markNotificationAsRead } from './controllers/notifications.js';
+// import { createRequire } from 'module';
 import { getNotificationsForUser, createJobNotifications, markNotificationAsRead } from './controllers/notifications.js';
 import { createRequire } from 'module';
 
