@@ -1,0 +1,125 @@
+/* Overall Page Container */
+.job-list-page {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 20px;
+    background-color: #fafafa;
+    font-family: sans-serif;
+  }
+  
+  /* Page Title */
+  .page-title {
+    text-align: center;
+    font-size: 2rem;
+    color: #333;
+    margin-bottom: 20px;
+  }
+  
+  /* Jobs Container */
+  .jobs-container {
+    max-height: 600px;
+    overflow-y: auto;
+    background-color: #fff;
+    border-radius: 8px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+  }
+  
+  /* Job List */
+  .job-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  
+  /* Each Job Item */
+  .job-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 15px 20px;
+    border-bottom: 1px solid #eee;
+    transition: background-color 0.2s ease;
+    cursor: pointer;
+  }
+  .job-item:hover {
+    background-color: #f1f1f1;
+  }
+  
+  /* Job Information */
+  .job-info {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    flex: 1;
+  }
+  .job-title {
+    font-size: 1.2rem;
+    font-weight: 600;
+    color: #333;
+  }
+  .job-subtitle {
+    font-size: 0.9rem;
+    color: #777;
+  }
+  .job-salary {
+    margin-left: 8px;
+    font-weight: 500;
+    color: #555;
+  }
+  
+  /* Action Buttons */
+  .job-actions {
+    display: flex;
+    gap: 10px;
+  }
+  .job-actions .btn {
+    padding: 6px 10px;
+    border: none;
+    border-radius: 4px;
+    font-size: 0.85rem;
+    color: #fff;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+  }
+  
+  /* Button Variants */
+  .view-btn {
+    background-color: #5bc0de;
+  }
+  .view-btn:hover {
+    background-color: #31b0d5;
+  }
+  .edit-btn {
+    background-color: #f0ad4e;
+  }
+  .edit-btn:hover {
+    background-color: #ec971f;
+  }
+  .delete-btn {
+    background-color: #d9534f;
+  }
+  .delete-btn:hover {
+    background-color: #c9302c;
+  }
+  
+  /* No Jobs Message */
+  .no-jobs {
+    text-align: center;
+    padding: 20px;
+    color: #777;
+    font-size: 1rem;
+  }
+  
+  /* Responsive Adjustments */
+  @media (max-width: 768px) {
+    .job-item {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+    .job-actions {
+      margin-top: 10px;
+      width: 100%;
+      justify-content: space-around;
+    }
+  }
+  

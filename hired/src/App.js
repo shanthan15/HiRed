@@ -17,6 +17,10 @@ import RegisteredStudents from "./views/Admin/RegisteredStudents";
 import RegisteredEmployers from "./views/Admin/RegisteredEmployers";
 import AdminLogin from "./views/Admin/AdminLogin";
 import P404 from "./views/p404";
+import "./styles/style.css";
+import "./styles/Dashboard.css";
+import "./styles/StudentDashboard.css";
+import "./styles/RecruiterJobDetails.css"
 
 import Student_Signup from "./views/Student_Signup";
 import Student_Login from "./views/Student_Login";
@@ -30,11 +34,19 @@ import Profile from "./views/StudentDashboard/ProfilePage";
 import ATSResume from "./views/StudentDashboard/ATSResumeChecker";
 import ApplyJob from "./views/StudentDashboard/components/ApplyJob";
 import AppliedJobs from "./views/StudentDashboard/components/AppliedJobs";
-import ResumeUpload from "./views/StudentDashboard/components/ApplyJob";
-import "./styles/style.css";
-import "./styles/Dashboard.css";
-import "./styles/StudentDashboard.css";
+import ResumeUpload from "./views/StudentDashboard/components/ApplyJob"
 
+// Import Recruiter components
+import RecruiterDashboard from "./views/RecruiterDahboard/RecruiterDashboard";
+import RecruiterHome from "./views/RecruiterDahboard/components/RecruiterHome";
+import UniversityAccess from "./views/RecruiterDahboard/components/UniversityAccess";
+import RecruiterJobList from "./views/RecruiterDahboard/components/RecruiterJobList";
+import RecruiterJobDetailPage from "./views/RecruiterDahboard/RecruiterJobDetails";
+
+import RecruiterLogin from './views/RecruiterLogin';
+import RecruiterSignup from './views/RecruiterSignup';
+
+import AccessRequests from "./views/JobList/components/AccessRequestsPage"; // Ensure correct path
 
 const App = () => {
   // Protected Route Component
@@ -156,6 +168,11 @@ const App = () => {
         case "/reset-password":
           document.title = "Student Reset Password";
           break;
+        case "/recruiter":
+        case "/recruiter/university-access":
+        case "/recruiter/jobs":
+          document.title = "Recruiter Dashboard";
+          break;
         default:
           document.title = "Student Portal";
       }
@@ -257,11 +274,22 @@ const App = () => {
             </DashboardLayout>
           }
         />
+
+        {/* Recruiter Dashboard Routes */}
+        <Route path="/recruiter" element={<RecruiterDashboard />}>
+          <Route index element={<RecruiterHome />} />
+          <Route path="university-access" element={<UniversityAccess />} />
+          <Route path="jobs" element={<RecruiterJobList />} />
+          <Route path="jobs/:jobId" element={<RecruiterJobDetailPage jobs={jobs} />} />
+        </Route>
+        
         <Route path="/company/" element={<CompanyDashboard />} />
         <Route path="/signup" element={<Student_Signup />} />
         <Route path="/login" element={<Student_Login />} />
         <Route path="/forget-password" element={<Student_ForgetPassword />} />
         <Route path="/reset-password" element={<Student_ResetPassword />} />
+        <Route path="/recruiter-login" element={<RecruiterLogin />} />
+        <Route path="/recruiter-signup" element={<RecruiterSignup />} />
 
         <Route path="/admin-login" element={<AdminLogin/>} />
         <Route
@@ -293,6 +321,17 @@ const App = () => {
         
         
         
+        <Route
+          path="/access-requests"
+          element={
+            <DashboardLayout>
+              <AccessRequests />
+            </DashboardLayout>
+          }
+        />
+      
+        {/* Catch-all for 404 handling */}
+        <Route path="*" element={<P404 />} />
       </Routes>
     </BrowserRouter>
   );

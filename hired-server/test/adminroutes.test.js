@@ -4,6 +4,7 @@ import express from 'express';
 import bodyParser from 'body-parser';
 import AdminController from '../controllers/admin/AdminController.js';
 import AdminModel from '../models/Admin.js';
+import { jest } from '@jest/globals';
 
 // mock the admin
 jest.mock('../models/Admin.js');
