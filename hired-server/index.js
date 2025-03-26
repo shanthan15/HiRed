@@ -261,6 +261,8 @@ app.use('/api/university/access-requests', universityAccessRequestRoutes);
 app.use('/api/student/jobs', studentJobRoutes);
 app.use('/api/recruiter-apply', recruiterApplyJobRoutes);
 app.use("/api/recruiter", recruiterStudentRoutes);
+app.use("/resumes", express.static(path.join(__dirname, "resumes")));
+
 
 // Google Auth Route
 app.get(
