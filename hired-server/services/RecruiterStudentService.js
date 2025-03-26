@@ -1,3 +1,4 @@
+// services/RecruiterStudentService.js
 import StudentModel from "../models/Students.js";
 
 class StudentService {
@@ -46,4 +47,5 @@ class StudentService {
   }
 }
 
-export default StudentService; // Default class export
+// Export an instance of the service
+export default new StudentService();

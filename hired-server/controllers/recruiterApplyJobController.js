@@ -1,58 +1,68 @@
 // controllers/recruiterApplyJobController.js
 import RecruiterJobModel from "../models/RecruiterJob.js";
-import StudentModel from "../models/Students.js";
+import mongoose from "mongoose";
 
 export const applyToRecruiterJob = async (req, res) => {
-  const { jobId } = req.params;
-  const studentId = req.user.id; // Student ID from token
-  const { resumePath } = req.body; // Get the resume path from request body
-  
-  try {
-    const job = await RecruiterJobModel.findById(jobId);
-    const student = await StudentModel.findById(studentId);
-    
-    if (!job) {
-      return res.status(404).json({ message: "Recruiter job not found" });
+    const { jobId } = req.params;
+    const studentId = req.user.id;
+    const { resumePath } = req.body;
+
+    // Validate ID format
+    if (!mongoose.Types.ObjectId.isValid(jobId)) {
+        return res.status(400).json({ message: "Invalid Job ID format" });
     }
-    
-    if (!student) {
-      return res.status(404).json({ message: "Student not found" });
+
+    try {
+        // Validate required fields
+        if (!resumePath) {
+            return res.status(400).json({ message: "Resume path is required" });
+        }
+
+        // Find job with validation
+        const job = await RecruiterJobModel.findById(jobId);
+        if (!job) {
+            console.log(`Job not found: ${jobId}`);
+            return res.status(404).json({ message: "Job not found" });
+        }
+
+        // Check existing application
+        const existingApplication = job.applicants.find(applicant => 
+            applicant.studentId.toString() === studentId
+        );
+        
+        if (existingApplication) {
+            return res.status(400).json({ 
+                message: "You have already applied to this position",
+                existingStatus: existingApplication.status
+            });
+        }
+
+        // Add new application
+        job.applicants.push({
+            studentId: new mongoose.Types.ObjectId(studentId),
+            appliedAt: new Date(),
+            resumePath,
+            status: 0
+        });
+
+        job.applicantCount = job.applicants.length; // More reliable count
+        
+        await job.save();
+
+        console.log(`Application successful for job ${jobId}`);
+        return res.status(200).json({ 
+            message: "Application submitted successfully",
+            applicationStatus: 0
+        });
+
+    } catch (error) {
+        console.error("Application error details:", error);
+        return res.status(500).json({ 
+            message: "Application processing failed",
+            error: error.message,
+            stack: process.env.NODE_ENV === 'development' ? error.stack : undefined
+        });
     }
-    
-    // Check if student has already applied
-    const alreadyApplied = job.applicants.some(applicant => 
-      applicant.studentId.toString() === studentId
-    );
-    
-    if (alreadyApplied) {
-      return res.status(400).json({ message: "You have already applied for this job" });
-    }
-    
-    // Verify we have a resume path
-    if (!resumePath) {
-      return res.status(400).json({ 
-        message: "No resume provided. Please upload a resume before applying." 
-      });
-    }
-    
-    // Add the applicant with additional information
-    job.applicants.push({
-      studentId: studentId,
-      appliedAt: new Date(),
-      resumePath: resumePath
-    });
-    
-    job.applicantCount += 1;
-    await job.save();
-    
-    res.status(200).json({ message: "Application submitted successfully" });
-  } catch (error) {
-    console.error("Error applying to recruiter job:", error);
-    res.status(500).json({
-      message: "Failed to apply for the recruiter job",
-      error: error.message
-    });
-  }
 };
 
 export const getAppliedRecruiterJobs = async (req, res) => {

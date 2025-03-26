@@ -53,7 +53,6 @@ const Job = ({
                     )}
                 </h1>
                 <p className="job-location">{location}</p>
-                {/* Display salary in job list */}
                 <p className="job-salary">Salary: {salary}</p>
             </div>
             <div className="col-md-5 col-12 col-sm-12 col-lg-5"></div>
@@ -106,7 +105,6 @@ const JobListing = () => {
     const [filterSkill, setFilterSkill] = useState("");
     const [filterJobType, setFilterJobType] = useState("all"); // "all", "regular", "recruiter"
     const [studentUniversity, setStudentUniversity] = useState("");
-    // State to toggle salary sorting
     const [sortBySalary, setSortBySalary] = useState(false);
 
     // Fetch student profile to get the university name
@@ -237,10 +235,11 @@ const JobListing = () => {
         }
         // Apply location and skills filter
         const filteredJobs = combinedJobs.filter(job => {
-            const locationMatch = filterLocation ? job.location === filterLocation : true;
+            const locationMatch = filterLocation
+                ? job.location.trim().toLowerCase() === filterLocation.trim().toLowerCase()
+                : true;
             let skillMatch = true;
             if (filterSkill) {
-                // Split the skills string by comma and check if any skill matches filterSkill (case-insensitive)
                 const jobSkills = job.skills.split(",").map(s => s.trim().toLowerCase());
                 skillMatch = jobSkills.includes(filterSkill.toLowerCase());
             }
@@ -263,10 +262,10 @@ const JobListing = () => {
         return filteredJobs;
     };
 
-    // Get unique locations from all jobs
+    // Get unique locations from all jobs using the job response data.
     const getUniqueLocations = () => {
         const allJobs = [...regularJobs, ...recruiterJobs];
-        return [...new Set(allJobs.map(job => job.location).filter(Boolean))];
+        return Array.from(new Set(allJobs.map(job => job.location).filter(Boolean)));
     };
 
     // Get unique skills from all jobs by splitting the comma separated skills string

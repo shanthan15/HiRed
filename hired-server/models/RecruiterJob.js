@@ -15,7 +15,12 @@ const RecruiterJobSchema = new mongoose.Schema({
   recruiterId: { type: mongoose.Schema.Types.ObjectId, ref: 'recruiters', required: true },
   isUniversitySpecific: { type: Boolean, default: false },
   selectedUniversities: [{ type: mongoose.Schema.Types.ObjectId, ref: 'universities' }],
-  applicants: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Students', required: false }]
+  applicants: [{
+    studentId: { type: mongoose.Schema.Types.ObjectId, ref: 'Students', required: true },
+    appliedAt: { type: Date, default: Date.now },
+    resumePath: { type: String, required: true },
+    status: { type: Number, default: 0 } // 0=Pending, 1=Approved, 2=Rejected
+}]
 });
 
 const RecruiterJobModel = mongoose.model("recruiterJobs", RecruiterJobSchema);

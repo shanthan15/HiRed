@@ -36,9 +36,9 @@ const RecruiterJobDetailPage = () => {
         setJob(response.data);
         setError(null);
         
-        // If job has applicants, fetch their details
+        // If job has applicants, fetch their detailed information
         if (response.data.applicants && response.data.applicants.length > 0) {
-          fetchApplicants();
+          fetchApplicants(response.data.applicants);
         }
       } catch (err) {
         console.error("Error fetching job details:", err);
@@ -51,21 +51,26 @@ const RecruiterJobDetailPage = () => {
     fetchJobDetails();
   }, [jobId]);
 
-  const fetchApplicants = async () => {
+  // Modified fetchApplicants function: extract student IDs before calling the API
+  const fetchApplicants = async (jobApplicants) => {
     try {
       setApplicantsLoading(true);
+      // Extract student IDs from the job's applicants array
+      const studentIds = jobApplicants.map(app => app.studentId);
       const response = await axios.get(
         `${process.env.REACT_APP_BACK_END_API_URL}/api/recruiter/jobs/${jobId}/applicants`,
         {
           headers: {
             Authorization: `Bearer ${getToken()}`
-          }
+          },
+          // Optionally, you can pass the studentIds as query parameters if needed by your backend
+          // params: { ids: studentIds.join(",") }
         }
       );
       setApplicants(response.data.applicants);
     } catch (err) {
       console.error("Error fetching applicants:", err);
-      // Don't set an error state here, just show a fallback UI for applicants
+      // Fallback UI for applicants could be implemented here if needed
     } finally {
       setApplicantsLoading(false);
     }
@@ -226,8 +231,8 @@ const RecruiterJobDetailPage = () => {
       {/* Applicants Section */}
       <div className="job-section applicants-section">
         <div className="applicants-header">
-          <h2>Applicants ({job.applicants?.length || 0})</h2>
-          {job.applicants?.length > 0 && (
+          <h2>Applicants ({applicants.length})</h2>
+          {applicants.length > 0 && (
             <button 
               className="view-all-btn" 
               onClick={handleViewAllApplicants}
@@ -241,54 +246,48 @@ const RecruiterJobDetailPage = () => {
         <div className="applicants-container">
           {applicantsLoading ? (
             <div className="loading-applicants">Loading applicants...</div>
-          ) : job.applicants && job.applicants.length > 0 ? (
+          ) : applicants.length > 0 ? (
             <div className="applicants-list">
-              {applicants.length > 0 ? (
-                applicants.map((applicant, index) => (
-                  <div className="applicant-card" key={applicant._id || index}>
-                    <div className="applicant-header">
-                      <h3>{applicant.name}</h3>
-                      <span className={`status-badge ${(applicant.status || "new").toLowerCase()}`}>
-                        {applicant.status || "New"}
-                      </span>
-                    </div>
-                    <div className="applicant-meta">
-                      <div className="applicant-meta-item">
-                        <span className="meta-label">Email:</span>
-                        <span className="meta-value">{applicant.email}</span>
-                      </div>
-                      {applicant.phone && (
-                        <div className="applicant-meta-item">
-                          <span className="meta-label">Phone:</span>
-                          <span className="meta-value">{applicant.phone}</span>
-                        </div>
-                      )}
-                      {applicant.university && (
-                        <div className="applicant-meta-item">
-                          <span className="meta-label">University:</span>
-                          <span className="meta-value">{applicant.university}</span>
-                        </div>
-                      )}
-                      {applicant.appliedDate && (
-                        <div className="applicant-meta-item">
-                          <span className="meta-label">Applied:</span>
-                          <span className="meta-value">
-                            {new Date(applicant.appliedDate).toLocaleDateString()}
-                          </span>
-                        </div>
-                      )}
-                    </div>
-                    <div className="applicant-actions">
-                      <button className="view-resume-btn">View Resume</button>
-                      <button className="contact-btn">Contact</button>
-                    </div>
+              {applicants.map((applicant, index) => (
+                <div className="applicant-card" key={applicant._id || index}>
+                  <div className="applicant-header">
+                    <h3>{applicant.name}</h3>
+                    <span className={`status-badge ${(applicant.status || "new").toLowerCase()}`}>
+                      {applicant.status || "New"}
+                    </span>
                   </div>
-                ))
-              ) : (
-                <div className="applicant-data-error">
-                  Unable to load applicant details. Try refreshing the page.
+                  <div className="applicant-meta">
+                    <div className="applicant-meta-item">
+                      <span className="meta-label">Email:</span>
+                      <span className="meta-value">{applicant.email}</span>
+                    </div>
+                    {applicant.phone && (
+                      <div className="applicant-meta-item">
+                        <span className="meta-label">Phone:</span>
+                        <span className="meta-value">{applicant.phone}</span>
+                      </div>
+                    )}
+                    {applicant.university && (
+                      <div className="applicant-meta-item">
+                        <span className="meta-label">University:</span>
+                        <span className="meta-value">{applicant.university}</span>
+                      </div>
+                    )}
+                    {applicant.appliedAt && (
+                      <div className="applicant-meta-item">
+                        <span className="meta-label">Applied:</span>
+                        <span className="meta-value">
+                          {new Date(applicant.appliedAt).toLocaleDateString()}
+                        </span>
+                      </div>
+                    )}
+                  </div>
+                  <div className="applicant-actions">
+                    <button className="view-resume-btn">View Resume</button>
+                    <button className="contact-btn">Contact</button>
+                  </div>
                 </div>
-              )}
+              ))}
             </div>
           ) : (
             <div className="no-applicants">
