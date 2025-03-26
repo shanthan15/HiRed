@@ -27,7 +27,8 @@ class RecruiterStudentController {
 
       // Extract only the studentId from each applicant object
       const studentIds = job.applicants.map(app => app.studentId);
-      const applicants = await StudentService.getStudentsByIds(studentIds);
+      const studentService = new StudentService();
+      const applicants = await studentService.getStudentsByIds(studentIds);
       
       return res.json({ applicants });
     } catch (error) {
@@ -61,7 +62,8 @@ class RecruiterStudentController {
       }
 
       // Get the student details
-      const applicant = await StudentService.getStudentById(applicantId);
+      const studentService = new StudentService();
+      const applicant = await studentService.getStudentById(applicantId);
       
       return res.json({ applicant });
     } catch (error) {

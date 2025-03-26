@@ -47,5 +47,4 @@ class StudentService {
   }
 }
 
-// Export an instance of the service
-export default new StudentService();
+export default StudentService;
