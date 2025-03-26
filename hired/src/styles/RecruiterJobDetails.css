@@ -260,3 +260,149 @@
 .error-container .back-button {
   margin-top: 20px;
 }
+
+/* Applicants Modal Styles */
+.applicants-modal {
+  background: white;
+  max-width: 800px;
+  margin: 2rem auto;
+  padding: 2rem;
+  border-radius: 8px;
+  position: relative;
+}
+
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.5);
+  z-index: 1000;
+}
+
+.applicants-modal-content {
+  max-height: 80vh;
+  overflow-y: auto;
+}
+
+.modal-title {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1.5rem;
+}
+
+.applicants-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 1rem;
+}
+
+.applicants-table th,
+.applicants-table td {
+  padding: 0.75rem;
+  text-align: left;
+  border-bottom: 1px solid #ddd;
+}
+
+.applicants-table th {
+  background-color: #f5f5f5;
+  font-weight: 600;
+}
+
+.actions-cell {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.action-btn {
+  padding: 0.4rem 0.8rem;
+  border: none;
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  cursor: pointer;
+}
+
+.accept-btn {
+  background-color: #28a745;
+  color: white;
+}
+
+.reject-btn {
+  background-color: #dc3545;
+  color: white;
+}
+
+.resume-btn {
+  background-color: #17a2b8;
+  color: white;
+}
+
+.close-modal-btn {
+  background: none;
+  border: none;
+  font-size: 1.5rem;
+  cursor: pointer;
+  padding: 0 0.5rem;
+}
+
+/* Button Visibility Fixes */
+.action-btn {
+  padding: 8px 12px;
+  border: none;
+  border-radius: 4px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  cursor: pointer;
+  min-width: 90px;
+}
+
+.action-btn span {
+  display: inline-block;
+}
+
+.btn-icon {
+  font-size: 14px;
+}
+
+.accept-btn {
+  background-color: #28a745 !important;
+  color: white !important;
+}
+
+.action-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.reject-btn {
+  background-color: #dc3545 !important;
+  color: white !important;
+}
+
+.resume-btn {
+  background-color: #17a2b8 !important;
+  color: white !important;
+}
+
+.actions-cell {
+  display: flex;
+  gap: 8px;
+  padding: 12px !important;
+}
+
+/* Ensure table cells have enough space */
+.applicants-table td, .applicants-table th {
+  padding: 12px 15px;
+  min-width: 120px;
+}
+
+.applicants-table {
+  width: 100%;
+  table-layout: fixed;
+}

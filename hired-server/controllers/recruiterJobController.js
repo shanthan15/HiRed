@@ -96,6 +96,24 @@ class RecruiterJobController {
       res.status(500).json({ message: "Error deleting job", error: err.message });
     }
   };
+
+  // New controller method for updating an applicant's status
+  updateApplicantStatus = async (req, res) => {
+    const { id, applicantId } = req.params;
+    const { status } = req.body; // Expected values: 0 = Pending, 1 = Accepted, 2 = Rejected
+    try {
+      const updatedApplicant = await this.jobService.updateApplicantStatus(
+        id,
+        req.user.id,
+        applicantId,
+        status
+      );
+      res.json({ message: "Applicant status updated", applicant: updatedApplicant });
+    } catch (error) {
+      console.error("Error updating applicant status:", error);
+      res.status(500).json({ message: error.message });
+    }
+  };
 }
 
 export default RecruiterJobController;

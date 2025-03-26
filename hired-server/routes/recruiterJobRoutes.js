@@ -24,4 +24,7 @@ router.put("/:id", verifyToken, controller.updateJob);
 // DELETE a job
 router.delete("/:id", verifyToken, controller.deleteJob);
 
+// New endpoint: Update applicant status
+router.put("/:id/applicants/:applicantId", verifyToken, controller.updateApplicantStatus);
+
 export default router;

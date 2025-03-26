@@ -21,9 +21,18 @@ const Job = ({
     isRecruiterJob,
     isOpenForAll,
     isUniversitySpecific,
+    applicants,
+    currentStudentId,
 }) => {
     const [open, setOpen] = useState(false);
     const navigate = useNavigate();
+
+    // Check if the current student already applied.
+    const hasApplied = applicants?.some(
+        (applicant) =>
+            // For recruiter jobs, applicant objects include a studentId
+            applicant.studentId === currentStudentId
+    );
 
     const handleOpen = () => setOpen(true);
     const handleClose = () => setOpen(false);
@@ -57,9 +66,15 @@ const Job = ({
             </div>
             <div className="col-md-5 col-12 col-sm-12 col-lg-5"></div>
             <div className="col-md-2 col-12 col-sm-12 col-lg-2 job-apply-btn">
-                <Button className="w-100" style={{ borderRadius: "0px" }} variant="contained" onClick={handleOpen}>
-                    Apply
-                </Button>
+                {hasApplied ? (
+                    <Button className="w-100" style={{ borderRadius: "0px" }} variant="contained" disabled>
+                        Already Applied
+                    </Button>
+                ) : (
+                    <Button className="w-100" style={{ borderRadius: "0px" }} variant="contained" onClick={handleOpen}>
+                        Apply
+                    </Button>
+                )}
             </div>
 
             {/* Modal Popup */}
@@ -105,9 +120,10 @@ const JobListing = () => {
     const [filterSkill, setFilterSkill] = useState("");
     const [filterJobType, setFilterJobType] = useState("all"); // "all", "regular", "recruiter"
     const [studentUniversity, setStudentUniversity] = useState("");
+    const [currentStudentId, setCurrentStudentId] = useState("");
     const [sortBySalary, setSortBySalary] = useState(false);
 
-    // Fetch student profile to get the university name
+    // Fetch student profile to get the university name and student id
     const fetchStudentProfile = async () => {
         try {
             const studentToken = localStorage.getItem("studentAuthToken");
@@ -127,9 +143,9 @@ const JobListing = () => {
                 return null;
             }
             const studentData = await profileResponse.json();
-            const universityName = studentData.university;
-            setStudentUniversity(universityName);
-            return universityName;
+            setStudentUniversity(studentData.university);
+            setCurrentStudentId(studentData._id); // Save current student's id
+            return studentData.university;
         } catch (err) {
             console.error("Error fetching student details:", err);
             return null;
@@ -245,6 +261,8 @@ const JobListing = () => {
             }
             return locationMatch && skillMatch;
         });
+        console.log("Filtered Jobs:", filteredJobs);
+
 
         // If sorting is toggled, sort jobs by descending order of minimum salary.
         if (sortBySalary) {
@@ -402,6 +420,8 @@ const JobListing = () => {
                             isRecruiterJob={job.isRecruiterJob}
                             isOpenForAll={job.isOpenForAll}
                             isUniversitySpecific={job.isUniversitySpecific}
+                            applicants={job.applicants}  // Pass the applicants list
+                            currentStudentId={currentStudentId}  // Pass current student id
                         />
                     ))
                 )}
