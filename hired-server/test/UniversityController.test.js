@@ -3,7 +3,6 @@ import express from 'express';
 import bodyParser from 'body-parser';
 import UniversityController from '../controllers/admin/UniversitiesController.js';
 import UniversityModel from '../models/University.js';
-import { jest } from '@jest/globals';
 
 // Mock the University model
 jest.mock('../models/University.js');

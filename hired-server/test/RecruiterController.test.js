@@ -3,7 +3,6 @@ import express from "express";
 import bodyParser from "body-parser";
 import RecruiterController from "../controllers/admin/RecruiterController.js";
 import RecruiterModel from "../models/Recruiter.js";
-import { jest } from '@jest/globals';
 
 // Mock the Recruiter model
 jest.mock("../models/Recruiter.js");
