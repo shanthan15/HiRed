@@ -48,10 +48,6 @@ import RecruiterSignup from './views/RecruiterSignup';
 
 import AccessRequests from "./views/JobList/components/AccessRequestsPage"; // Ensure correct path
 
-import AboutUsPage from "./views/Aboutus";
-import ContactUsPage from "./views/Contactus";
-import Homepage from "./views/Homepage";
-
 const App = () => {
   // Protected Route Component
   const ProtectedRoute = ({ children }) => {
@@ -188,10 +184,7 @@ const App = () => {
       <AppContent />
       <Routes>
         {/* Auth Routes - these should have the login page styling */}
-        <Route path="/" element={<Homepage />} />
-        <Route path="/contact" element={<ContactUsPage />} />
-        <Route path="/aboutus" element={<AboutUsPage />} />
-        <Route path="/university" element={<Univloginsignup />} />
+        <Route path="/" element={<Univloginsignup />} />
         <Route path="/resetpassword" element={<Resetpassword />} />
         {/* student routes  */}
         <Route
