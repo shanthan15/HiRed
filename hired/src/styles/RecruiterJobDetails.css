@@ -88,7 +88,7 @@
 }
 
 .active {
-  background-color: #e6f7ea;
+  background-color: #fff;
   color: #2d8a39;
 }
 .closed {
@@ -375,10 +375,7 @@
   color: white !important;
 }
 
-.action-btn:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
-}
+
 
 .reject-btn {
   background-color: #dc3545 !important;
