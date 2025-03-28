@@ -17,32 +17,61 @@ const CreateResume = () => {
     email: state.personalInfo.email || "",
     location: state.personalInfo.location || "",
     summary: state.personalInfo.summary || "",
-    education: state.education && state.education[0] ? state.education[0].map((edu) => ({
-      institution: edu.school || "",
-      location: "",
-      startDate: edu.starts_at ? `${edu.starts_at.year}-${String(edu.starts_at.month).padStart(2, "0")}-${String(edu.starts_at.day).padStart(2, "0")}` : "",
-      endDate: edu.ends_at ? `${edu.ends_at.year}-${String(edu.ends_at.month).padStart(2, "0")}-${String(edu.ends_at.day).padStart(2, "0")}` : "",
-      currentlyStudying: false,
-    })) : [],
-    experience: state.experience && state.experience[0] ? state.experience[0].map((exp) => ({
-      organization: exp.company || "",
-      role: exp.title || "",
-      location: exp.location || "",
-      startDate: exp.starts_at ? `${exp.starts_at.year}-${String(exp.starts_at.month).padStart(2, "0")}-${String(exp.starts_at.day).padStart(2, "0")}` : "",
-      endDate: exp.ends_at ? `${exp.ends_at.year}-${String(exp.ends_at.month).padStart(2, "0")}-${String(exp.ends_at.day).padStart(2, "0")}` : "",
-      currentlyWorking: false,
-      responsibilities: Array.isArray(exp.description) ? exp.description : [exp.description || ""],
-    })) : [],
-    projects: state.projects && state.projects[0] ? state.projects[0].map((proj) => ({
-      title: proj.title || "",
-      technologies: proj.technologies || "",
-      link: proj.url || "",
-      startDate: proj.starts_at ? `${proj.starts_at.year}-${String(proj.starts_at.month).padStart(2, "0")}-${String(proj.starts_at.day).padStart(2, "0")}` : "",
-      endDate: proj.ends_at ? `${proj.ends_at.year}-${String(proj.ends_at.month).padStart(2, "0")}-${String(proj.ends_at.day).padStart(2, "0")}` : "",
-      description: Array.isArray(proj?.description) ? proj.description : [proj.description || ""],
-    })) : [],
-    skills: Array.isArray(state.skills) ? state.skills : [state.skills || ""],
+    education: state.education && state.education[0] && state.education[0].length > 0 
+      ? state.education[0].map((edu) => ({
+          institution: edu.school || "",
+          location: "",
+          startDate: edu.starts_at ? `${edu.starts_at.year}-${String(edu.starts_at.month).padStart(2, "0")}-${String(edu.starts_at.day).padStart(2, "0")}` : "",
+          endDate: edu.ends_at ? `${edu.ends_at.year}-${String(edu.ends_at.month).padStart(2, "0")}-${String(edu.ends_at.day).padStart(2, "0")}` : "",
+          currentlyStudying: false,
+        })) : [{
+          institution: "",
+          location: "",
+          startDate: "",
+          endDate: "",
+          currentlyStudying: false,
+        }],
+    
+    experience: state.experience && state.experience[0] && state.experience[0].length > 0
+      ? state.experience[0].map((exp) => ({
+          organization: exp.company || "",
+          role: exp.title || "",
+          location: exp.location || "",
+          startDate: exp.starts_at ? `${exp.starts_at.year}-${String(exp.starts_at.month).padStart(2, "0")}-${String(exp.starts_at.day).padStart(2, "0")}` : "",
+          endDate: exp.ends_at ? `${exp.ends_at.year}-${String(exp.ends_at.month).padStart(2, "0")}-${String(exp.ends_at.day).padStart(2, "0")}` : "",
+          currentlyWorking: false,
+          responsibilities: Array.isArray(exp.description) ? exp.description : [exp.description || ""],
+        })) : [{
+          organization: "",
+          role: "",
+          location: "",
+          startDate: "",
+          endDate: "",
+          currentlyWorking: false,
+          responsibilities: [""],
+        }],
+    
+    projects: state.projects && state.projects[0] && state.projects[0].length > 0
+      ? state.projects[0].map((proj) => ({
+          title: proj.title || "",
+          technologies: proj.technologies || "",
+          link: proj.url || "",
+          startDate: proj.starts_at ? `${proj.starts_at.year}-${String(proj.starts_at.month).padStart(2, "0")}-${String(proj.starts_at.day).padStart(2, "0")}` : "",
+          endDate: proj.ends_at ? `${proj.ends_at.year}-${String(proj.ends_at.month).padStart(2, "0")}-${String(proj.ends_at.day).padStart(2, "0")}` : "",
+          description: Array.isArray(proj?.description) ? proj.description : [proj.description || ""],
+        })) : [{
+          title: "",
+          technologies: "",
+          link: "",
+          startDate: "",
+          endDate: "",
+          description: [""],
+        }],
+    
+        skills: state.skills && Array.isArray(state.skills) ? state.skills : state.skills ? [state.skills] : [""],
+
   });
+  
 
   const [errors, setErrors] = useState({});
   const [showModal, setShowModal] = useState(false);
