@@ -228,7 +228,6 @@ const verifyToken = (req, res, next) => {
     });
 };
 
-
 // create connection
 mongoose
   .connect(DBURL)
