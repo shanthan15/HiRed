@@ -70,7 +70,6 @@ const CreateResume = () => {
     
     skills: Array.isArray(state.skills) ? state.skills : [state.skills || ""],
   });
-  
 
   const [errors, setErrors] = useState({});
   const [showModal, setShowModal] = useState(false);
