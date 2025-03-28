@@ -197,7 +197,7 @@ const Univloginsignup = () => {
         <div className="login-container" data-aos="zoom-in">
           <div
             className={`content d-flex justify-content-center shadow-lg ${
-              isRegisterActive ? "active" : ""
+              isRegisterActive ? "active-login" : ""
             }`}
             id="content"
           >
