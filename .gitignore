@@ -3,6 +3,7 @@
 /hired-server/node_modules
 /hired/node_modules
 /hired/build
+/hired-server/coverage
 /hired-server/assets/*.pdf
 /hired-server/texput.log
 /hired-server/assets/*.aux

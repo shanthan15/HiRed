@@ -3,8 +3,8 @@ import dotenv from 'dotenv';
 import fs from 'fs';
 import latex from 'node-latex';
 import path from 'path';
-import axios from 'axios';
 
+const tag = "[resumeController]:";
 dotenv.config();
 
 const tag = "[resumeController]:";
@@ -19,6 +19,7 @@ const generatePDF = async (name) => {
   const input = fs.createReadStream(`assets/tresume.tex`);
   const pdf = latex(input);
 
+
   const chunks = [];
   pdf.on('data', (chunk) => chunks.push(chunk));
   pdf.on('error', (err) => console.error("PDF generation error:", err));
@@ -26,7 +27,11 @@ const generatePDF = async (name) => {
     const pdfBuffer = Buffer.concat(chunks);
 
     // Write to the first location
+
+    // Write to the first location
     fs.writeFileSync(`assets/tresume.pdf`, pdfBuffer);
+
+    // Write to the second location
 
     // Write to the second location
     fs.writeFileSync(`../hired/src/assets/resume.pdf`, pdfBuffer);
@@ -53,7 +58,24 @@ const updateResumeTex = (body) => {
     content = content.replace(/linkedin\.com\/in\/[^}]+/, `${body.LinkedIn}`);
     content = content.replace(/\\small Halifax/, `\\small ${body.Location}`);
     content = content.replace(/\\section\{Professional Summary\}[^}]+\}/, `\\section{Professional Summary}\n{${body.Summary}}`);
+    // Replace placeholders with data from the request body
+    content = content.replace(/\\textbf{\\Huge \\scshape .+}/, `\\textbf{\\Huge \\scshape ${body.Name}}`);
+    content = content.replace(/\\small \+1 \d{3}-\d{3}-\d{4}/, `\\small ${body.Phone}`);
+    content = content.replace(/\\href{mailto:[^}]+}{[^}]+}/, `\\href{mailto:${body.Email}}{${body.Email}}`);
+    content = content.replace(/linkedin\.com\/in\/[^}]+/, `${body.LinkedIn}`);
+    content = content.replace(/\\small Halifax/, `\\small ${body.Location}`);
+    content = content.replace(/\\section\{Professional Summary\}[^}]+\}/, `\\section{Professional Summary}\n{${body.Summary}}`);
 
+    // Ensure Education is an array
+    let educationSection = '\\section{Education}\n  \\resumeSubHeadingListStart\n \\resumeSubheading\n';
+    const educationArray = Array.isArray(body.Education) ? body.Education : [body.Education]; // Convert to array if not already an array
+    
+    educationArray.forEach(edu => {
+        educationSection += `    \{${edu.Institution}}{${edu.Location}}\n{}{${edu.Duration}}\n`;
+    });
+
+    educationSection += '  \\resumeSubHeadingListEnd';
+    content = content.replace(/\\section\{Education\}\s+\\resumeSubHeadingListStart\s+\\resumeSubheading\s+\{[^}]+\}\{[^}]+\}\s+\{\}\{[^}]+\}\s+\\resumeSubHeadingListEnd/, educationSection);
     // Ensure Education is an array
     let educationSection = '\\section{Education}\n  \\resumeSubHeadingListStart\n \\resumeSubheading\n';
     const educationArray = Array.isArray(body.Education) ? body.Education : [body.Education]; // Convert to array if not already an array
@@ -69,7 +91,21 @@ const updateResumeTex = (body) => {
 let experienceSection = '\\section{Experience}\n  \\resumeSubHeadingListStart\n';
 const experienceArray = Array.isArray(body.Experience) ? body.Experience : [body.Experience];
 experienceArray.forEach(exp => {
+   // Update experience section
+let experienceSection = '\\section{Experience}\n  \\resumeSubHeadingListStart\n';
+const experienceArray = Array.isArray(body.Experience) ? body.Experience : [body.Experience];
+experienceArray.forEach(exp => {
     experienceSection += `    \\resumeSubheading\n      {${exp.Company}}{${exp.Duration}}\n      {${exp.Title}}{${exp.Location}}\n      \\resumeItemListStart\n`;
+
+    // Handle both string and array for responsibilities
+    if (Array.isArray(exp.Responsibilities)) {
+        exp.Responsibilities.forEach(resp => {
+            experienceSection += `        \\resumeItem{${resp}}\n`;
+        });
+    } else if (typeof exp.Responsibilities === 'string') {
+        experienceSection += `        \\resumeItem{${exp.Responsibilities}}\n`;
+    }
+
 
     // Handle both string and array for responsibilities
     if (Array.isArray(exp.Responsibilities)) {
@@ -84,7 +120,14 @@ experienceArray.forEach(exp => {
 });
 experienceSection += '  \\resumeSubHeadingListEnd';
 content = content.replace(/\\section\{Experience\}/, experienceSection);
+});
+experienceSection += '  \\resumeSubHeadingListEnd';
+content = content.replace(/\\section\{Experience\}/, experienceSection);
 
+// Update projects section
+let projectsSection = '\\section{Projects}\n  \\resumeSubHeadingListStart\n';
+const projectsArray = Array.isArray(body.Projects) ? body.Projects : [body.Projects];
+projectsArray.forEach(proj => {
 // Update projects section
 let projectsSection = '\\section{Projects}\n  \\resumeSubHeadingListStart\n';
 const projectsArray = Array.isArray(body.Projects) ? body.Projects : [body.Projects];
@@ -101,7 +144,20 @@ projectsArray.forEach(proj => {
         projectsSection += `        \\resumeItem{${proj.Description}}\n`;
     }
 
+
+    // Handle both string and array for project descriptions
+    if (Array.isArray(proj.Description)) {
+        proj.Description.forEach(des => {
+            projectsSection += `        \\resumeItem{${des}}\n`;
+        });
+    } else if (typeof proj.Description === 'string') {
+        projectsSection += `        \\resumeItem{${proj.Description}}\n`;
+    }
+
     projectsSection += '      \\resumeItemListEnd\n';
+});
+projectsSection += '  \\resumeSubHeadingListEnd';
+content = content.replace(/\\section\{Projects\}/, projectsSection);
 });
 projectsSection += '  \\resumeSubHeadingListEnd';
 content = content.replace(/\\section\{Projects\}/, projectsSection);
@@ -229,14 +285,17 @@ export const resumeScore = async (req, res) => {
       max_tokens: 2048
     });
 
-    const responseContent = response.choices[0].message.content;
-    const [score, ...reportText] = responseContent.split('\n\n');
-    const report = reportText.join('\n\n');
-    const numericScore = score.replace(/\D/g, '');
+            const responseContent = response.choices[0].message.content;
+            const [score, ...reportText] = responseContent.split('\n\n');
+            const report = reportText.join('\n\n');
 
-    res.status(200).json({ score: numericScore, report: report.replace("Report: ", "").trim() });
-  } catch (error) {
-    console.log("[resumeController]: Error: ", error);
-    res.status(500).json({ message: error.message });
-  }
+            const numericScore = score.replace(/\D/g, '');
+            res.status(200).json({ score: numericScore, report: report.replace("Report: ", "").trim() });
+        } catch (error) {
+            console.log(tag,"Error: ",error);
+            res.status(500).json({ message: error.message });
+        }
+    }
 };
+
+export { resumeController };

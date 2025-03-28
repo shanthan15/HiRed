@@ -1,16 +1,13 @@
 import React, { useState, useEffect } from "react";
 import axios from "axios";
 import resume from "../../../assets/resume.pdf";
-import {useResume } from "../../../contexts/resumeContext";
 import { useLocation, useNavigate } from "react-router-dom";
 
 const CreateResume = () => {
-  const { state } = useResume();
-  console.log(state.experience[0]);
-
   const BACK_END_URI = process.env.REACT_APP_BACK_END_API_URL
   const [formData, setFormData] = useState({
     user: "username",
+<<<<<<< HEAD
     name: state.personalInfo.name || "",
     linkedin: state.personalInfo.linkedin || "",
     phone: state.personalInfo.phone || "",
@@ -70,6 +67,18 @@ const CreateResume = () => {
     
         skills: state.skills && Array.isArray(state.skills) ? state.skills : state.skills ? [state.skills] : [""],
 
+=======
+    name: "",
+    linkedin: "",
+    phone: "",
+    email: "",
+    location: "",
+    summary: "",
+    education: [{ institution: "", location: "", startDate: "", endDate: "", currentlyStudying: false }],
+    experience: [{ organization: "", role: "", location: "", startDate: "", endDate: "", currentlyWorking: false, responsibilities: [""] }],
+    projects: [{ title: "", technologies: "", link: "", description: [""], startDate: "", endDate: "" }],
+    skills: [""]
+>>>>>>> 608c3e9bd4ca79b058cd500055d2f14cebcacd27
   });
   
 
@@ -198,7 +207,7 @@ const CreateResume = () => {
     e.preventDefault();
     const formErrors = validateForm();
     setErrors(formErrors);
-    // console.log("Form data", formData);
+    console.log("Form data", formData);
   
     if (Object.keys(formErrors).length === 0) {
       setLoading(true);
@@ -213,7 +222,7 @@ const CreateResume = () => {
         });
   
         setLoading(false);
-        // console.log(response.data);
+        console.log(response.data);
   
         const url = window.URL.createObjectURL(new Blob([response.data]));
         setPreviewUrl(url); // Set the preview URL here
@@ -228,7 +237,7 @@ const CreateResume = () => {
         // Trigger the download directly
         const link = document.createElement('a');
         link.href = fileURL;
-        // console.log(link.href);
+        console.log(link.href);
         link.download = 'resume.pdf';
         link.click(); // Only call click once to trigger the download
   
