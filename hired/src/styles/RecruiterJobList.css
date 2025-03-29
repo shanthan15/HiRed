@@ -1,0 +1,136 @@
+/* Container */
+.recruiter-job-list-page {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 20px;
+    font-family: sans-serif;
+    background-color: #f5f5f5;
+  }
+  
+  /* Header Section */
+  .header-section {
+    margin-bottom: 1.5rem;
+  }
+  .header-section h1 {
+    margin: 0;
+    font-size: 2rem;
+    color: #333;
+  }
+  .header-section p {
+    margin: 0.3rem 0 0;
+    color: #666;
+  }
+  
+  /* Search & Filter Section */
+  .search-filter-section {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+    flex-wrap: wrap;
+  }
+  .search-filter-section .search-container input {
+    width: 100%;
+    max-width: 300px;
+    padding: 0.7rem 1rem;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    font-size: 0.9rem;
+  }
+  .search-filter-section .filter-container select {
+    padding: 0.7rem 1rem;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    font-size: 0.9rem;
+  }
+  .search-filter-section .create-job-btn {
+    padding: 0.7rem 1.2rem;
+    background-color: #3498db;
+    color: white;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 0.9rem;
+    font-weight: 500;
+  }
+  .search-filter-section .create-job-btn:hover {
+    background-color: #2980b9;
+  }
+  
+  /* Job Table */
+  .job-table {
+    width: 100%;
+    border-collapse: collapse;
+    background-color: #fff;
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+  }
+  .job-table thead {
+    background-color: #f7f7f7;
+  }
+  .job-table th,
+  .job-table td {
+    padding: 1rem;
+    text-align: left;
+    border-bottom: 1px solid #eaeaea;
+    vertical-align: middle;
+  }
+  .job-table th {
+    color: #555;
+    font-weight: 600;
+  }
+  .job-table tbody tr:last-child td {
+    border-bottom: none;
+  }
+  .job-table tbody tr.job-row:hover {
+    background-color: #f9f9f9;
+    cursor: pointer;
+  }
+  .no-jobs {
+    text-align: center;
+    color: #777;
+    padding: 1rem;
+  }
+  
+  /* Status Badge */
+  .status-badge {
+    display: inline-block;
+    padding: 0.3rem 0.7rem;
+    border-radius: 30px;
+    font-size: 0.8rem;
+    font-weight: 500;
+    margin-right: 0.5rem;
+  }
+  .status-badge.active {
+    background-color: #e6f7ea;
+    color: #2d8a39;
+    border: 1px solid #c3e6cb;
+  }
+  .status-badge.closed {
+    background-color: #f7e6e6;
+    color: #8a2d2d;
+    border: 1px solid #e0e0e0;
+  }
+  
+  /* Loading & Error Styles */
+  .loading-overlay {
+    text-align: center;
+    padding: 2rem;
+    color: #555;
+  }
+  .error-message {
+    text-align: center;
+    padding: 2rem;
+    color: #e74c3c;
+  }
+  
+  /* Responsive */
+  @media (max-width: 768px) {
+    .job-table th,
+    .job-table td {
+      padding: 0.8rem;
+      font-size: 0.85rem;
+    }
+  }
+  

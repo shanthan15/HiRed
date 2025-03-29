@@ -1,6 +1,7 @@
 import mongoose from "mongoose";
 import JobService from "../service/JobService.js";
 import JobModel from "../models/Job.js";
+import { jest } from '@jest/globals';
 
 jest.mock("../models/Job.js");
 

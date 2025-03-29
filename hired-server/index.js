@@ -21,6 +21,17 @@ import {AdminRoute} from "./routes/AdminRoutes.js";
 import { Strategy as GoogleStrategy } from "passport-google-oauth20";
 import { getNotificationsForUser, createJobNotifications, markNotificationAsRead } from './service/notificationservice.js';
 import { createRequire } from 'module';
+import {contactRoutes} from './routes/contactRoutes.js';
+import recruiterAuthRoutes from './routes/recruiterAuthRoutes.js';
+import accessRequestRoutes from './routes/accessRequestRoutes.js';
+import recruiterJobRoutes from './routes/recruiterJobRoutes.js';
+import recruiterroutes from './routes/RecruiterRoutes.js'
+import universityAccessRequestRoutes from './routes/universityAccessRequestRoutes.js';
+import universityRecruiterJobRoutes from './routes/universityRecruiterJobRoutes.js';
+import universityRecruiterRoutes from './routes/UniversityRecruiterRoutes.js';
+import studentJobRoutes from './routes/studentJobRoutes.js';
+import recruiterApplyJobRoutes from './routes/recruiterApplyJobRoutes.js'
+import recruiterStudentRoutes from "./routes/RecruiterStudentRoutes.js";
 
 import multer from 'multer';
 const require = createRequire(import.meta.url);
@@ -46,7 +57,44 @@ const upload = multer({
     fileSize: 5 * 1024 * 1024 // 5MB limit
   }
 });
+import fs from 'fs';
 
+const resumesDir = path.join(process.cwd(), 'resumes');
+if (!fs.existsSync(resumesDir)) {
+    fs.mkdirSync(resumesDir, { recursive: true });
+}
+
+const diskstorage = multer.diskStorage({
+    destination: (req, file, cb) => {
+        cb(null, resumesDir);
+    },
+    filename: (req, file, cb) => {
+        const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1E9);
+        const ext = path.extname(file.originalname);
+        cb(null, `resume-${uniqueSuffix}${ext}`);
+    }
+});
+
+const fileFilter = (req, file, cb) => {
+  const allowedTypes = [
+      'application/pdf',
+      'application/msword',
+      'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
+  ];
+  
+  if (allowedTypes.includes(file.mimetype)) {
+      cb(null, true);
+  } else {
+      cb(new Error('Only PDF and Word documents are allowed'), false);
+  }
+};
+const diskupload = multer({ 
+  storage: diskstorage,
+  fileFilter,
+  limits: {
+      fileSize: 5 * 1024 * 1024 // 5MB limit
+  }
+});
 
 dotenv.config();
 
@@ -166,7 +214,6 @@ const verifyToken = (req, res, next) => {
     });
 };
 
-
 // create connection
 mongoose
   .connect(DBURL)
@@ -185,6 +232,22 @@ var transporter = nodemailer.createTransport({
     pass: process.env.PASSWORD,
   },
 });
+
+app.use('/api/recruiters/auth', recruiterAuthRoutes);
+app.use('/api/access-requests', accessRequestRoutes);
+app.use('/api/recruiter/jobs', recruiterJobRoutes);
+app.use('/api/recruiter/access-requests', accessRequestRoutes); 
+app.use('api/recruiters',recruiterAuthRoutes) // Existing recruiter routes
+
+app.use('/api/recruiterinfo', recruiterroutes);  // New recruiter routes
+app.use('/api/university/recruiterinfo', universityRecruiterRoutes);
+app.use('/api/university/jobs', universityRecruiterJobRoutes);
+app.use('/api/university/access-requests', universityAccessRequestRoutes);
+app.use('/api/student/jobs', studentJobRoutes);
+app.use('/api/recruiter-apply', recruiterApplyJobRoutes);
+app.use("/api/recruiter", recruiterStudentRoutes);
+app.use("/resumes", express.static(path.join(__dirname, "resumes")));
+
 
 // Google Auth Route
 app.get(
@@ -745,6 +808,7 @@ app.get("/logout", (req, res) => {
 
 // Resume Routes
 app.use("/resumes", resumeRoutes);
+app.use("/contact", contactRoutes);
 
 //Admin route
 app.use("/admin", AdminRoute);
@@ -1018,39 +1082,44 @@ const parseResume = async (buffer) => {
 };
 
 // Update your route to use the new parser
-app.post('/resume/upload', verifyToken, upload.single('resume'), async (req, res) => {
+app.post('/resume/upload', verifyToken, diskupload.single('resume'), async (req, res) => {
   try {
-    if (!req.file) {
-      return res.status(400).json({ message: 'No file uploaded' });
-    }
+      if (!req.file) {
+          return res.status(400).json({ message: 'No file uploaded' });
+      }
 
-    if (req.file.mimetype === 'application/pdf') {
-      const extractedInfo = await parseResume(req.file.buffer);
+      // Process the file (add your resume parsing logic here)
+      const resumePath = req.file.path;
+      const fileUrl = `${req.protocol}://${req.get('host')}/resumes/${path.basename(resumePath)}`;
 
-      // Save to database
+      // Save to database (example using Mongoose)
       const resume = new ResumeModel({
-        studentId: req.user.id,
-        ...extractedInfo,
-        originalResume: {
-          fileName: req.file.originalname,
+          studentId: req.user.id,
+          originalName: req.file.originalname,
+          storagePath: resumePath,
+          fileUrl: fileUrl,
           uploadDate: new Date()
-        },
-        isUploaded: true
       });
 
       await resume.save();
 
-      res.json({
-        message: 'Resume uploaded and parsed successfully',
-        extractedInfo,
-        resumeId: resume._id
+      res.status(200).json({
+          message: 'Resume uploaded successfully',
+          resumePath: fileUrl,
+          resumeId: resume._id
       });
-    } else {
-      return res.status(400).json({ message: 'Only PDF files are supported at this time' });
-    }
   } catch (error) {
-    console.error('Error processing resume:', error);
-    res.status(500).json({ message: 'Error processing resume', error: error.message });
+      console.error('Upload error:', error);
+      
+      // Clean up the uploaded file if error occurred
+      if (req.file && fs.existsSync(req.file.path)) {
+          fs.unlinkSync(req.file.path);
+      }
+
+      res.status(500).json({ 
+          message: 'Error uploading resume',
+          error: error.message 
+      });
   }
 });
   

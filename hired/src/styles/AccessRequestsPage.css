@@ -1,0 +1,207 @@
+/* Access Requests Page Styling */
+.access-requests-page {
+    padding: 1.5rem;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+  }
+  
+  .header-section {
+    margin-bottom: 1.5rem;
+  }
+  
+  .header-section h1 {
+    font-size: 1.8rem;
+    margin-bottom: 0.5rem;
+    color: #333;
+  }
+  
+  .header-section p {
+    color: #666;
+    font-size: 1rem;
+  }
+  
+  /* Search section */
+  .search-section {
+    margin-bottom: 1.5rem;
+  }
+  
+  .search-input-container {
+    position: relative;
+    max-width: 400px;
+  }
+  
+  .search-icon {
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #666;
+  }
+  
+  .search-input {
+    width: 100%;
+    padding: 10px 10px 10px 40px;
+    border-radius: 4px;
+    border: 1px solid #ddd;
+    font-size: 1rem;
+    transition: border 0.3s;
+  }
+  
+  .search-input:focus {
+    outline: none;
+    border-color: #007bff;
+    box-shadow: 0 0 0 2px rgba(0, 123, 255, 0.25);
+  }
+  
+  /* Table styling */
+  .requests-table {
+    width: 100%;
+    border-collapse: collapse;
+    background-color: white;
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  }
+  
+  .requests-table th,
+  .requests-table td {
+    padding: 12px 16px;
+    text-align: left;
+  }
+  
+  .requests-table th {
+    background-color: #f8f9fa;
+    font-weight: 600;
+    color: #333;
+    border-bottom: 2px solid #e9ecef;
+  }
+  
+  .requests-table tr {
+    border-bottom: 1px solid #e9ecef;
+  }
+  
+  .requests-table tr:last-child {
+    border-bottom: none;
+  }
+  
+  .uni-icon {
+    margin-right: 8px;
+    color: #0056b3;
+  }
+  
+  /* Status badges */
+  .status-badge {
+    padding: 4px 8px;
+    border-radius: 4px;
+    font-size: 0.85rem;
+    font-weight: 500;
+    display: inline-block;
+  }
+  
+  .status-badge.pending {
+    background-color: #fff3cd;
+    color: #856404;
+  }
+  
+  .status-badge.approved {
+    background-color: #d4edda;
+    color: #155724;
+  }
+  
+  /* Action buttons */
+  .action-buttons {
+    display: flex;
+    gap: 8px;
+  }
+  
+  .approve-btn,
+  .reject-btn,
+  .revoke-btn {
+    padding: 6px 12px;
+    border-radius: 4px;
+    border: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.875rem;
+    transition: background-color 0.2s, transform 0.1s;
+  }
+  
+  .approve-btn {
+    background-color: #28a745;
+    color: white;
+  }
+  
+  .approve-btn:hover {
+    background-color: #218838;
+  }
+  
+  .reject-btn {
+    background-color: #dc3545;
+    color: white;
+  }
+  
+  .reject-btn:hover {
+    background-color: #c82333;
+  }
+  
+  .revoke-btn {
+    background-color: #6c757d;
+    color: white;
+  }
+  
+  .revoke-btn:hover {
+    background-color: #5a6268;
+  }
+  
+  /* No requests message */
+  .no-requests {
+    padding: 2rem;
+    text-align: center;
+    background-color: white;
+    border-radius: 8px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  }
+  
+  .no-requests p {
+    color: #6c757d;
+    font-size: 1.1rem;
+  }
+  
+  /* Loading overlay */
+  .loading-overlay {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem;
+    flex: 1;
+  }
+  
+  .loading-icon {
+    font-size: 2rem;
+    color: #007bff;
+    animation: spin 1s linear infinite;
+  }
+  
+  @keyframes spin {
+    from {
+      transform: rotate(0deg);
+    }
+    to {
+      transform: rotate(360deg);
+    }
+  }
+  
+  .loading-overlay p {
+    margin-top: 1rem;
+    color: #6c757d;
+  }
+  
+  /* Make the container take up available space */
+  .requests-container {
+    flex: 1;
+    overflow: auto;
+  }

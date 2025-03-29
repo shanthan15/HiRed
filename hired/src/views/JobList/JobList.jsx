@@ -134,14 +134,12 @@ const JobList = ({ jobs, setJobs }) => {
             <div className="jobs-container">
                 <ul className="list-unstyled job-list-scroll">
                     {filteredJobs?.map((job) => (
-                        <li key={job._id} className="job-item">
-                            <span>
+                        <li key={job._id} className="job-item-container">
                                 <div className="job-title">{job.title}</div>
                                 <div className="job-subtitle">
                                     {job.company} - {job.location}
                                     {job.salary && <span className="ms-2">| {job.salary}</span>}
                                 </div>
-                            </span>
                             <div>
                                 <button
                                     className="btn btn-info btn-sm me-2"
