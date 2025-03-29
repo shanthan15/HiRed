@@ -211,7 +211,7 @@ export const generateResume = async (req, res) => {
       }
 
 export const resumeScore = async (req, res) => {
-  const ai = injectedOpenAI || openai;
+  const ai = openai;
   try {
     const response = await ai.chat.completions.create({
       model: "gpt-4o-mini",

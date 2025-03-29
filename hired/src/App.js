@@ -259,9 +259,9 @@ const App = () => {
         <Route
           path="/ats-score"
           element={
-            <StudentProtectedRoute>
+            // <StudentProtectedRoute>
               <ATSResume />
-            </StudentProtectedRoute>
+            // </StudentProtectedRoute>
           }
         />
         {/* Dashboard Routes - these should have the dashboard styling */}
