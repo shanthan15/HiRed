@@ -41,7 +41,8 @@ export default {
       'services/recruiterAuthService.js',
       'controllers/admin/RecruiterController.js',
       'controllers/admin/StudentController.js',
-      'controllers/admin/UniversitiesController.js'
+      'controllers/admin/UniversitiesController.js',
+      'service/notificationservice.js',
     ],
  
     coverageReporters: ['html', 'text', 'text-summary', 'cobertura'],

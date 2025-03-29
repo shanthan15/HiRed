@@ -1,4 +1,3 @@
-// controllers/studentJobController.js
 import RecruiterJobService from "../services/recruiterJobService.js";
 import UniversityService from "../services/universityService.js";
 

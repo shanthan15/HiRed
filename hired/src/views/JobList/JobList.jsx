@@ -21,7 +21,7 @@ const JobList = ({ jobs, setJobs }) => {
           try {
               const token = localStorage.getItem("authToken");
               console.log(localStorage.getItem("authToken"));
-              const response = await fetch(`${BACK_END_URI}/jobs`, {
+              const response = await fetch(`${BACK_END_URI}/student/jobs/all`, {
                   headers: {
                       "Authorization": `Bearer ${token}`,
                       "Content-Type": "application/json",
@@ -45,7 +45,7 @@ const JobList = ({ jobs, setJobs }) => {
         try {
             const token = localStorage.getItem("authToken");
             console.log(token);
-            const response = await fetch(`${BACK_END_URI}/jobs/${id}`, {
+            const response = await fetch(`${BACK_END_URI}/student/jobs/delete/${id}`, {
                 method: "DELETE",
                 headers: {
                     Authorization: `Bearer ${token}`,
@@ -64,7 +64,7 @@ const JobList = ({ jobs, setJobs }) => {
     const handleEdit = async (updatedJob) => {
         try {
             const token = localStorage.getItem("authToken");
-            const response = await fetch(`${BACK_END_URI}/jobs/${updatedJob._id}`, {
+            const response = await fetch(`${BACK_END_URI}/student/jobs/update/${updatedJob._id}`, {
                 method: "PUT",
                 headers: {
                     "Content-Type": "application/json",

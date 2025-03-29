@@ -7,6 +7,7 @@ const Notifications = () => {
   const [loading, setLoading] = useState(true);
   const [showDropdown, setShowDropdown] = useState(false);
   const navigate = useNavigate();
+  const BACK_END_URI = process.env.REACT_APP_BACK_END_API_URL;
 
   useEffect(() => {
     fetchNotifications();
@@ -14,10 +15,19 @@ const Notifications = () => {
 
   const fetchNotifications = async () => {
     try {
-      const response = await axios.get("http://localhost:3001/notifications", {
-        headers: { Authorization: `Bearer ${localStorage.getItem("studentAuthToken")}` },
-      });
-      setNotifications(response.data.notifications);
+      // const response = await axios.get("http://localhost:3001/notifications", {
+      //   headers: { Authorization: `Bearer ${localStorage.getItem("studentAuthToken")}` },
+      // });
+      const studentToken = localStorage.getItem("studentAuthToken");
+      const response = await fetch(`${BACK_END_URI}/notifications`, {
+    headers: {
+    Authorization: `Bearer ${studentToken}`,
+    "Content-Type": "application/json",
+    },
+  });
+
+      const data = await response.json();
+      setNotifications(data.notifications);
       setLoading(false);
     } catch (error) {
       console.error("Error fetching notifications:", error);
@@ -57,7 +67,7 @@ const Notifications = () => {
 
   const markAsRead = async (notificationId) => {
     try {
-      await axios.put(`http://localhost:3001/notifications/${notificationId}/read`, {}, {
+      await axios.put(`${BACK_END_URI}/notifications/${notificationId}/read`, {}, {
         headers: { Authorization: `Bearer ${localStorage.getItem("studentAuthToken")}` },
       });
       setNotifications(notifications.map((n) =>

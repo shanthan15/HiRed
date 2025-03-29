@@ -22,6 +22,7 @@ const Job = ({
     isUniversitySpecific,
     applicants,
     currentStudentId,
+    applied,
 }) => {
     const [open, setOpen] = useState(false);
     const navigate = useNavigate();
@@ -160,7 +161,7 @@ const JobListing = () => {
             }
 
             // Fetch regular university jobs
-            const regularJobsResponse = await fetch(`${BACK_END_URI}/student/jobs`, {
+            const regularJobsResponse = await fetch(`${BACK_END_URI}/student/jobs/with-status`, {
                 headers: {
                     Authorization: `Bearer ${studentToken}`,
                     "Content-Type": "application/json",

@@ -10,11 +10,9 @@ export async function createJobNotifications(
   universityName,
   jobDetails
 ) {
-
   try {
     if (universityId) {
       const students = await StudentModel.find({ university: universityId });
-      console.log("Students found:", students); // Add this line
 
       const notificationPromises = students.map((student) => {
         const notificationModel = new NotificationModel({
@@ -28,14 +26,12 @@ export async function createJobNotifications(
       await Promise.all(notificationPromises);
     }
   } catch (error) {
-    console.error("Error creating job notifications:", error);
     throw error; // Re-throw to let the caller handle it
   }
 }
 
 // Function to get notifications for a user (with pagination)
 export async function getNotificationsForUser(userId, page = 1, limit = 10) {
-  console.log(userId, page, limit);
   try {
     const skip = (page - 1) * limit;
 
@@ -57,7 +53,6 @@ export async function getNotificationsForUser(userId, page = 1, limit = 10) {
       totalNotifications: totalNotifications,
     };
   } catch (error) {
-    console.error("Error getting notifications:", error);
     throw error;
   }
 }
@@ -79,7 +74,6 @@ export async function markNotificationAsRead(notificationId, userId) {
 
     return { message: "Notification marked as read" }; // Or return the updated notification
   } catch (error) {
-    console.error("Error marking notification as read:", error);
     throw error;
   }
 }
