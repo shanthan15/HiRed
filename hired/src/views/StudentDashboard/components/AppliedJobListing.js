@@ -20,12 +20,9 @@ const AppliedJobListing = () => {
           axios.get(`${BACK_END_URI}/student/jobs/applied`, {
             headers: { Authorization: `Bearer ${token}` },
           }),
-          axios.get(
-            `${BACK_END_URI}/api/recruiter-apply/recruiter-jobs/applied`,
-            {
-              headers: { Authorization: `Bearer ${token}` },
-            }
-          ),
+          axios.get(`${BACK_END_URI}/api/recruiter-apply/recruiter-jobs/applied`, {
+            headers: { Authorization: `Bearer ${token}` },
+          }),
         ]);
 
         // Mark each job with its type
@@ -50,6 +47,35 @@ const AppliedJobListing = () => {
 
     fetchAppliedJobs();
   }, [BACK_END_URI]);
+
+  // Helper function to get status text for recruiter jobs
+  const getRecruiterStatus = (job) => {
+    if (job.applicants && job.applicants.length > 0) {
+      const statusCode = job.applicants[0].status;
+      switch (statusCode) {
+        case 0:
+          return "Pending";
+        case 1:
+          return "Approved";
+        case 2:
+          return "Rejected";
+        default:
+          return "Unknown";
+      }
+    }
+    return "Pending";
+  };
+
+  // Determine button color based on status
+  const getButtonColor = (job) => {
+    if (job.jobType === "recruiter") {
+      const status = getRecruiterStatus(job);
+      if (status === "Approved") return "success";
+      if (status === "Rejected") return "error";
+      return "warning"; // for Pending or any other status
+    }
+    return "warning"; // Regular jobs default to Pending
+  };
 
   const handleOpenDetails = (job) => {
     setSelectedJob(job);
@@ -116,9 +142,13 @@ const AppliedJobListing = () => {
               <p>{job.salary ? `$${job.salary}` : "N/A"}</p>
             </div>
             <div className="col-md-2 col-12 d-flex align-items-center justify-content-end">
-              <button className="btn btn-secondary" disabled>
-                Applied
-              </button>
+              <Button
+                disabled
+                variant="contained"
+                color={getButtonColor(job)}
+              >
+                {job.jobType === "recruiter" ? getRecruiterStatus(job) : "Pending"}
+              </Button>
             </div>
           </div>
         ))}

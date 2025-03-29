@@ -8,18 +8,13 @@ const RecruiterHome = () => {
   const [stats, setStats] = useState({
     accessedUniversities: 0,
     activeJobs: 0,
-    applicants: 0, // Changed from hardcoded 87 to dynamic value
+    applicants: 0,
     pendingRequests: 0
   });
   
-  // Keep the mock recent applications as requested
-  const recentApplications = [
-    { id: 1, name: "Alex Johnson", university: "Stanford University", position: "Software Engineer", date: "2025-03-08" },
-    { id: 2, name: "Jessica Lee", university: "Carnegie Mellon", position: "Product Manager", date: "2025-03-07" },
-    { id: 3, name: "Michael Chen", university: "UC Berkeley", position: "Data Scientist", date: "2025-03-06" },
-    { id: 4, name: "Sarah Williams", university: "MIT", position: "UX Designer", date: "2025-03-05" }
-  ];
-
+  // State for recent applications (jobs with recent applicant activity)
+  const [recentApplications, setRecentApplications] = useState([]);
+  
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
@@ -50,11 +45,11 @@ const RecruiterHome = () => {
 
         // Calculate statistics
         const approvedUniversities = universityAccessRes.data.filter(request => 
-          request.status === 1 // Assuming 1 is approved status based on your UniversityAccess.jsx
+          request.status === 1 // Approved
         ).length;
         
         const pendingRequests = universityAccessRes.data.filter(request => 
-          request.status === 0 // Assuming 0 is pending status based on your UniversityAccess.jsx
+          request.status === 0 // Pending
         ).length;
         
         const activeJobs = jobsRes.data.filter(job => 
@@ -70,9 +65,38 @@ const RecruiterHome = () => {
         setStats({
           accessedUniversities: approvedUniversities,
           activeJobs: activeJobs,
-          applicants: totalApplicants, // Now using the calculated sum of applicantCount
+          applicants: totalApplicants,
           pendingRequests: pendingRequests
         });
+
+        // Process recent applications:
+        // 1. Filter jobs that have at least one applicant.
+        // 2. For each job, find the most recent application date.
+        // 3. Sort the jobs by this most recent date (descending) and take the top four.
+        const jobsWithApplicants = jobsRes.data.filter(job => job.applicants && job.applicants.length > 0);
+        
+        const jobsWithRecentDate = jobsWithApplicants.map(job => {
+          // Get the most recent appliedAt date for the job's applicants
+          const mostRecentApplication = job.applicants.reduce((latest, current) => {
+            const currentDate = new Date(current.appliedAt);
+            const latestDate = latest ? new Date(latest.appliedAt) : new Date(0);
+            return currentDate > latestDate ? current : latest;
+          }, null);
+          
+          return {
+            jobId: job._id,
+            title: job.title,
+            company: job.company,
+            mostRecentApplicationDate: mostRecentApplication ? new Date(mostRecentApplication.appliedAt) : null
+          }
+        });
+        
+        // Sort by the most recent application date in descending order
+        jobsWithRecentDate.sort((a, b) => b.mostRecentApplicationDate - a.mostRecentApplicationDate);
+        
+        // Get top four jobs with the most recent applications
+        const recentJobs = jobsWithRecentDate.slice(0, 4);
+        setRecentApplications(recentJobs);
 
         setError(null);
       } catch (error) {
@@ -148,18 +172,16 @@ const RecruiterHome = () => {
             <h2>Recent Applications</h2>
             <div className="applications-list">
               <div className="applications-header">
-                <div>Applicant</div>
-                <div>University</div>
                 <div>Position</div>
-                <div>Date</div>
+                <div>Company</div>
+                <div>Latest Application</div>
               </div>
               
               {recentApplications.map(app => (
-                <div className="application-item" key={app.id}>
-                  <div>{app.name}</div>
-                  <div>{app.university}</div>
-                  <div>{app.position}</div>
-                  <div>{new Date(app.date).toLocaleDateString()}</div>
+                <div className="application-item" key={app.jobId}>
+                  <div>{app.title}</div>
+                  <div>{app.company}</div>
+                  <div>{app.mostRecentApplicationDate ? app.mostRecentApplicationDate.toLocaleDateString() : 'N/A'}</div>
                 </div>
               ))}
             </div>

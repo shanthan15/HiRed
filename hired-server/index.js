@@ -43,22 +43,22 @@ import ResumeModel from './models/Resume.js';
 import JobRoutes from './routes/JobRoutes.js'
 
 // Configure multer for file upload
-// const storage = multer.memoryStorage();
-// const upload = multer({
-//   storage: storage,
-//   fileFilter: (req, file, cb) => {
-//     if (file.mimetype === 'application/pdf' || 
-//         file.mimetype === 'application/msword' || 
-//         file.mimetype === 'application/vnd.openxmlformats-officedocument.wordprocessingml.document') {
-//       cb(null, true);
-//     } else {
-//       cb(new Error('Invalid file type. Only PDF and Word documents are allowed.'));
-//     }
-//   },
-//   limits: {
-//     fileSize: 5 * 1024 * 1024 // 5MB limit
-//   }
-// });
+const storage = multer.memoryStorage();
+const upload = multer({
+  storage: storage,
+  fileFilter: (req, file, cb) => {
+    if (file.mimetype === 'application/pdf' || 
+        file.mimetype === 'application/msword' || 
+        file.mimetype === 'application/vnd.openxmlformats-officedocument.wordprocessingml.document') {
+      cb(null, true);
+    } else {
+      cb(new Error('Invalid file type. Only PDF and Word documents are allowed.'));
+    }
+  },
+  limits: {
+    fileSize: 5 * 1024 * 1024 // 5MB limit
+  }
+});
 import fs from 'fs';
 
 const resumesDir = path.join(process.cwd(), 'resumes');
@@ -66,7 +66,7 @@ if (!fs.existsSync(resumesDir)) {
     fs.mkdirSync(resumesDir, { recursive: true });
 }
 
-const storage = multer.diskStorage({
+const diskstorage = multer.diskStorage({
     destination: (req, file, cb) => {
         cb(null, resumesDir);
     },
@@ -90,25 +90,13 @@ const fileFilter = (req, file, cb) => {
       cb(new Error('Only PDF and Word documents are allowed'), false);
   }
 };
-const upload = multer({ 
-  storage,
+const diskupload = multer({ 
+  storage: diskstorage,
   fileFilter,
   limits: {
       fileSize: 5 * 1024 * 1024 // 5MB limit
   }
 });
-
-// const upload = multer({ 
-//   storage: storage,
-//   fileFilter: (req, file, cb) => {
-//       if (file.mimetype === 'application/pdf') {
-//           cb(null, true);
-//       } else {
-//           cb(new Error('Only PDF files are allowed'), false);
-//       }
-//   }
-// });
-
 
 dotenv.config();
 
@@ -260,6 +248,8 @@ app.use('/api/university/access-requests', universityAccessRequestRoutes);
 app.use('/api/student/jobs', studentJobRoutes);
 app.use('/api/recruiter-apply', recruiterApplyJobRoutes);
 app.use("/api/recruiter", recruiterStudentRoutes);
+app.use("/resumes", express.static(path.join(__dirname, "resumes")));
+
 
 // Google Auth Route
 app.get(
@@ -1094,7 +1084,7 @@ const parseResume = async (buffer) => {
 };
 
 // Update your route to use the new parser
-app.post('/resume/upload', verifyToken, upload.single('resume'), async (req, res) => {
+app.post('/resume/upload', verifyToken, diskupload.single('resume'), async (req, res) => {
   try {
       if (!req.file) {
           return res.status(400).json({ message: 'No file uploaded' });

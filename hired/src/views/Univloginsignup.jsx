@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import axios from "axios";
 import { useNavigate } from "react-router-dom";
-import { jwtDecode } from "jwt-decode"; // Import named export
+import { jwtDecode } from "jwt-decode";
 
 const Univloginsignup = () => {
   const BACK_END_URI = process.env.REACT_APP_BACK_END_API_URL;
@@ -12,12 +12,10 @@ const Univloginsignup = () => {
   const [emailError, setEmailError] = useState("");
   const [password, setPassword] = useState("");
   const [passwordError, setPasswordError] = useState("");
-
   const [signInEmail, setSignInEmail] = useState("");
   const [signInPassword, setSignInPassword] = useState("");
   const [signInEmailError, setSignInEmailError] = useState("");
   const [signInPasswordError, setSignInPasswordError] = useState("");
-
   const [isRegisterActive, setIsRegisterActive] = useState(false);
   const [showSuccessModal, setShowSuccessModal] = useState(false);
   const [serverError, setServerError] = useState("");
@@ -26,7 +24,7 @@ const Univloginsignup = () => {
   const handleForgotPassword = () => {
     setShowModal(true);
   };
-  
+
   const handleStudentLogin = () => {
     navigate("/login");
   };
@@ -37,7 +35,7 @@ const Univloginsignup = () => {
   };
 
   const validatePassword = (password) => {
-    return password.length >= 6; // Minimum length for login
+    return password.length >= 6;
   };
 
   const validateRegisterPassword = (password) => {
@@ -68,7 +66,6 @@ const Univloginsignup = () => {
     }
   };
 
-  // Helper function to set auto logout based on token expiry (if JWT)
   const setAutoLogout = (token) => {
     try {
       const decoded = jwtDecode(token);
@@ -81,7 +78,6 @@ const Univloginsignup = () => {
     }
   };
 
-  // Logout function to remove all user info from localStorage
   const handleLogout = () => {
     localStorage.removeItem("authToken");
     localStorage.removeItem("universityEmail");
@@ -91,7 +87,6 @@ const Univloginsignup = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-
     let valid = true;
 
     if (!validateEmail(email)) {
@@ -110,51 +105,31 @@ const Univloginsignup = () => {
       setPasswordError("");
     }
 
-    if (!valid) {
-      return; // Stop if validation fails
-    }
+    if (!valid) return;
 
     try {
       const response = await axios.post(
         `${BACK_END_URI}/university-signup`,
-        {
-          name,
-          email,
-          password,
-        },
-        {
-          headers: {
-            Authorization: `Bearer ${localStorage.getItem("authToken")}`,
-          },
-        }
+        { name, email, password },
+        { headers: { Authorization: `Bearer ${localStorage.getItem("authToken")}` } }
       );
 
-      // Store token in localStorage
       localStorage.setItem("authToken", response.data.token);
       localStorage.setItem("universityEmail", response.data.user.email);
       localStorage.setItem("universityId", response.data.user.id);
-
-      // Optionally, set up auto logout if using JWT token expiry
       setAutoLogout(response.data.token);
-
-      setShowSuccessModal(true); // Show success modal
-      setIsRegisterActive(false); // Switch to sign-in panel
-      setSignInEmail(email); // Pre-populate sign-in email
+      setShowSuccessModal(true);
+      setIsRegisterActive(false);
+      setSignInEmail(email);
       setServerError("");
     } catch (error) {
       console.error("Signup error:", error);
-      if (error.response && error.response.data) {
-        console.error("Signup error data:", error.response.data);
-        setServerError(error.response.data.message || "Signup failed. Please try again.");
-      } else {
-        setServerError("An unknown error occurred.");
-      }
+      setServerError(error.response?.data?.message || "Signup failed. Please try again.");
     }
   };
 
   const handleSignInSubmit = async (e) => {
     e.preventDefault();
-
     let valid = true;
 
     if (!validateEmail(signInEmail)) {
@@ -171,9 +146,7 @@ const Univloginsignup = () => {
       setSignInPasswordError("");
     }
 
-    if (!valid) {
-      return;
-    }
+    if (!valid) return;
 
     try {
       const response = await axios.post(`${BACK_END_URI}/university-login`, {
@@ -181,15 +154,10 @@ const Univloginsignup = () => {
         password: signInPassword,
       });
 
-      // Store token, email, and university id in localStorage
       localStorage.setItem("authToken", response.data.token);
       localStorage.setItem("universityEmail", response.data.user.email);
       localStorage.setItem("universityId", response.data.user.id);
-
-      // Optionally, set up auto logout based on token expiry if token is a JWT
       setAutoLogout(response.data.token);
-
-      // Redirect to the dashboard
       navigate("/dashboard");
     } catch (error) {
       if (error.response) {
@@ -205,7 +173,6 @@ const Univloginsignup = () => {
         setSignInEmailError("Unable to connect to server.");
         setSignInPasswordError("Unable to connect to server.");
       }
-      console.log(error);
     }
   };
 
@@ -230,14 +197,14 @@ const Univloginsignup = () => {
         <div className="login-container" data-aos="zoom-in">
           <div
             className={`content d-flex justify-content-center shadow-lg ${
-              isRegisterActive ? "active" : ""
+              isRegisterActive ? "active-login" : ""
             }`}
             id="content"
           >
             <div className="col-md-6 left-box">
               <form onSubmit={handleSubmit}>
                 <div className="header-text">
-                  <h1 style={{ fontWeight: "bold", fontSize: 30 }}>
+                  <h1 style={{ fontWeight: "bold", fontSize: "24px" }}>
                     Create Account for University
                   </h1>
                 </div>
@@ -263,10 +230,7 @@ const Univloginsignup = () => {
                 </div>
                 <div className="px-3">
                   {emailError && (
-                    <small
-                      className="text-danger d-block mt-1"
-                      style={{ fontSize: "0.875rem" }}
-                    >
+                    <small className="text-danger d-block mt-1" style={{ fontSize: "0.875rem" }}>
                       {emailError}
                     </small>
                   )}
@@ -281,23 +245,16 @@ const Univloginsignup = () => {
                     onChange={(e) => setPassword(e.target.value)}
                   />
                   {passwordError && (
-                    <small
-                      className="text-danger d-block mt-1"
-                      style={{ fontSize: "0.875rem" }}
-                    >
+                    <small className="text-danger d-block mt-1" style={{ fontSize: "0.875rem" }}>
                       {passwordError}
                     </small>
                   )}
                 </div>
                 {serverError && (
-                  <div style={{ color: "red", marginTop: "10px" }}>
-                    {serverError}
-                  </div>
+                  <div style={{ color: "red", marginTop: "10px" }}>{serverError}</div>
                 )}
                 <div className="input-group">
-                  <button className="btn border-white-500 fs-6 submit-btn">
-                    Submit
-                  </button>
+                  <button className="btn border-white-500 fs-6 submit-btn">Submit</button>
                 </div>
                 <div className="input-group">
                   <a href={`${BACK_END_URI}/auth/google`}>
@@ -310,7 +267,7 @@ const Univloginsignup = () => {
             <div className="right-box">
               <form onSubmit={handleSignInSubmit}>
                 <div className="header-text">
-                  <h1 style={{ fontWeight: "bold", fontSize: 30 }}>Sign In</h1>
+                  <h1 style={{ fontWeight: "bold", fontSize: "24px" }}>Sign In</h1>
                 </div>
                 <div className="input-group">
                   <input
@@ -324,10 +281,7 @@ const Univloginsignup = () => {
                 </div>
                 <div className="px-3">
                   {signInEmailError && (
-                    <small
-                      className="text-danger d-block mt-1"
-                      style={{ fontSize: "0.875rem" }}
-                    >
+                    <small className="text-danger d-block mt-1" style={{ fontSize: "0.875rem" }}>
                       {signInEmailError}
                     </small>
                   )}
@@ -344,10 +298,7 @@ const Univloginsignup = () => {
                 </div>
                 <div className="px-3">
                   {signInPasswordError && (
-                    <small
-                      className="text-danger d-block mt-1"
-                      style={{ fontSize: "0.875rem" }}
-                    >
+                    <small className="text-danger d-block mt-1" style={{ fontSize: "0.875rem" }}>
                       {signInPasswordError}
                     </small>
                   )}
@@ -360,9 +311,7 @@ const Univloginsignup = () => {
                   </small>
                 </div>
                 <div className="input-group">
-                  <button className="btn border-red-500 fs-6 submit-btn text">
-                    Submit
-                  </button>
+                  <button className="btn border-red-500 fs-6 submit-btn text">Submit</button>
                 </div>
                 <div className="input-group">
                   <a href={`${BACK_END_URI}/auth/google`}>
@@ -417,18 +366,12 @@ const Univloginsignup = () => {
                     />
                   </div>
                   {emailError && (
-                    <small
-                      className="text-danger"
-                      style={{ fontSize: "0.875rem" }}
-                    >
+                    <small className="text-danger" style={{ fontSize: "0.875rem" }}>
                       {emailError}
                     </small>
                   )}
                   <div>
-                    <button
-                      className="btn modal-btn border-red-500"
-                      onClick={sendRecoveryCode}
-                    >
+                    <button className="btn modal-btn border-red-500" onClick={sendRecoveryCode}>
                       Reset Password
                     </button>
                     <button

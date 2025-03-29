@@ -69,6 +69,26 @@ class RecruiterJobService {
       { new: true }
     );
   }
+
+  // New method: Update an applicant's status (0 = Pending, 1 = Accepted, 2 = Rejected)
+  async updateApplicantStatus(jobId, recruiterId, applicantId, newStatus) {
+    // Ensure the job belongs to the recruiter
+    const job = await this.RecruiterJobModel.findOne({ _id: jobId, recruiterId });
+    if (!job) {
+      throw new Error("Job not found or unauthorized");
+    }
+
+    // Find the applicant by comparing string values
+    const applicant = job.applicants.find(app => app.studentId.toString() === applicantId);
+    if (!applicant) {
+      throw new Error("Applicant not found");
+    }
+
+    // Update status and save
+    applicant.status = newStatus;
+    await job.save();
+    return applicant;
+  }
 }
 
 export default RecruiterJobService;

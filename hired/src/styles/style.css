@@ -26,23 +26,21 @@
   display: flex;
   flex-direction: row;
   width: 70vw;
-  height: 80vh; 
-  max-width: 1000px; 
-  position: relative; 
+  height: 80vh;
+  max-width: 1000px;
+  position: relative;
   overflow: hidden;
 }
 
-/* Rest of your existing login-related styles... */
-/* Make sure to update class names to be login-specific */
 .content {
   background-color: #fff;
   border-radius: 40px;
   display: flex;
   flex-direction: row;
   width: 70vw;
-  height: 80vh; 
-  max-width: 1000px; 
-  position: relative; 
+  height: 80vh;
+  max-width: 1000px;
+  position: relative;
   overflow: hidden;
 }
 

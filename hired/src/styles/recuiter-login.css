@@ -34,8 +34,8 @@
   form {
     display: flex;
     flex-direction: column;
-    gap: 15px;
-    margin-bottom: 20px;
+    /* gap: 15px;
+    margin-bottom: 20px; */
   }
   
   label {
@@ -64,6 +64,7 @@
   .password-container {
     position: relative;
     margin-bottom: 10px;
+    padding-top: 30px;
   }
   
   .password-hint {

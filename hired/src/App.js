@@ -17,10 +17,7 @@ import RegisteredStudents from "./views/Admin/RegisteredStudents";
 import RegisteredEmployers from "./views/Admin/RegisteredEmployers";
 import AdminLogin from "./views/Admin/AdminLogin";
 import P404 from "./views/p404";
-import "./styles/style.css";
-import "./styles/Dashboard.css";
-import "./styles/StudentDashboard.css";
-import "./styles/RecruiterJobDetails.css"
+
 
 import Student_Signup from "./views/Student_Signup";
 import Student_Login from "./views/Student_Login";
@@ -47,6 +44,11 @@ import RecruiterLogin from './views/RecruiterLogin';
 import RecruiterSignup from './views/RecruiterSignup';
 
 import AccessRequests from "./views/JobList/components/AccessRequestsPage"; // Ensure correct path
+import "./styles/RecruiterJobDetails.css"
+import "./styles/style.css";
+import "./styles/Dashboard.css";
+import "./styles/StudentDashboard.css";
+
 
 import AboutUsPage from "./views/Aboutus";
 import ContactUsPage from "./views/Contactus";
