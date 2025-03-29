@@ -63,11 +63,11 @@ const AboutUsPage = () => {
                 universities through engaging and dynamic opportunities.
                 Discover how we can help you unlock your potential!
               </p>
-              <div className="d-flex justify-content-center justify-content-md-start">
+              <div className="d-flex justify-content-center justify-content-md-start gap-3">
                 <Button
                   variant="primary"
                   size="lg"
-                  className="px-4 me-2"
+                  className="px-4"
                   href="/university"
                 >
                   University Signup/login
@@ -79,6 +79,14 @@ const AboutUsPage = () => {
                   href="/signup"
                 >
                   Student Signup/login
+                </Button>
+                <Button
+                  variant="primary"
+                  size="lg"
+                  className="px-4"
+                  href="/recruiter-login"
+                >
+                  Recruiter login/signup
                 </Button>
               </div>
             </div>
