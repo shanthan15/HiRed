@@ -7,7 +7,7 @@ const ResumeModal = ({ resumeUrl, onClose }) => {
 
   return (
     <div className="modal-overlay" onClick={onClose}>
-      <div className="modal-content" onClick={(e) => e.stopPropagation()}>
+      <div className="modal-content-recruiter" onClick={(e) => e.stopPropagation()}>
         <div className="modal-header">
           <h3>Resume Viewer</h3>
           <button className="close-btn" onClick={onClose}>
