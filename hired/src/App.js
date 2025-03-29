@@ -80,7 +80,7 @@ const App = () => {
     
     // Get the token from the URL query parameters
     if (urlToken) {
-      localStorage.setItem("authToken", urlToken);
+      localStorage.setItem("studentAuthToken", urlToken);
       // Remove the token from the URL (to clean up the URL)
       urlParams.delete("token"); // Delete the 'token' parameter
       window.history.replaceState(

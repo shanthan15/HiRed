@@ -6,22 +6,13 @@ import UniversityModel from "./models/University.js";
 import jwt from "jsonwebtoken";
 import bcrypt from "bcrypt";
 import session from "express-session";
-import passport from "passport";
+
 import StudentModel from "./models/Students.js";
 import path from "path";
 import { fileURLToPath } from "url";
-import nodemailer from "nodemailer";
-import { request } from "http";
-import { error } from "console";
+
 import JobModel from "./models/Job.js";
-import { resumeRoutes } from "./routes/resumeRoutes.js";
-import AdminModel from './models/Admin.js';
-import RecruiterModel from './models/Recruiter.js';
-import {AdminRoute} from "./routes/AdminRoutes.js";
-import { Strategy as GoogleStrategy } from "passport-google-oauth20";
-// commented to reslove conficlts
-// import { getNotificationsForUser, createJobNotifications, markNotificationAsRead } from './controllers/notifications.js';
-// import { createRequire } from 'module';
+
 import { getNotificationsForUser, createJobNotifications, markNotificationAsRead } from './controllers/notifications.js';
 import { createRequire } from 'module';
 
@@ -35,12 +26,20 @@ import universityRecruiterRoutes from './routes/UniversityRecruiterRoutes.js';
 import studentJobRoutes from './routes/studentJobRoutes.js';
 import recruiterApplyJobRoutes from './routes/recruiterApplyJobRoutes.js'
 import recruiterStudentRoutes from "./routes/RecruiterStudentRoutes.js";
+import { resumeRoutes } from "./routes/resumeRoutes.js";
+import {AdminRoute} from "./routes/AdminRoutes.js";
 
 import multer from 'multer';
 const require = createRequire(import.meta.url);
 const pdfParse = require('pdf-parse');
 import ResumeModel from './models/Resume.js';
 import JobRoutes from './routes/JobRoutes.js'
+
+import passport from "./config/passport.js";
+import connectDB from "./config/database.js";
+import authRoutes from "./routes/authRoutes.js";
+
+import { verifyToken } from "./middleware/authMiddleware.js";
 
 // Configure multer for file upload
 const storage = multer.memoryStorage();
@@ -126,169 +125,13 @@ app.use(passport.initialize());
 app.use(passport.session());
 app.use(express.static(path.join(__dirname, "../hired/build")));
 
-// Serialize and Deserialize user
-passport.serializeUser((user, done) => done(null, user));
-passport.deserializeUser((obj, done) => done(null, obj));
 
-passport.use(
-  "university",
-  new GoogleStrategy(
-    {
-      clientID: google_client_id,
-      clientSecret: google_secret_key,
-      callbackURL: "/auth/google/callback",
-    },
-    async (accessToken, refreshToken, profile, done) => {
-      try {
-        let user = await UniversityModel.findOne({
-          email: profile.emails[0].value,
-        });
+// Connect to Database
+connectDB();
 
-        if (!user) {
-          user = await UniversityModel.create({
-            name: profile.displayName,
-            email: profile.emails[0].value,
-            googleId: profile.id,
-            password: null,
-          });
-        }
+// Routes
+app.use(authRoutes);
 
-        return done(null, user);
-      } catch (err) {
-        return done(err, null);
-      }
-    }
-  )
-);
-
-// Google OAuth Strategy for Student
-passport.use(
-  "student",
-  new GoogleStrategy(
-    {
-      clientID: google_client_id,
-      clientSecret: google_secret_key,
-      callbackURL: "/student/auth/google/callback",
-    },
-    async (accessToken, refreshToken, profile, done) => {
-      try {
-        let user = await StudentModel.findOne({
-          email: profile.emails[0].value,
-        });
-
-        if (!user) {
-          user = await StudentModel.create({
-            name: profile.displayName,
-            email: profile.emails[0].value,
-            googleId: profile.id,
-            password: null,
-          });
-        }
-
-        return done(null, user);
-      } catch (err) {
-        return done(err, null);
-      }
-    }
-  )
-);
-
-// Middleware for authentication
-const verifyToken = (req, res, next) => {
-    console.log("Headers received:", req.headers); // Debugging
-
-    let token = req.headers["authorization"];
-
-    console.log("Extracted Token:", token); // Debugging
-
-    if (!token || !token.startsWith("Bearer ")) {
-        return res.status(403).json({ message: "Access denied, no token provided" });
-    }
-
-    token = token.split(" ")[1]; // Extract token after "Bearer "
-
-    jwt.verify(token, process.env.SECRET_KEY, (err, decoded) => {
-        if (err) {
-            return res.status(401).json({ message: "Invalid token" });
-        }
-        req.user = decoded;
-        next();
-    });
-};
-
-
-// create connection
-mongoose
-  .connect(DBURL)
-  .then(() => {
-    console.log("Connected to MongoDB successfully!");
-  })
-  .catch((err) => {
-    console.error("MongoDB connection error:", err);
-  });
-
-// logic to send email
-var transporter = nodemailer.createTransport({
-  service: "gmail",
-  auth: {
-    user: process.env.EMAIL,
-    pass: process.env.PASSWORD,
-  },
-});
-
-app.use('/api/recruiters/auth', recruiterAuthRoutes);
-app.use('/api/access-requests', accessRequestRoutes);
-app.use('/api/recruiter/jobs', recruiterJobRoutes);
-app.use('/api/recruiter/access-requests', accessRequestRoutes); 
-app.use('api/recruiters',recruiterAuthRoutes) // Existing recruiter routes
-
-app.use('/api/recruiterinfo', recruiterroutes);  // New recruiter routes
-app.use('/api/university/recruiterinfo', universityRecruiterRoutes);
-app.use('/api/university/jobs', universityRecruiterJobRoutes);
-app.use('/api/university/access-requests', universityAccessRequestRoutes);
-app.use('/api/student/jobs', studentJobRoutes);
-app.use('/api/recruiter-apply', recruiterApplyJobRoutes);
-app.use("/api/recruiter", recruiterStudentRoutes);
-app.use("/resumes", express.static(path.join(__dirname, "resumes")));
-
-
-// Google Auth Route
-app.get(
-  "/auth/google",
-  passport.authenticate("university", { scope: ["profile", "email"] })
-);
-
-app.get(
-  "/student/auth/google",
-  passport.authenticate("student", { scope: ["profile", "email"] })
-);
-
-app.get('/auth/google/callback', 
-  passport.authenticate('university', { failureRedirect: '/' }),
-  async (req, res) => {
-      console.log("User from Google Auth:", req.user);
-      if (!req.user) {
-          return res.status(401).json({ message: "Google authentication failed" });
-      }
-      // Generate JWT token
-      const token = jwt.sign({ id: req.user._id, email: req.user.email }, process.env.SECRET_KEY, { expiresIn: "1h" });
-      res.redirect(`${FRONT_END_APP_URI}/dashboard?token=${token}`);
-  }
-);
-
-
-app.get('/student/auth/google/callback', 
-  passport.authenticate('student', { failureRedirect: '/' }),
-  async (req, res) => {
-      console.log("User from Google Auth:", req.user);
-      if (!req.user) {
-          return res.status(401).json({ message: "Google authentication failed" });
-      }
-      // Generate JWT token
-      const token = jwt.sign({ id: req.user._id, email: req.user.email }, process.env.SECRET_KEY, { expiresIn: "1h" });
-      res.redirect(`${FRONT_END_APP_URI}/student-dashboard?token=${token}`);
-  }
-);
 
 app.post("/reset-password", async (req, res) => {
   const token = req.body.token || req.query.token;
@@ -479,6 +322,7 @@ app.post("/university-login", async (req, res) => {
 
   try {
     const user = await UniversityModel.findOne({ email });
+    console.log(user);
     if (!user) {
       return res.status(404).json({ message: "User not found" });
     }
@@ -604,6 +448,21 @@ app.post("/student-login", async (req, res) => {
     return res.status(500).json({ message: "Internal server error" });
   }
 });
+
+app.use('/api/recruiters/auth', recruiterAuthRoutes);
+app.use('/api/access-requests', accessRequestRoutes);
+app.use('/api/recruiter/jobs', recruiterJobRoutes);
+app.use('/api/recruiter/access-requests', accessRequestRoutes); 
+app.use('api/recruiters',recruiterAuthRoutes) // Existing recruiter routes
+
+app.use('/api/recruiterinfo', recruiterroutes);  // New recruiter routes
+app.use('/api/university/recruiterinfo', universityRecruiterRoutes);
+app.use('/api/university/jobs', universityRecruiterJobRoutes);
+app.use('/api/university/access-requests', universityAccessRequestRoutes);
+app.use('/api/student/jobs', studentJobRoutes);
+app.use('/api/recruiter-apply', recruiterApplyJobRoutes);
+app.use("/api/recruiter", recruiterStudentRoutes);
+app.use("/resumes", express.static(path.join(__dirname, "resumes")));
 
 app.get('/universities', async (req, res) => {
   try {
