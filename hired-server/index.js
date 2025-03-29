@@ -19,7 +19,7 @@ import AdminModel from './models/Admin.js';
 import RecruiterModel from './models/Recruiter.js';
 import {AdminRoute} from "./routes/AdminRoutes.js";
 import { Strategy as GoogleStrategy } from "passport-google-oauth20";
-import { getNotificationsForUser, createJobNotifications, markNotificationAsRead } from './controllers/notifications.js';
+import { getNotificationsForUser, createJobNotifications, markNotificationAsRead } from './service/notificationservice.js';
 import { createRequire } from 'module';
 
 import multer from 'multer';
@@ -27,6 +27,7 @@ const require = createRequire(import.meta.url);
 const pdfParse = require('pdf-parse');
 import ResumeModel from './models/Resume.js';
 import JobRoutes from './routes/JobRoutes.js'
+import NotificationRoutes from './routes/NotificationRoutes.js'
 
 // Configure multer for file upload
 const storage = multer.memoryStorage();
@@ -554,146 +555,146 @@ app.get('/universities', async (req, res) => {
 
 
 // GET all jobs (Protected Route)
-app.get("/jobs", verifyToken, async (req, res) => {
-  try {
-    const jobs = await JobModel.find();
-    res.json(jobs);
-  } catch (err) {
-    console.error(err);
-    res
-      .status(500)
-      .json({ message: "Error fetching jobs", error: err.message });
-  }
-});
+// app.get("/jobs", verifyToken, async (req, res) => {
+//   try {
+//     const jobs = await JobModel.find();
+//     res.json(jobs);
+//   } catch (err) {
+//     console.error(err);
+//     res
+//       .status(500)
+//       .json({ message: "Error fetching jobs", error: err.message });
+//   }
+// });
 
-// GET a specific job by ID (Protected Route)
-app.get("/jobs/:id", verifyToken, async (req, res) => {
-  try {
-    const job = await JobModel.findById(req.params.id);
-    if (!job) {
-      return res.status(404).json({ message: "Job not found" });
-    }
-    res.json(job);
-  } catch (err) {
-    console.error(err);
-    res.status(500).json({ message: "Error fetching job", error: err.message });
-  }
-});
+// // GET a specific job by ID (Protected Route)
+// app.get("/jobs/:id", verifyToken, async (req, res) => {
+//   try {
+//     const job = await JobModel.findById(req.params.id);
+//     if (!job) {
+//       return res.status(404).json({ message: "Job not found" });
+//     }
+//     res.json(job);
+//   } catch (err) {
+//     console.error(err);
+//     res.status(500).json({ message: "Error fetching job", error: err.message });
+//   }
+// });
 
-// POST a new job (Protected Route)
-app.post("/createjobs", verifyToken, async (req, res) => {
-  try {
-    const { universityName, ...jobDetails } = req.body;
+// // POST a new job (Protected Route)
+// app.post("/createjobs", verifyToken, async (req, res) => {
+//   try {
+//     const { universityName, ...jobDetails } = req.body;
 
-    let universityId = null;
+//     let universityId = null;
 
-    if (universityName) {
-      const university = await UniversityModel.findOne({ name: universityName });
+//     if (universityName) {
+//       const university = await UniversityModel.findOne({ name: universityName });
 
-      if (!university) {
-        return res.status(400).json({ message: "University not found!" });
-      }
+//       if (!university) {
+//         return res.status(400).json({ message: "University not found!" });
+//       }
 
-      universityId = university._id;
-    }
+//       universityId = university._id;
+//     }
 
-    const newJob = new JobModel({
-      ...jobDetails,
-      university: universityId,
-    });
+//     const newJob = new JobModel({
+//       ...jobDetails,
+//       university: universityId,
+//     });
 
-    const savedJob = await newJob.save();
+//     const savedJob = await newJob.save();
 
-    console.log("universityId:", universityId);
-    console.log("universityName:", universityName);
-    console.log("savedJob._id:", savedJob._id);
+//     console.log("universityId:", universityId);
+//     console.log("universityName:", universityName);
+//     console.log("savedJob._id:", savedJob._id);
 
-    //  --- START:  Notification Logic ---
-    console.log("About to call createJobNotifications..."); // Add this line
-    try {
-      await createJobNotifications(savedJob._id, universityId, universityName, jobDetails);
-    } catch (notificationError) {
-      console.error("Error creating notifications:", notificationError);
-      return res.status(500).json({ message: "Job created, but error creating notifications", error: notificationError.message });
-    }
-    //  --- END: Notification Logic ---
+//     //  --- START:  Notification Logic ---
+//     console.log("About to call createJobNotifications..."); // Add this line
+//     try {
+//       await createJobNotifications(savedJob._id, universityId, universityName, jobDetails);
+//     } catch (notificationError) {
+//       console.error("Error creating notifications:", notificationError);
+//       return res.status(500).json({ message: "Job created, but error creating notifications", error: notificationError.message });
+//     }
+//     //  --- END: Notification Logic ---
 
-    res
-      .status(201)
-      .json({ message: "Job created successfully", job: savedJob });
-  } catch (err) {
-    console.error(err);
-    res.status(400).json({ message: "Error creating job", error: err.message });
-  }
-});
+//     res
+//       .status(201)
+//       .json({ message: "Job created successfully", job: savedJob });
+//   } catch (err) {
+//     console.error(err);
+//     res.status(400).json({ message: "Error creating job", error: err.message });
+//   }
+// });
 
 // GET Notifications for a user (Protected Route)
-app.get("/notifications", verifyToken, async (req, res) => {
-  console.log("GET /notifications route hit!");
-  try {
-    const userId = req.user.id;
-    const page = parseInt(req.query.page) || 1;
-    const limit = parseInt(req.query.limit) || 10;
+// app.get("/notifications", verifyToken, async (req, res) => {
+//   console.log("GET /notifications route hit!");
+//   try {
+//     const userId = req.user.id;
+//     const page = parseInt(req.query.page) || 1;
+//     const limit = parseInt(req.query.limit) || 10;
 
-    const notificationData = await getNotificationsForUser(userId, page, limit);
+//     const notificationData = await getNotificationsForUser(userId, page, limit);
 
-    res.json(notificationData);
-  } catch (err) {
-    console.error("Error fetching notifications:", err);
-    res.status(500).json({ message: "Failed to fetch notifications", error: err.message });
-  }
-});
+//     res.json(notificationData);
+//   } catch (err) {
+//     console.error("Error fetching notifications:", err);
+//     res.status(500).json({ message: "Failed to fetch notifications", error: err.message });
+//   }
+// });
 
-// PUT Mark a notification as read (Protected Route)
-app.put("/notifications/:id/read", verifyToken, async (req, res) => {
-  try {
-    const notificationId = req.params.id;
-    const userId = req.user.id;
+// // PUT Mark a notification as read (Protected Route)
+// app.put("/notifications/:id/read", verifyToken, async (req, res) => {
+//   try {
+//     const notificationId = req.params.id;
+//     const userId = req.user.id;
 
-    const result = await markNotificationAsRead(notificationId, userId);
+//     const result = await markNotificationAsRead(notificationId, userId);
 
-    if (!result) {
-      return res.status(404).json({ message: "Notification not found" });
-    }
+//     if (!result) {
+//       return res.status(404).json({ message: "Notification not found" });
+//     }
 
-    res.json({ message: "Notification marked as read" });
-  } catch (err) {
-    console.error("Error marking notification as read:", err);
-    res.status(500).json({ message: "Failed to mark notification as read", error: err.message });
-  }
-});
+//     res.json({ message: "Notification marked as read" });
+//   } catch (err) {
+//     console.error("Error marking notification as read:", err);
+//     res.status(500).json({ message: "Failed to mark notification as read", error: err.message });
+//   }
+// });
 
-// PUT (Update) a job (Protected Route)
-app.put("/jobs/:id", verifyToken, async (req, res) => {
-  try {
-    const updatedJob = await JobModel.findByIdAndUpdate(
-      req.params.id,
-      req.body,
-      { new: true }
-    );
-    if (!updatedJob) {
-      return res.status(404).json({ message: "Job not found" });
-    }
-    res.json({ message: "Job updated successfully", job: updatedJob });
-  } catch (err) {
-    console.error(err);
-    res.status(500).json({ message: "Error updating job", error: err.message });
-  }
-});
+// // PUT (Update) a job (Protected Route)
+// app.put("/jobs/:id", verifyToken, async (req, res) => {
+//   try {
+//     const updatedJob = await JobModel.findByIdAndUpdate(
+//       req.params.id,
+//       req.body,
+//       { new: true }
+//     );
+//     if (!updatedJob) {
+//       return res.status(404).json({ message: "Job not found" });
+//     }
+//     res.json({ message: "Job updated successfully", job: updatedJob });
+//   } catch (err) {
+//     console.error(err);
+//     res.status(500).json({ message: "Error updating job", error: err.message });
+//   }
+// });
 
-// DELETE a job (Protected Route)
-app.delete("/jobs/:id", verifyToken, async (req, res) => {
-  try {
-    const deletedJob = await JobModel.findByIdAndDelete(req.params.id);
-    if (!deletedJob) {
-      return res.status(404).json({ message: "Job not found" });
-    }
-    res.json({ message: "Job deleted successfully" });
-  } catch (err) {
-    console.error(err);
-    res.status(500).json({ message: "Error deleting job", error: err.message });
-  }
-});
+// // DELETE a job (Protected Route)
+// app.delete("/jobs/:id", verifyToken, async (req, res) => {
+//   try {
+//     const deletedJob = await JobModel.findByIdAndDelete(req.params.id);
+//     if (!deletedJob) {
+//       return res.status(404).json({ message: "Job not found" });
+//     }
+//     res.json({ message: "Job deleted successfully" });
+//   } catch (err) {
+//     console.error(err);
+//     res.status(500).json({ message: "Error deleting job", error: err.message });
+//   }
+// });
 
 // Get jobs from the students university
 app.get("/student/jobs", verifyToken, async (req, res) => {
@@ -1293,6 +1294,8 @@ app.get("/student/jobs/applied", verifyToken, async (req, res) => {
 app.use(cors());
 
 app.use('/student/jobs', verifyToken, JobRoutes); // Add verifyToken if you want JWT protected route
+
+app.use('/notifications', verifyToken, NotificationRoutes);
 
 app.listen(PORT, () => {
 console.log(`Server is running on ${PORT}.`);

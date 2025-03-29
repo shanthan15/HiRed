@@ -1,4 +1,7 @@
 import JobModel from "../models/Job.js";
+import UniversityModel from "../models/University.js";
+import { createJobNotifications } from './notificationservice.js';
+
 
 class JobService {
   static async markJobAsApplied(jobId, studentId) {
@@ -33,6 +36,55 @@ class JobService {
       };
     });
   }  
+
+  static async getAllJobs() {
+    return await JobModel.find();
+  }
+
+  static async getJobById(id) {
+    return await JobModel.findById(id);
+  }
+
+  static async createJobWithNotifications(universityName, jobDetails) {
+    let universityId = null;
+
+    if (universityName) {
+      const university = await UniversityModel.findOne({ name: universityName });
+
+      if (!university) {
+        throw new Error('University not found!');
+      }
+
+      universityId = university._id;
+    }
+
+    const newJob = new JobModel({
+      ...jobDetails,
+      university: universityId,
+    });
+
+    const savedJob = await newJob.save();
+
+    // --- Notification Logic ---
+    try {
+      await createJobNotifications(savedJob._id, universityId, universityName, jobDetails);
+      return { job: savedJob };
+    } catch (notificationError) {
+      return {
+        job: savedJob,
+        notificationError,
+      };
+    }
+  }
+
+  static async updateJob(id, jobData) {
+    return await JobModel.findByIdAndUpdate(id, jobData, { new: true });
+  }
+
+  static async deleteJob(id) {
+    return await JobModel.findByIdAndDelete(id);
+  }
+
 }
 
 export default JobService;
