@@ -10,7 +10,7 @@ dotenv.config();
 const tag = "[resumeController]:";
 dotenv.config();
 const openai = new OpenAI({
-    apiKey: process.env.OPENAI_API_KEY,
+    apiKey: process.env.OPENAI_API_KEY ||"",
 });
 
 const generatePDF = async (name) => {
