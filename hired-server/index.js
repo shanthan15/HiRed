@@ -39,6 +39,7 @@ const pdfParse = require('pdf-parse');
 import ResumeModel from './models/Resume.js';
 import JobRoutes from './routes/JobRoutes.js'
 import NotificationRoutes from './routes/NotificationRoutes.js'
+import UniversityRoutes from './routes/UniversityRoutes.js'
 
 // Configure multer for file upload
 const storage = multer.memoryStorage();
@@ -602,20 +603,21 @@ app.post("/student-login", async (req, res) => {
   }
 });
 
-app.get('/universities', async (req, res) => {
-  try {
-      const universities = await UniversityModel.find({}, 'name'); // Fetch only name and id (implicitly)
-      const universitiesWithId = universities.map(university => ({
-          id: university._id,  // Mongoose uses _id by default
-          name: university.name,
-      }));
-      res.json(universitiesWithId);
-  } catch (error) {
-      console.error("Error fetching universities:", error);
-      res.status(500).json({ message: 'Failed to fetch universities' });
-  }
-});
+// app.get('/universities', async (req, res) => {
+//   try {
+//       const universities = await UniversityModel.find({}, 'name'); // Fetch only name and id (implicitly)
+//       const universitiesWithId = universities.map(university => ({
+//           id: university._id,  // Mongoose uses _id by default
+//           name: university.name,
+//       }));
+//       res.json(universitiesWithId);
+//   } catch (error) {
+//       console.error("Error fetching universities:", error);
+//       res.status(500).json({ message: 'Failed to fetch universities' });
+//   }
+// });
 
+app.use('/universities', UniversityRoutes); // No token required
 
 // GET all jobs (Protected Route)
 // app.get("/jobs", verifyToken, async (req, res) => {
@@ -760,42 +762,42 @@ app.get('/universities', async (req, res) => {
 // });
 
 // Get jobs from the students university
-app.get("/student/jobs", verifyToken, async (req, res) => {
-  try {
-    const studentId = req.user.id; // Assuming your auth middleware puts the student ID in req.user
-    res.setHeader('Content-Type', 'application/json');
-    console.log(studentId)
-    const student = await StudentModel.findById(studentId).populate(
-      "university"
-    ); // Find the student and populate the university
+// app.get("/student/jobs", verifyToken, async (req, res) => {
+//   try {
+//     const studentId = req.user.id; // Assuming your auth middleware puts the student ID in req.user
+//     res.setHeader('Content-Type', 'application/json');
+//     console.log(studentId)
+//     const student = await StudentModel.findById(studentId).populate(
+//       "university"
+//     ); // Find the student and populate the university
 
-    console.log(student)
+//     console.log(student)
 
-    if (!student) {
-      return res.status(404).json({ message: "Student not found" });
-    }
+//     if (!student) {
+//       return res.status(404).json({ message: "Student not found" });
+//     }
 
-    if (!student.university) {
-      return res
-        .status(400)
-        .json({ message: "Student is not associated with any university" });
-    }
+//     if (!student.university) {
+//       return res
+//         .status(400)
+//         .json({ message: "Student is not associated with any university" });
+//     }
 
-    const universityId = student.university._id; // Get the university ID from the student
-    console.log(universityId)
+//     const universityId = student.university._id; // Get the university ID from the student
+//     console.log(universityId)
 
-    const jobs = await JobModel.find({ university: universityId }); // Find jobs for that university
+//     const jobs = await JobModel.find({ university: universityId }); // Find jobs for that university
 
-    console.log("Jobs found:", jobs);
+//     console.log("Jobs found:", jobs);
 
-    res.json(jobs);
-  } catch (error) {
-    console.error(error);
-    res
-      .status(500)
-      .json({ message: "Error fetching jobs", error: error.message });
-  }
-});
+//     res.json(jobs);
+//   } catch (error) {
+//     console.error(error);
+//     res
+//       .status(500)
+//       .json({ message: "Error fetching jobs", error: error.message });
+//   }
+// });
 
 
 // Logout
@@ -1294,72 +1296,72 @@ app.get("/api/student/profile", verifyToken, async (req, res) => {
   });
 
 // Apply to Job API Endpoint
-app.post("/student/jobs/:jobId/apply", verifyToken, async (req, res) => {
-  const { jobId } = req.params;
-  const studentId = req.user.id;
+// app.post("/student/jobs/:jobId/apply", verifyToken, async (req, res) => {
+//   const { jobId } = req.params;
+//   const studentId = req.user.id;
 
-  try {
-    const job = await JobModel.findById(jobId);
-    const student = await StudentModel.findById(studentId);
+//   try {
+//     const job = await JobModel.findById(jobId);
+//     const student = await StudentModel.findById(studentId);
 
-    if (!job) {
-      return res.status(404).json({ message: "Job not found" });
-    }
+//     if (!job) {
+//       return res.status(404).json({ message: "Job not found" });
+//     }
 
-    if (!student) {
-      return res.status(404).json({ message: "Student not found" });
-    }
+//     if (!student) {
+//       return res.status(404).json({ message: "Student not found" });
+//     }
 
-    if (job.applicants.includes(studentId)) {
-      return res
-        .status(400)
-        .json({ message: "You have already applied for this job" });
-    }
+//     if (job.applicants.includes(studentId)) {
+//       return res
+//         .status(400)
+//         .json({ message: "You have already applied for this job" });
+//     }
 
-    // Add student ID only if it's valid
-    if (studentId) {
-      job.applicants.push(studentId);
-    }
+//     // Add student ID only if it's valid
+//     if (studentId) {
+//       job.applicants.push(studentId);
+//     }
 
-    await job.save();
+//     await job.save();
 
-    // Convert to plain JS object and add applied: true
-    const jobWithStatus = job.toObject();
-    jobWithStatus.applied = true;
+//     // Convert to plain JS object and add applied: true
+//     const jobWithStatus = job.toObject();
+//     jobWithStatus.applied = true;
 
-    res.status(200).json({
-      message: "Application submitted successfully",
-      job: jobWithStatus
-    });
-  } catch (error) {
-    console.error("Error applying to job:", error);
-    res.status(500).json({
-      message: "Failed to apply for the job",
-      error: error.message
-    });
-  }
-});
+//     res.status(200).json({
+//       message: "Application submitted successfully",
+//       job: jobWithStatus
+//     });
+//   } catch (error) {
+//     console.error("Error applying to job:", error);
+//     res.status(500).json({
+//       message: "Failed to apply for the job",
+//       error: error.message
+//     });
+//   }
+// });
 
 
-// Get Applied Jobs API Endpoint
-app.get("/student/jobs/applied", verifyToken, async (req, res) => {
-  const studentId = req.user.id; // Student ID from token
+// // Get Applied Jobs API Endpoint
+// app.get("/student/jobs/applied", verifyToken, async (req, res) => {
+//   const studentId = req.user.id; // Student ID from token
 
-  try {
-      // Find jobs where the current student's ID is in the applicants array
-      const appliedJobs = await JobModel.find({ applicants: studentId });
+//   try {
+//       // Find jobs where the current student's ID is in the applicants array
+//       const appliedJobs = await JobModel.find({ applicants: studentId });
 
-      res.status(200).json(appliedJobs);
-  } catch (error) {
-      console.error("Error fetching applied jobs:", error);
-      res
-          .status(500)
-          .json({
-              message: "Failed to fetch applied jobs",
-              error: error.message,
-          });
-  }
-});
+//       res.status(200).json(appliedJobs);
+//   } catch (error) {
+//       console.error("Error fetching applied jobs:", error);
+//       res
+//           .status(500)
+//           .json({
+//               message: "Failed to fetch applied jobs",
+//               error: error.message,
+//           });
+//   }
+// });
 app.use(cors());
 
 app.use('/student/jobs', verifyToken, JobRoutes); // Add verifyToken if you want JWT protected route

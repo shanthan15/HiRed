@@ -32,13 +32,15 @@ class JobController {
 
   static async getAllJobs(req, res) {
     try {
-      const jobs = await JobService.getAllJobs();
+      const universityId = req.user.id; // Logged-in university user's ID
+      const jobs = await JobService.getJobsByUniversityId(universityId);
       return res.status(200).json(jobs);
     } catch (error) {
       console.error('Error fetching jobs:', error);
       return res.status(500).json({ message: 'Error fetching jobs', error: error.message });
     }
   }
+  
 
   static async getJobById(req, res) {
     try {
@@ -90,7 +92,6 @@ class JobController {
     }
   }
 
-  // ✅ Delete job
   static async deleteJob(req, res) {
     try {
       const deletedJob = await JobService.deleteJob(req.params.id);
@@ -104,6 +105,70 @@ class JobController {
     }
   }
 
-}
+  static async applyToJob(req, res) {
+    const { jobId } = req.params;
+    const studentId = req.user.id;
+
+    try {
+      const job = await JobService.applyToJob(jobId, studentId);
+
+      const jobWithStatus = job.toObject();
+      jobWithStatus.applied = true;
+
+      return res.status(200).json({
+        message: "Application submitted successfully",
+        job: jobWithStatus
+      });
+    } catch (error) {
+      if (error.message === "Job not found" || error.message === "Student not found") {
+        return res.status(404).json({ message: error.message });
+      } else if (error.message === "Already applied") {
+        return res.status(400).json({ message: "You have already applied for this job" });
+      }
+      console.error("Error applying to job:", error);
+      return res.status(500).json({
+        message: "Failed to apply for the job",
+        error: error.message
+      });
+    }
+  }
+
+  static async getAppliedJobs(req, res) {
+    const studentId = req.user.id;
+
+    try {
+      const jobs = await JobService.getAppliedJobs(studentId);
+      return res.status(200).json(jobs);
+    } catch (error) {
+      console.error("Error fetching applied jobs:", error);
+      return res.status(500).json({
+        message: "Failed to fetch applied jobs",
+        error: error.message
+      });
+    }
+  }
+
+  static async getJobsByUniversity(req, res) {
+    try {
+      const studentId = req.user.id;
+      res.setHeader('Content-Type', 'application/json');
+
+      const jobs = await JobService.getJobsForStudentUniversity(studentId);
+      return res.status(200).json(jobs);
+
+    } catch (error) {
+      if (error.message === "Student not found" || error.message === "Student is not associated with any university") {
+        return res.status(404).json({ message: error.message });
+      }
+
+      console.error("Error fetching university jobs:", error);
+      return res.status(500).json({
+        message: "Error fetching jobs",
+        error: error.message
+      });
+    }
+
+    }
+  }
 
 export default JobController;

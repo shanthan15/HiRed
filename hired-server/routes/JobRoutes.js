@@ -17,5 +17,10 @@ router.post('/create', JobController.createJob); // Accessible at /student/jobs/
 router.put('/update/:id', JobController.updateJob);   // PUT /student/jobs/update/:id
 router.delete('/delete/:id', JobController.deleteJob); // DELETE /student/jobs/delete/:id
 
+router.post('/:jobId/apply', JobController.applyToJob);
+router.get('/applied', JobController.getAppliedJobs);
+
+router.get('/university', JobController.getJobsByUniversity);
+
 
 export default router;

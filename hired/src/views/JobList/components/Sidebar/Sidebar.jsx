@@ -32,14 +32,14 @@ const Sidebar = () => {
               <FaList /> Job List
             </NavLink>
           </li>
-          <li>
+          {/* <li>
             <NavLink
               to="/company"
               className={({ isActive }) => (isActive ? "active" : "")}
             >
               <FaBuilding /> Company Dashboard
             </NavLink>
-          </li>
+          </li> */}
           <li>
             <NavLink 
               to="/access-requests" 

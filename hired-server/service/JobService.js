@@ -1,6 +1,7 @@
 import JobModel from "../models/Job.js";
 import UniversityModel from "../models/University.js";
 import { createJobNotifications } from './notificationservice.js';
+import StudentModel from "../models/Students.js";
 
 
 class JobService {
@@ -84,6 +85,50 @@ class JobService {
   static async deleteJob(id) {
     return await JobModel.findByIdAndDelete(id);
   }
+
+  static async applyToJob(jobId, studentId) {
+    const job = await JobModel.findById(jobId);
+    const student = await StudentModel.findById(studentId);
+
+    if (!job) throw new Error("Job not found");
+    if (!student) throw new Error("Student not found");
+
+    if (job.applicants.includes(studentId)) {
+      throw new Error("Already applied");
+    }
+
+    job.applicants.push(studentId);
+    await job.save();
+
+    return job;
+  }
+
+  static async getAppliedJobs(studentId) {
+    return await JobModel.find({ applicants: studentId });
+  }
+
+  static async getJobsForStudentUniversity(studentId) {
+    const student = await StudentModel.findById(studentId).populate("university");
+
+    if (!student) {
+      throw new Error("Student not found");
+    }
+
+    if (!student.university) {
+      throw new Error("Student is not associated with any university");
+    }
+
+    const universityId = student.university._id;
+    const jobs = await JobModel.find({ university: universityId });
+
+    return jobs;
+  }
+
+  static async getJobsByUniversityId(universityId) {
+    const jobs = await JobModel.find({ university: universityId });
+    return jobs;
+  }
+  
 
 }
 
