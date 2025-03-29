@@ -153,18 +153,25 @@ const ResumeUpload = () => {
                     <StudentSidebar />
                 </div>
             
-                <div className="right-content">
+                <div className="right-content-create-resume">
                     <div className="right-content-header-2">
                         <div className="container">
                             <div className="row job-listing-row">
                                 <div className="col-md-2"></div>
                                 <div className="col-md-8">
-                                    <div className="resume-btns d-flex justify-content-center gap-4 mb-4">
+                                    <div className="resume-btns d-flex justify-content-center align-items-center gap-4 mb-4">
                                         <div className="text-center">
                                             <Button
                                                 className="button1 p-4 d-flex flex-column align-items-center"
                                                 onClick={handleCreateResumeClick}
-                                                style={{ width: '200px', height: '200px' }}
+                                                style={{ 
+                                                    width: '200px', 
+                                                    height: '200px', 
+                                                    display: 'flex', 
+                                                    flexDirection: 'column', 
+                                                    justifyContent: 'center', 
+                                                    alignItems: 'center' 
+                                                }}
                                             >
                                                 <IoDocumentAttachOutline className="resume-icon mb-2" style={{ fontSize: '48px' }} />
                                                 <span>CREATE NEW RESUME</span>
@@ -175,23 +182,31 @@ const ResumeUpload = () => {
                                             <Button
                                                 className="button2 p-4 d-flex flex-column align-items-center"
                                                 onClick={handleFileUpload}
-                                                style={{ width: '200px', height: '200px', backgroundColor: '#87CEEB' }}
+                                                style={{ 
+                                                    width: '200px', 
+                                                    height: '200px', 
+                                                    backgroundColor: '#87CEEB', 
+                                                    display: 'flex', 
+                                                    flexDirection: 'column', 
+                                                    justifyContent: 'center', 
+                                                    alignItems: 'center' 
+                                                }}
                                                 disabled={isUploading}
                                             >
                                                 <IoDocumentAttachSharp className="resume-icon mb-2" style={{ fontSize: '48px' }} />
                                                 <span>UPLOAD RESUME</span>
                                             </Button>
                                         </div>
-
-                                        <input
-                                            ref={fileInputRef}
-                                            type="file"
-                                            style={{ display: 'none' }}
-                                            accept=".pdf,.doc,.docx"
-                                            onChange={handleFileChange}
-                                            disabled={isUploading}
-                                        />
                                     </div>
+
+                                    <input
+                                        ref={fileInputRef}
+                                        type="file"
+                                        style={{ display: 'none' }}
+                                        accept=".pdf,.doc,.docx"
+                                        onChange={handleFileChange}
+                                        disabled={isUploading}
+                                    />
 
                                     {isUploading && (
                                         <div className="text-center mb-3">
