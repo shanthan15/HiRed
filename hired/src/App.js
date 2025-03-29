@@ -50,6 +50,10 @@ import "./styles/Dashboard.css";
 import "./styles/StudentDashboard.css";
 
 
+import AboutUsPage from "./views/Aboutus";
+import ContactUsPage from "./views/Contactus";
+import Homepage from "./views/Homepage";
+
 const App = () => {
   // Protected Route Component
   const ProtectedRoute = ({ children }) => {
@@ -186,7 +190,10 @@ const App = () => {
       <AppContent />
       <Routes>
         {/* Auth Routes - these should have the login page styling */}
-        <Route path="/" element={<Univloginsignup />} />
+        <Route path="/" element={<Homepage />} />
+        <Route path="/contact" element={<ContactUsPage />} />
+        <Route path="/aboutus" element={<AboutUsPage />} />
+        <Route path="/university" element={<Univloginsignup />} />
         <Route path="/resetpassword" element={<Resetpassword />} />
         {/* student routes  */}
         <Route
@@ -224,21 +231,21 @@ const App = () => {
         <Route
           path="/create-resume"
           element={
-         //   <StudentProtectedRoute>
+           <StudentProtectedRoute>
             <ResumeProvider>
               <LinkedInput />
             </ResumeProvider>
-        //  </StudentProtectedRoute>
+         </StudentProtectedRoute>
           }
         />
         <Route
           path="/create-manual-resume"
           element={
-          //  <StudentProtectedRoute>
+           <StudentProtectedRoute>
             <ResumeProvider>
               <GenerateResume />
             </ResumeProvider>
-          // </StudentProtectedRoute>
+          </StudentProtectedRoute>
           }
         />
         <Route

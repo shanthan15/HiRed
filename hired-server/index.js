@@ -24,7 +24,7 @@ import { Strategy as GoogleStrategy } from "passport-google-oauth20";
 // import { createRequire } from 'module';
 import { getNotificationsForUser, createJobNotifications, markNotificationAsRead } from './controllers/notifications.js';
 import { createRequire } from 'module';
-
+import {contactRoutes} from './routes/contactRoutes.js';
 import recruiterAuthRoutes from './routes/recruiterAuthRoutes.js';
 import accessRequestRoutes from './routes/accessRequestRoutes.js';
 import recruiterJobRoutes from './routes/recruiterJobRoutes.js';
@@ -215,7 +215,6 @@ const verifyToken = (req, res, next) => {
         next();
     });
 };
-
 
 // create connection
 mongoose
@@ -811,6 +810,7 @@ app.get("/logout", (req, res) => {
 
 // Resume Routes
 app.use("/resumes", resumeRoutes);
+app.use("/contact", contactRoutes);
 
 //Admin route
 app.use("/admin", AdminRoute);
