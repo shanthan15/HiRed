@@ -37,7 +37,7 @@ const extractPersonalInfo = (content) => {
   }
 
   // Enhanced phone extraction
-  const phoneRegex = /(?:(?:\+?\d{1,3}[-. ]?)?\(?\d{3}\)?[-. ]?\d{3}[-. ]?\d{4})|(?:\+?\d{1,3}[-. ]?\d{9,10})/g;
+  const phoneRegex = /\+?\d{1,3}[-.\s]?\(?\d{3}\)?[-.\s]?\d{3}[-.\s]?\d{4}/g;
   const phones = content.match(phoneRegex);
   if (phones) {
     personalInfo.phone = phones[0].replace(/[^\d+]/g, '');
@@ -79,21 +79,21 @@ const extractEducation = (content) => {
   let isEducationSection = false;
   let currentEducation = {};
 
-  for (let i = 0; i < lines.length; i++) {
-    const line = lines[i].trim().toLowerCase();
+  for (const line of lines) {
+    const trimmedLine = line.trim().toLowerCase();
     
     // Check if we're entering education section
-    if (sectionHeaders.education.some(header => line.includes(header))) {
+    if (sectionHeaders.education.some(header => trimmedLine.includes(header))) {
       isEducationSection = true;
       continue;
     }
-
+  
     // Check if we're entering a different section
     if (isEducationSection &&
         Object.values(sectionHeaders)
           .flat()
           .filter(header => !sectionHeaders.education.includes(header))
-          .some(header => line.includes(header))) {
+          .some(header => trimmedLine.includes(header))) {
       isEducationSection = false;
       if (Object.keys(currentEducation).length > 0) {
         education.push(currentEducation);
@@ -101,34 +101,35 @@ const extractEducation = (content) => {
       }
       continue;
     }
-
-    if (isEducationSection && line.length > 0) {
+  
+    if (isEducationSection && trimmedLine.length > 0) {
       // Look for degree information
-      if (educationKeywords.degrees.some(degree => line.includes(degree))) {
+      if (educationKeywords.degrees.some(degree => trimmedLine.includes(degree))) {
         if (Object.keys(currentEducation).length > 0) {
           education.push(currentEducation);
           currentEducation = {};
         }
-        currentEducation.degree = line;
+        currentEducation.degree = trimmedLine;
       }
       // Look for institution
-      else if (educationKeywords.institutions.some(inst => line.includes(inst))) {
-        currentEducation.institution = line;
+      else if (educationKeywords.institutions.some(inst => trimmedLine.includes(inst))) {
+        currentEducation.institution = trimmedLine;
       }
       // Look for graduation year
       const yearRegex = /20\d{2}/;
-      const year = line.match(yearRegex);
-      if (year && educationKeywords.graduationIndicators.some(indicator => line.includes(indicator))) {
+      const year = trimmedLine.match(yearRegex);
+      if (year && educationKeywords.graduationIndicators.some(indicator => trimmedLine.includes(indicator))) {
         currentEducation.graduationYear = year[0];
       }
       // Look for GPA
       const gpaRegex = /gpa:?\s*([0-4]\.\d{1,2})/i;
-      const gpa = line.match(gpaRegex);
+      const gpa = trimmedLine.match(gpaRegex);
       if (gpa) {
         currentEducation.gpa = parseFloat(gpa[1]);
       }
     }
   }
+  
 
   if (Object.keys(currentEducation).length > 0) {
     education.push(currentEducation);
@@ -329,7 +330,7 @@ export const createResume = async (req, res) => {
     const { personalInfo, education, experience, skills } = req.body;
 
     // Validate required fields
-    if (!personalInfo || !personalInfo.fullName || !personalInfo.email) {
+    if (!personalInfo?.fullName || !personalInfo?.email) {
       return res.status(400).json({ message: 'Personal information is required' });
     }
 

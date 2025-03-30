@@ -2,6 +2,7 @@ import StudentModel from "../models/Students.js";
 import UniversityModel from "../models/University.js";
 import jwt from "jsonwebtoken";
 import bcrypt from "bcrypt";
+import config from "../utils/config.js";
 
 // Student Signup
 export const studentSignup = async (req, res) => {
@@ -19,7 +20,7 @@ export const studentSignup = async (req, res) => {
     const student = new StudentModel({ name, email, password: hashedPassword, university: university._id });
 
     await student.save();
-    const token = jwt.sign({ id: student._id, email: student.email }, process.env.SECRET_KEY, { expiresIn: "1h" });
+    const token = jwt.sign({ id: student._id, email: student.email }, config.SECRET_KEY, { expiresIn: "1h" });
 
     res.json({ message: "Student registered successfully!", student, token });
 
@@ -40,7 +41,7 @@ export const studentLogin = async (req, res) => {
     const isMatch = await bcrypt.compare(password, student.password);
     if (!isMatch) return res.status(401).json({ message: "Incorrect password" });
 
-    const token = jwt.sign({ id: student._id, email: student.email }, process.env.SECRET_KEY, { expiresIn: "1h" });
+    const token = jwt.sign({ id: student._id, email: student.email }, config.SECRET_KEY, { expiresIn: "1h" });
 
     res.json({ message: "Login successful", token, student });
 

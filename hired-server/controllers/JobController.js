@@ -57,9 +57,7 @@ class JobController {
  
   static async createJob(req, res) {
     try {
-      const { universityName, ...jobDetails } = req.body;
-      const studentUser = req.user; // just in case you want to log or validate creator
- 
+      const { universityName, ...jobDetails } = req.body; 
       const result = await JobService.createJobWithNotifications(universityName, jobDetails);
  
       if (result.notificationError) {

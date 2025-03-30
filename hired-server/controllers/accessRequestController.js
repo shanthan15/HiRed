@@ -1,4 +1,3 @@
-// controllers/accessRequestController.js
 import AccessRequestService from '../services/accessRequestService.js';
 
 class AccessRequestController {

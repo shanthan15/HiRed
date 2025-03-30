@@ -47,13 +47,6 @@ export default {
  
     coverageReporters: ['html', 'text', 'text-summary', 'cobertura'],
  
-    // Optional: Keep or adjust existing exclusions if needed
-    // transformIgnorePatterns: ['/node_modules/'], // if using Babel/ESM setup
- 
- 
- 
-  coverageReporters: ['html', 'text', 'text-summary', 'cobertura'],
- 
   testPathIgnorePatterns: ['<rootDir>/node_modules/'],
   // Other Jest configurations...
 };
