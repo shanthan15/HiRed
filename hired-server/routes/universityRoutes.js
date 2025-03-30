@@ -1,13 +1,9 @@
-import express from "express";
-import { universitySignup, universityLogin } from "../controllers/universityController.js";
-
+// routes/UniversityRoutes.js
+import express from 'express';
+import UniversityController from '../controllers/UniversityController.js';
 
 const router = express.Router();
 
-// University Signup
-router.post("/unversity-signup", universitySignup);
-
-// University Login
-router.post("/university-login", universityLogin);
+router.get('/', UniversityController.getAllUniversities); // GET /universities
 
 export default router;

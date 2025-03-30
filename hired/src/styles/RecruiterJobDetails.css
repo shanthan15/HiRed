@@ -403,3 +403,8 @@
   width: 100%;
   table-layout: fixed;
 }
+
+.buttons-container {
+  display: flex;
+  gap: 10px;
+}

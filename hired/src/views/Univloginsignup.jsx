@@ -117,8 +117,8 @@ const Univloginsignup = () => {
       console.log(response);
 
       localStorage.setItem("authToken", response.data.token);
-      localStorage.setItem("universityEmail", response.data.user.email);
-      localStorage.setItem("universityId", response.data.user.id);
+      localStorage.setItem("universityEmail", response.data.university.email);
+      localStorage.setItem("universityId", response.data.university._id);
       setAutoLogout(response.data.token);
       setShowSuccessModal(true);
       setIsRegisterActive(false);
@@ -202,7 +202,7 @@ const Univloginsignup = () => {
         <div className="login-container" data-aos="zoom-in">
           <div
             className={`content d-flex justify-content-center shadow-lg ${
-              isRegisterActive ? "active-login" : ""
+              isRegisterActive ? "active" : ""
             }`}
             id="content"
           >
