@@ -42,7 +42,7 @@ const Resetpassword = () => {
             return;
         }
 
-        axios.post(`${BACK_END_URI}/resetpassword`, {token, newPassword})
+        axios.post(`${BACK_END_URI}/university-pwd-reset/resetpassword`, {token, newPassword})
         .then((result) => console.log(result))
         .catch((error) => console.log(error));
         // Add your password reset logic here

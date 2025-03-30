@@ -1,60 +1,88 @@
 import React, { useState, useEffect } from 'react';
 import DeleteConfirmation from "./components/DeleteConfirmation/DeleteConfirmation";
 import JobModal from "./components/JobModal/JobModal";
-import JobSearch from './components/Search/JobSearch'; // Add this import at the top
-import { FaEdit, FaTrash, FaEye, FaSearch } from "react-icons/fa";
+import JobSearch from './components/Search/JobSearch';
+import { FaEdit, FaTrash, FaEye, FaBriefcase } from "react-icons/fa";
 import { useLocation } from 'react-router-dom';
 
-
 const JobList = ({ jobs, setJobs }) => {
-    const BACK_END_URI = process.env.REACT_APP_BACK_END_API_URL
+    const BACK_END_URI = process.env.REACT_APP_BACK_END_API_URL;
     const [localJobs, setLocalJobs] = useState([]);
     const [selectedJob, setSelectedJob] = useState(null);
     const [isEditing, setIsEditing] = useState(false);
     const [deleteJobId, setDeleteJobId] = useState(null);
     const [searchTerm, setSearchTerm] = useState("");
     const [searchCategory, setSearchCategory] = useState("all");
-    const location = useLocation(); // Get the current route
+    const location = useLocation();
+    const [isLoading, setIsLoading] = useState(true);
 
     useEffect(() => {
-      const fetchJobs = async () => {
-          try {
-              const token = localStorage.getItem("authToken");
-              console.log(localStorage.getItem("authToken"));
-              const response = await fetch(`${BACK_END_URI}/student/jobs/all`, {
-                  headers: {
-                      "Authorization": `Bearer ${token}`,
-                      "Content-Type": "application/json",
-                  },
-              });
-              if (!response.ok) {
-                  throw new Error(`HTTP error! Status: ${response.status}`);
-              }
-              const data = await response.json();
-              setLocalJobs(data);
-          } catch (error) {
-              console.error("Error fetching jobs:", error);
-          }
-      };
-  
-      fetchJobs();
-  }, []);
-  
-  
-    const handleDelete = async (id) => {
+        const fetchAllJobs = async () => {
+            setIsLoading(true);
+            try {
+                const token = localStorage.getItem("authToken");
+                
+                const studentJobsResponse = await fetch(`${BACK_END_URI}/student/jobs/all`, {
+                    headers: {
+                        "Authorization": `Bearer ${token}`,
+                        "Content-Type": "application/json",
+                    },
+                });
+                
+                const universityId = localStorage.getItem("universityId"); 
+                const recruiterJobsResponse = await fetch(`${BACK_END_URI}/api/university/jobs/university/${universityId}`, {
+                    headers: {
+                        "Authorization": `Bearer ${token}`,
+                        "Content-Type": "application/json",
+                    },
+                });
+                
+                if (!studentJobsResponse.ok) throw new Error(`HTTP error! Status: ${studentJobsResponse.status}`);
+                
+                if (!recruiterJobsResponse.ok) console.warn(`Recruiter jobs fetch error: ${recruiterJobsResponse.status}`);
+                
+                const studentJobsData = await studentJobsResponse.json();
+                const recruiterJobsData = recruiterJobsResponse.ok ? await recruiterJobsResponse.json() : [];
+                
+                const formattedRecruiterJobs = recruiterJobsData.map(job => ({
+                    ...job,
+                    isRecruiterJob: true
+                }));
+                
+                const formattedStudentJobs = studentJobsData.map(job => ({
+                    ...job,
+                    isRecruiterJob: false
+                }));
+                
+                const combinedJobs = [...formattedStudentJobs, ...formattedRecruiterJobs];
+                combinedJobs.sort((a, b) => new Date(b.posted) - new Date(a.posted));
+                
+                setLocalJobs(combinedJobs);
+            } catch (error) {
+                console.error("Error fetching jobs:", error);
+            } finally {
+                setIsLoading(false);
+            }
+        };
+    
+        fetchAllJobs();
+    }, []);
+
+    const handleDelete = async (id, isRecruiterJob) => {
         try {
             const token = localStorage.getItem("authToken");
-            console.log(token);
-            const response = await fetch(`${BACK_END_URI}/student/jobs/delete/${id}`, {
+            const endpoint = isRecruiterJob 
+                ? `${BACK_END_URI}/api/university/jobs/${id}`
+                : `${BACK_END_URI}/student/jobs/delete/${id}`;
+
+            const response = await fetch(endpoint, {
                 method: "DELETE",
-                headers: {
-                    Authorization: `Bearer ${token}`,
-                },
+                headers: { Authorization: `Bearer ${token}` },
             });
-            if (!response.ok) {
-                throw new Error(`HTTP error! Status: ${response.status}`);
-            }
-            setLocalJobs((prevJobs) => prevJobs.filter((job) => job._id !== id));
+            
+            if (!response.ok) throw new Error(`HTTP error! Status: ${response.status}`);
+            
+            setLocalJobs(prev => prev.filter(job => job._id !== id));
             setDeleteJobId(null);
         } catch (error) {
             console.error("Error deleting job:", error);
@@ -64,7 +92,11 @@ const JobList = ({ jobs, setJobs }) => {
     const handleEdit = async (updatedJob) => {
         try {
             const token = localStorage.getItem("authToken");
-            const response = await fetch(`${BACK_END_URI}/student/jobs/update/${updatedJob._id}`, {
+            const endpoint = updatedJob.isRecruiterJob
+                ? `${BACK_END_URI}/api/university/jobs/${updatedJob._id}`
+                : `${BACK_END_URI}/student/jobs/update/${updatedJob._id}`;
+
+            const response = await fetch(endpoint, {
                 method: "PUT",
                 headers: {
                     "Content-Type": "application/json",
@@ -73,14 +105,17 @@ const JobList = ({ jobs, setJobs }) => {
                 body: JSON.stringify(updatedJob),
             });
 
-            if (!response.ok) {
-                throw new Error(`HTTP error! Status: ${response.status}`);
-            }
+            if (!response.ok) throw new Error(`HTTP error! Status: ${response.status}`);
 
             const data = await response.json();
-            setLocalJobs((prevJobs) =>
-                prevJobs.map((job) => (job._id === updatedJob._id ? data.job : job))
-            );
+            
+            setLocalJobs(prev => prev.map(job => 
+                job._id === updatedJob._id ? {
+                    ...(updatedJob.isRecruiterJob ? data : data.job),
+                    isRecruiterJob: updatedJob.isRecruiterJob
+                } : job
+            ));
+            
             setSelectedJob(null);
             setIsEditing(false);
         } catch (error) {
@@ -98,31 +133,24 @@ const JobList = ({ jobs, setJobs }) => {
         setIsEditing(true);
     };
 
-    const filteredJobs = localJobs.filter((job) => {
+    const filteredJobs = localJobs.filter(job => {
         const searchLower = searchTerm.toLowerCase();
-
         switch (searchCategory) {
-            case "title":
-                return job.title?.toLowerCase().includes(searchLower);
-            case "company":
-                return job.company?.toLowerCase().includes(searchLower);
-            case "location":
-                return job.location?.toLowerCase().includes(searchLower);
-            default:
-                return (
-                    job.title?.toLowerCase().includes(searchLower) ||
-                    job.company?.toLowerCase().includes(searchLower) ||
-                    job.location?.toLowerCase().includes(searchLower)
-                );
+            case "title": return job.title?.toLowerCase().includes(searchLower);
+            case "company": return job.company?.toLowerCase().includes(searchLower);
+            case "location": return job.location?.toLowerCase().includes(searchLower);
+            default: return (
+                job.title?.toLowerCase().includes(searchLower) ||
+                job.company?.toLowerCase().includes(searchLower) ||
+                job.location?.toLowerCase().includes(searchLower)
+            );
         }
     });
 
     return (
-        <div className="page">
-            <h2>Job List</h2>
+        <div className="page" style={{ padding: '20px', maxWidth: '1200px', margin: '0 auto' }}>
+            <h2 style={{ marginBottom: '1.5rem' }}>Job List</h2>
 
-
-            {/* Compact Search Section */}
             <JobSearch
                 searchTerm={searchTerm}
                 setSearchTerm={setSearchTerm}
@@ -130,43 +158,118 @@ const JobList = ({ jobs, setJobs }) => {
                 setSearchCategory={setSearchCategory}
             />
 
-            {/* Scrollable Job List */}
-            <div className="jobs-container">
-                <ul className="list-unstyled job-list-scroll">
-                    {filteredJobs?.map((job) => (
-                        <li key={job._id} className="job-item-container">
-                                <div className="job-title">{job.title}</div>
-                                <div className="job-subtitle">
-                                    {job.company} - {job.location}
-                                    {job.salary && <span className="ms-2">| {job.salary}</span>}
+            {isLoading ? (
+                <div style={{ textAlign: 'center', margin: '2rem 0' }}>
+                    <div className="spinner-border" role="status">
+                        <span className="visually-hidden">Loading...</span>
+                    </div>
+                </div>
+            ) : (
+                <div style={{ border: '1px solid #dee2e6', borderRadius: '4px' }}>
+                    {/* Header Row */}
+                    <div style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        padding: '12px 16px',
+                        backgroundColor: '#f8f9fa',
+                        borderBottom: '2px solid #dee2e6',
+                        fontWeight: '500',
+                        gap: '16px'
+                    }}>
+                        <div style={{ flex: '3', minWidth: '250px' }}>Job Title</div>
+                        <div style={{ flex: '2', minWidth: '150px' }}>Company</div>
+                        <div style={{ flex: '2', minWidth: '150px' }}>Location</div>
+                        <div style={{ flex: '1.5', minWidth: '120px' }}>Salary</div>
+                        <div style={{ flex: '1', minWidth: '140px', textAlign: 'right' }}>Actions</div>
+                    </div>
+
+                    {filteredJobs.length === 0 ? (
+                        <div style={{ padding: '20px', textAlign: 'center', color: '#6c757d' }}>
+                            No jobs found matching your criteria.
+                        </div>
+                    ) : (
+                        <div style={{ maxHeight: '600px', overflowY: 'auto' }}>
+                            {filteredJobs.map(job => (
+                                <div key={job._id} style={{
+                                    display: 'flex',
+                                    alignItems: 'center',
+                                    padding: '12px 16px',
+                                    borderBottom: '1px solid #dee2e6',
+                                    gap: '16px',
+                                    backgroundColor: 'white'
+                                }}>
+                                    {/* Job Title Column */}
+                                    <div style={{ flex: '3', minWidth: '250px', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                                        <span style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>{job.title}</span>
+                                        {job.isRecruiterJob && (
+                                            <span style={{
+                                                background: '#007bff',
+                                                color: 'white',
+                                                padding: '2px 8px',
+                                                borderRadius: '12px',
+                                                fontSize: '0.75rem',
+                                                display: 'flex',
+                                                alignItems: 'center',
+                                                gap: '4px'
+                                            }}>
+                                                <FaBriefcase style={{ fontSize: '0.65rem' }} />
+                                                Recruiter
+                                            </span>
+                                        )}
+                                    </div>
+
+                                    {/* Company Column */}
+                                    <div style={{ flex: '2', minWidth: '150px' }}>{job.company}</div>
+
+                                    {/* Location Column */}
+                                    <div style={{ flex: '2', minWidth: '150px' }}>{job.location}</div>
+
+                                    {/* Salary Column */}
+                                    <div style={{ flex: '1.5', minWidth: '120px' }}>{job.salary || 'N/A'}</div>
+
+                                    {/* Actions Column */}
+                                    <div style={{ flex: '1', minWidth: '140px', display: 'flex', justifyContent: 'flex-end', gap: '8px' }}>
+                                        <button
+                                            onClick={() => openJobDetails(job)}
+                                            style={{
+                                                padding: '6px 8px',
+                                                background: '#17a2b8',
+                                                border: 'none',
+                                                borderRadius: '4px',
+                                                color: 'white'
+                                            }}>
+                                            <FaEye />
+                                        </button>
+                                        <button
+                                            onClick={() => startEdit(job)}
+                                            style={{
+                                                padding: '6px 8px',
+                                                background: '#ffc107',
+                                                border: 'none',
+                                                borderRadius: '4px',
+                                                color: 'black'
+                                            }}>
+                                            <FaEdit />
+                                        </button>
+                                        <button
+                                            onClick={() => setDeleteJobId({ id: job._id, isRecruiterJob: job.isRecruiterJob })}
+                                            style={{
+                                                padding: '6px 8px',
+                                                background: '#dc3545',
+                                                border: 'none',
+                                                borderRadius: '4px',
+                                                color: 'white'
+                                            }}>
+                                            <FaTrash />
+                                        </button>
+                                    </div>
                                 </div>
-                            <div>
-                                <button
-                                    className="btn btn-info btn-sm me-2"
-                                    onClick={() => openJobDetails(job)}
-                                >
-                                    <FaEye /> View
-                                </button>
-                                <button
-                                    className="btn btn-warning btn-sm me-2"
-                                    onClick={() => startEdit(job)}
-                                >
-                                    <FaEdit /> Edit
-                                </button>
-                                <button
-                                    className="btn btn-danger btn-sm"
-                                    onClick={() => setDeleteJobId(job._id)}
-                                >
-                                    <FaTrash /> Delete
-                                </button>
-                            </div>
-                        </li>
-                    ))}
-                </ul>
-            </div>
+                            ))}
+                        </div>
+                    )}
+                </div>
+            )}
 
-
-            {/* Modals remain the same */}
             {selectedJob && (
                 <JobModal
                     job={selectedJob}
@@ -181,7 +284,7 @@ const JobList = ({ jobs, setJobs }) => {
 
             {deleteJobId && (
                 <DeleteConfirmation
-                    onConfirm={() => handleDelete(deleteJobId)}
+                    onConfirm={() => handleDelete(deleteJobId.id, deleteJobId.isRecruiterJob)}
                     onCancel={() => setDeleteJobId(null)}
                 />
             )}
@@ -190,4 +293,3 @@ const JobList = ({ jobs, setJobs }) => {
 };
 
 export default JobList;
-

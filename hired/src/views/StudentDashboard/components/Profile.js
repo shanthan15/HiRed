@@ -95,7 +95,7 @@ const Profile = () => {
     };
 
     try {
-      const token = localStorage.getItem('token');
+      const token = localStorage.getItem('studentAuthToken');
       const response = await axios.put(`${BACK_END_URI}/api/student/profile`, profileData, {
         headers: {
           'Authorization': `Bearer ${token}`,
