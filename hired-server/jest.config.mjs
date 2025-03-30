@@ -52,7 +52,8 @@ export default {
       'controllers/contactController.js',
       'controllers/gauthController.js',
       'controllers/recruiterApplyJobController.js',
-      'controllers/recruiterAuthController.js'
+      'controllers/recruiterAuthController.js',
+      'controllers/recruiterJobController.js'
     ],
  
     coverageReporters: ['html', 'text', 'text-summary', 'cobertura'],
