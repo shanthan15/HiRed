@@ -38,7 +38,7 @@ const StudentLogin = () => {
 
   const authenticateUser = async (email, password) => {
     try {
-      const response = await axios.post(`${BACK_END_URI}/student-login`, {
+      const response = await axios.post(`${BACK_END_URI}/student/student-login`, {
         email,
         password,
       });

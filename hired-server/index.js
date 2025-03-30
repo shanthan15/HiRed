@@ -1,25 +1,13 @@
 import express from "express";
 import cors from "cors";
 import dotenv from "dotenv";
-import mongoose from "mongoose";
 import UniversityModel from "./models/University.js";
-import jwt from "jsonwebtoken";
 import bcrypt from "bcrypt";
 import session from "express-session";
-import passport from "passport";
 import StudentModel from "./models/Students.js";
 import path from "path";
 import { fileURLToPath } from "url";
-import nodemailer from "nodemailer";
-import { request } from "http";
-import { error } from "console";
-import JobModel from "./models/Job.js";
 import { resumeRoutes } from "./routes/resumeRoutes.js";
-import AdminModel from './models/Admin.js';
-import RecruiterModel from './models/Recruiter.js';
-import {AdminRoute} from "./routes/AdminRoutes.js";
-import { Strategy as GoogleStrategy } from "passport-google-oauth20";
-import { getNotificationsForUser, createJobNotifications, markNotificationAsRead } from './service/notificationservice.js';
 import { createRequire } from 'module';
 import {contactRoutes} from './routes/contactRoutes.js';
 import recruiterAuthRoutes from './routes/recruiterAuthRoutes.js';
@@ -32,14 +20,23 @@ import universityRecruiterRoutes from './routes/UniversityRecruiterRoutes.js';
 import studentJobRoutes from './routes/studentJobRoutes.js';
 import recruiterApplyJobRoutes from './routes/recruiterApplyJobRoutes.js'
 import recruiterStudentRoutes from "./routes/RecruiterStudentRoutes.js";
-
+import {AdminRoute} from "./routes/AdminRoutes.js";
 import multer from 'multer';
-const require = createRequire(import.meta.url);
-const pdfParse = require('pdf-parse');
 import ResumeModel from './models/Resume.js';
 import JobRoutes from './routes/JobRoutes.js'
+import passport from "./config/passport.js";
+import connectDB from "./config/database.js";
+import authRoutes from "./routes/authRoutes.js";
+import studentPasswordRoutes from "./routes/studentPasswordRoutes.js";
+import universityPasswordRoutes from "./routes/universityPasswordRoutes.js";
+import studentRoutes from "./routes/StudentRoutes.js";
+import { verifyToken } from "./middleware/authMiddleware.js";
 import NotificationRoutes from './routes/NotificationRoutes.js'
 import UniversityRoutes from './routes/UniversityRoutes.js'
+import UniversityLoginSignup from './routes/universityLoginSignupRoutes.js'
+
+const require = createRequire(import.meta.url);
+const pdfParse = require('pdf-parse');
 
 // Configure multer for file upload
 const storage = multer.memoryStorage();
@@ -125,114 +122,17 @@ app.use(passport.initialize());
 app.use(passport.session());
 app.use(express.static(path.join(__dirname, "../hired/build")));
 
-// Serialize and Deserialize user
-passport.serializeUser((user, done) => done(null, user));
-passport.deserializeUser((obj, done) => done(null, obj));
 
-passport.use(
-  "university",
-  new GoogleStrategy(
-    {
-      clientID: google_client_id,
-      clientSecret: google_secret_key,
-      callbackURL: "/auth/google/callback",
-    },
-    async (accessToken, refreshToken, profile, done) => {
-      try {
-        let user = await UniversityModel.findOne({
-          email: profile.emails[0].value,
-        });
+// Connect to Database
+connectDB();
 
-        if (!user) {
-          user = await UniversityModel.create({
-            name: profile.displayName,
-            email: profile.emails[0].value,
-            googleId: profile.id,
-            password: null,
-          });
-        }
+// Routes
+app.use(authRoutes);
 
-        return done(null, user);
-      } catch (err) {
-        return done(err, null);
-      }
-    }
-  )
-);
-
-// Google OAuth Strategy for Student
-passport.use(
-  "student",
-  new GoogleStrategy(
-    {
-      clientID: google_client_id,
-      clientSecret: google_secret_key,
-      callbackURL: "/student/auth/google/callback",
-    },
-    async (accessToken, refreshToken, profile, done) => {
-      try {
-        let user = await StudentModel.findOne({
-          email: profile.emails[0].value,
-        });
-
-        if (!user) {
-          user = await StudentModel.create({
-            name: profile.displayName,
-            email: profile.emails[0].value,
-            googleId: profile.id,
-            password: null,
-          });
-        }
-
-        return done(null, user);
-      } catch (err) {
-        return done(err, null);
-      }
-    }
-  )
-);
-
-// Middleware for authentication
-const verifyToken = (req, res, next) => {
-    console.log("Headers received:", req.headers); // Debugging
-
-    let token = req.headers["authorization"];
-
-    console.log("Extracted Token:", token); // Debugging
-
-    if (!token || !token.startsWith("Bearer ")) {
-        return res.status(403).json({ message: "Access denied, no token provided" });
-    }
-
-    token = token.split(" ")[1]; // Extract token after "Bearer "
-
-    jwt.verify(token, process.env.SECRET_KEY, (err, decoded) => {
-        if (err) {
-            return res.status(401).json({ message: "Invalid token" });
-        }
-        req.user = decoded;
-        next();
-    });
-};
-
-// create connection
-mongoose
-  .connect(DBURL)
-  .then(() => {
-    console.log("Connected to MongoDB successfully!");
-  })
-  .catch((err) => {
-    console.error("MongoDB connection error:", err);
-  });
-
-// logic to send email
-var transporter = nodemailer.createTransport({
-  service: "gmail",
-  auth: {
-    user: process.env.EMAIL,
-    pass: process.env.PASSWORD,
-  },
-});
+app.use("/student-pwd-reset", studentPasswordRoutes);
+app.use("/university-pwd-reset", universityPasswordRoutes);
+app.use("/student", studentRoutes);
+app.use("/university", UniversityLoginSignup);
 
 app.use('/api/recruiters/auth', recruiterAuthRoutes);
 app.use('/api/access-requests', accessRequestRoutes);
@@ -248,361 +148,6 @@ app.use('/api/student/jobs', studentJobRoutes);
 app.use('/api/recruiter-apply', recruiterApplyJobRoutes);
 app.use("/api/recruiter", recruiterStudentRoutes);
 app.use("/resumes", express.static(path.join(__dirname, "resumes")));
-
-
-// Google Auth Route
-app.get(
-  "/auth/google",
-  passport.authenticate("university", { scope: ["profile", "email"] })
-);
-
-app.get(
-  "/student/auth/google",
-  passport.authenticate("student", { scope: ["profile", "email"] })
-);
-
-app.get('/auth/google/callback', 
-  passport.authenticate('university', { failureRedirect: '/' }),
-  async (req, res) => {
-      console.log("User from Google Auth:", req.user);
-      if (!req.user) {
-          return res.status(401).json({ message: "Google authentication failed" });
-      }
-      // Generate JWT token
-      const token = jwt.sign({ id: req.user._id, email: req.user.email }, process.env.SECRET_KEY, { expiresIn: "1h" });
-      res.redirect(`${FRONT_END_APP_URI}/dashboard?token=${token}`);
-  }
-);
-
-
-app.get('/student/auth/google/callback', 
-  passport.authenticate('student', { failureRedirect: '/' }),
-  async (req, res) => {
-      console.log("User from Google Auth:", req.user);
-      if (!req.user) {
-          return res.status(401).json({ message: "Google authentication failed" });
-      }
-      // Generate JWT token
-      const token = jwt.sign({ id: req.user._id, email: req.user.email }, process.env.SECRET_KEY, { expiresIn: "1h" });
-      res.redirect(`${FRONT_END_APP_URI}/student-dashboard?token=${token}`);
-  }
-);
-
-app.post("/reset-password", async (req, res) => {
-  const token = req.body.token || req.query.token;
-  const { newPassword } = req.body;
-
-  if (!token) {
-    return res.status(400).json({ message: "Token is required" });
-  }
-
-  try {
-    // Verify the token
-    const decoded = jwt.verify(token, process.env.SECRET_KEY);
-    const userEmail = decoded.email;
-
-    // Hash the new password
-    const hashedPassword = await bcrypt.hash(newPassword, 10);
-
-    // Update the password in the database
-    await StudentModel.findOneAndUpdate(
-      { email: userEmail },
-      { password: hashedPassword }
-    );
-
-    res.json({ message: "Password has been reset successfully!" });
-  } catch (error) {
-    console.error("Error resetting password:", error);
-    res.status(400).json({ message: "Invalid or expired token" });
-  }
-});
-
-app.get("/forget-password", (req, res) => {
-  res.sendFile(path.join(__dirname, "../hired/build", "index.html"));
-});
-
-app.post("/forget-password", async (req, res) => {
-  const {email} = req.body;
-  console.log(email)
-  try{
-      const student = await StudentModel.findOne({email: email});
-      if(!student){
-          return res.status(404).json({
-              message: "The email ID is not registered with us!"
-          });
-      }
-
-      const token = jwt.sign({
-          email: student.email
-      }, process.env.SECRET_KEY, {expiresIn: "15m"});
-
-      // sending an email logic
-      var mailOptions = {
-          from: process.env.EMAIL,
-          to: email,
-          subject: 'OTP for password reset',
-          text: `You can reset the password at ${FRONT_END_APP_URI}/reset-password?token=${token}`
-      };
-
-      transporter.sendMail(mailOptions, function(error, info){
-          if(error){
-              console.log(error);
-          } else {
-              res.status(200).json({
-                  message: "A recovery email has been sent to your email."
-              });
-          }
-      }); 
-  } catch (error) {
-      console.log("Error in password:", error);
-      res.status(500).json({
-          message: "Internal Server Error"
-      })
-  }
-});
-
-
-app.get("/resetpassword", verifyToken, (req, res) => {
-  res.sendFile(path.join(__dirname, "../hired/build", "index.html"));
-});
-
-app.post("/resetpassword", async (req, res) => {
-  const token = req.body.token || req.query.token;
-  const { newPassword } = req.body;
-
-  if (!token) {
-    return res.status(400).json({ message: "Token is required" });
-  }
-
-  try {
-    // Verify the token
-    const decoded = jwt.verify(token, process.env.SECRET_KEY);
-    const userEmail = decoded.email;
-
-    // Hash the new password
-    const hashedPassword = await bcrypt.hash(newPassword, 10);
-
-    // Update the password in the database
-    await UniversityModel.findOneAndUpdate(
-      { email: userEmail },
-      { password: hashedPassword }
-    );
-
-    res.json({ message: "Password has been reset successfully!" });
-  } catch (error) {
-    console.error("Error resetting password:", error);
-    res.status(400).json({ message: "Invalid or expired token" });
-  }
-});
-app.post("/university-reset-password", async (req, res) => {
-  const {email} = req.body;
-  try{
-      const user = await UniversityModel.findOne({email: email});
-      if(!user){
-          return res.status(404).json({
-              message: "The email ID is not registered with us!"
-          });
-      }
-
-      const token = jwt.sign({
-          email: user.email
-      }, process.env.SECRET_KEY, {expiresIn: "15m"});
-
-      // sending an email logic
-      var mailOptions = {
-          from: process.env.EMAIL,
-          to: email,
-          subject: 'Link for reset password',
-          text: `You can reset the password at ${FRONT_END_APP_URI}/resetpassword?token=${token}`
-      };
-
-      transporter.sendMail(mailOptions, function(error, info){
-          if(error){
-              console.log(error);
-          } else {
-              res.status(200).json({
-                  message: "A recovery code has been sent to your email."
-              });
-          }
-      }); 
-  } catch (error) {
-      console.log("Error in password:", error);
-      res.status(500).json({
-          message: "Internal Server Error"
-      })
-  }
-});
-
-app.post("/university-signup", async (req, res) => {
-  try {
-      const {name, email, password, universityId} = req.body;
-
-      const isAlreadyRegistered = await UniversityModel.findOne({ email });
-      if(isAlreadyRegistered){
-          return res.status(400).json({
-              message: "Email already registered!"
-          });
-      }
-
-      // Hash Password before saving
-      const salt = await bcrypt.genSalt(10);
-      const hashedPassword = await bcrypt.hash(password, salt);
-
-      // const university = await UniversityModel.create(req.body);
-
-      const university = new UniversityModel({name, email, password: hashedPassword , university:universityId});
-      await university.save();
-
-      // Generate JWT token for the newly registered university
-      const token = jwt.sign(
-          { id: university._id, email: university.email },
-          process.env.SECRET_KEY, // Ensure SECRET_KEY is set in your .env file
-          { expiresIn: "1h" }
-      );
-
-      res.json({ 
-          message: "University registered successfully!", 
-          university, 
-          token 
-      });
-  } catch (err) {
-      console.error(err);
-      res.status(500).json({ message: "Error signing up", error: err.message });
-  }
-});
-
-// University Login (Verify password using bcrypt)
-app.post("/university-login", async (req, res) => {
-  const { email, password } = req.body;
-
-  try {
-    const user = await UniversityModel.findOne({ email });
-    if (!user) {
-      return res.status(404).json({ message: "User not found" });
-    }
-
-    // Compare entered password with hashed password in DB
-    const isMatch = await bcrypt.compare(password, user.password);
-    if (!isMatch) {
-      console.log("Password is not matching!");
-      return res.status(401).json({ message: "Incorrect password" });
-    }
-
-    console.log("Password is matching!");
-
-    // Generate JWT token
-    const token = jwt.sign(
-      { id: user._id, email: user.email },
-      process.env.SECRET_KEY,
-      {
-        expiresIn: "1h",
-      }
-    );
-    res.json({ message: "Login successful", token, user });
-  } catch (err) {
-    console.error(err);
-    return res.status(500).json({ message: "Internal server error" });
-  }
-});
-
-app.post("/student-signup", async (req, res) => {
-  try {
-    // const name = req.body.name;
-    // const password = req.body.password;
-    // const email = req.body.email;
-
-    const {name, password, email, universityId} = req.body;
-
-    const isAlreadyRegistered = await StudentModel.findOne({ email });
-
-    if (isAlreadyRegistered) {
-      return res.status(400).json({
-        message: "Email already registered!",
-      });
-    }
-
-    // Find the university by ID (using universityId)
-    const university = await UniversityModel.findById(universityId);
-    console.log("Found university:", university);
-
-    if (!university) {
-      return res.status(400).json({
-        message: "University not found!",
-      });
-    }
-
-    const salt = await bcrypt.genSalt(10);
-    const hashedPassword = await bcrypt.hash(password, salt);
-
-    const student = new StudentModel({
-      name,
-      email,
-      password: hashedPassword,
-      university: university._id, // Referencing the _id from database now
-    });
-
-    await student.save();
-
-    const token = jwt.sign(
-      {
-        id: student._id,
-        email: student.email,
-      },
-      process.env.SECRET_KEY,
-      {
-        expiresIn: "1h",
-      }
-    );
-
-    res.json({
-      message: "Student registered successfully!",
-      student,
-      token,
-    });
-  } catch (err) {
-    console.log(err);
-    res.status(
-      500,
-      json({
-      message: "Error signing up",
-      error: err.message,
-    })
-    );
-  }
-});
-
-app.post("/student-login", async (req, res) => {
-  const email = req.body.email;
-  const password = req.body.password;
-
-  try {
-    const user = await StudentModel.findOne({ email });
-    if (!user) {
-      return res.status(404).json({ message: "User not found!" });
-    }
-
-    const isMatch = await bcrypt.compare(password, user.password);
-    if (!isMatch) {
-      console.log("Password is not matching!");
-      return res.status(401).json({ message: "Incorrect password" });
-    }
-
-    // Generate JWT token
-    const token = jwt.sign(
-      { id: user._id, email: user.email },
-      process.env.SECRET_KEY,
-      {
-        expiresIn: "1h",
-      }
-    );
-
-    res.json({ message: "Login successful", token, user });
-  } catch (err) {
-    console.error(err);
-    return res.status(500).json({ message: "Internal server error" });
-  }
-});
-
 app.use('/universities', UniversityRoutes);
 
 // Logout
