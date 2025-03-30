@@ -2,13 +2,14 @@ import { jest } from '@jest/globals';
 import request from 'supertest';
 import express from 'express';
 import OpenAI from 'openai';
+import config from "../utils/config.js";
 import * as resumeController  from '../controllers/resumeController.js';
 
 const app = express();
 app.use(express.json());
 
 const openai = new OpenAI({
-    apiKey: process.env.OPENAI_API_KEY,
+    apiKey: config.OPENAI_API_KEY,
 });
 
 app.post('/resumes/generate', resumeController.generateResume);

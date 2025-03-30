@@ -20,12 +20,12 @@ describe("Notifications Service", () => {
 
     // Force an error by mocking StudentModel.find to throw an error
     jest.spyOn(StudentModel, "find").mockImplementation(() => {
-      throw new Error("Database error");
+      throw new Error("An error occurred while sending notifications. Please try again later.");
     });
 
     await expect(
       createJobNotifications(jobId, universityId, universityName, jobDetails)
-    ).rejects.toThrow("Database error");
+    ).rejects.toThrow("An error occurred while sending notifications. Please try again later");
 
     // ✅ Now the catch block (Line 41) is executed
     jest.restoreAllMocks(); // Clean up mocks after the test
@@ -90,9 +90,9 @@ describe("Notifications Service", () => {
     StudentModel.find.mockResolvedValue(students);
     
     // Simulate failure in saving notifications
-    NotificationModel.prototype.save = jest.fn().mockRejectedValue(new Error("Failed to save notification"));
+    NotificationModel.prototype.save = jest.fn().mockRejectedValue(new Error("An error occurred while sending notifications. Please try again later."));
 
-    await expect(createJobNotifications(jobId, universityId, universityName, jobDetails)).rejects.toThrow("Failed to save notification");
+    await expect(createJobNotifications(jobId, universityId, universityName, jobDetails)).rejects.toThrow("An error occurred while sending notifications. Please try again later.");
 
     expect(NotificationModel.prototype.save).toHaveBeenCalledTimes(students.length);
   });
@@ -150,9 +150,9 @@ describe("Notifications Service", () => {
     const universityName = "Test University";
     const jobDetails = { title: "Software Engineer" };
 
-    StudentModel.find.mockRejectedValue(new Error("Database error"));
+    StudentModel.find.mockRejectedValue(new Error("An error occurred while sending notifications. Please try again later."));
 
-    await expect(createJobNotifications(jobId, universityId, universityName, jobDetails)).rejects.toThrow("Database error");
+    await expect(createJobNotifications(jobId, universityId, universityName, jobDetails)).rejects.toThrow("An error occurred while sending notifications. Please try again later.");
   });
 
   it("should handle errors in getNotificationsForUser", async () => {
@@ -163,19 +163,19 @@ describe("Notifications Service", () => {
       skip: jest.fn().mockReturnThis(),
       limit: jest.fn().mockReturnThis(),
       populate: jest.fn().mockReturnThis(),
-      exec: jest.fn().mockRejectedValue(new Error("Database error")),
+      exec: jest.fn().mockRejectedValue(new Error("An error occurred while retrieving notifications. Please try again later.")),
     });
 
-    await expect(getNotificationsForUser(userId, 1, 2)).rejects.toThrow("Database error");
+    await expect(getNotificationsForUser(userId, 1, 2)).rejects.toThrow("An error occurred while retrieving notifications. Please try again later.");
   });
 
   it("should handle errors in markNotificationAsRead", async () => {
     const notificationId = new mongoose.Types.ObjectId();
     const userId = new mongoose.Types.ObjectId();
 
-    NotificationModel.findOne.mockRejectedValue(new Error("Database error"));
+    NotificationModel.findOne.mockRejectedValue(new Error("An error occurred while retrieving notifications. Please try again later."));
 
-    await expect(markNotificationAsRead(notificationId, userId)).rejects.toThrow("Database error");
+    await expect(markNotificationAsRead(notificationId, userId)).rejects.toThrow("An error occurred while retrieving notifications. Please try again later.");
   });
 
   it("should return empty notifications if user has no notifications", async () => {

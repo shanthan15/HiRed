@@ -1,6 +1,4 @@
 import NotificationModel from "../models/Notification.js";
-import JobModel from "../models/Job.js";
-import UniversityModel from "../models/University.js";
 import StudentModel from "../models/Students.js";
 
 // Function to create notifications for a new job
@@ -26,8 +24,12 @@ export async function createJobNotifications(
       await Promise.all(notificationPromises);
     }
   } catch (error) {
-    throw error; // Re-throw to let the caller handle it
-  }
+    // Log the error for debugging
+    console.error("Error occurred while sending notifications:", error);
+  
+    // Optionally, throw a custom error with a user-friendly message
+    throw new Error("An error occurred while sending notifications. Please try again later.");
+}
 }
 
 // Function to get notifications for a user (with pagination)
@@ -53,8 +55,12 @@ export async function getNotificationsForUser(userId, page = 1, limit = 10) {
       totalNotifications: totalNotifications,
     };
   } catch (error) {
-    throw error;
-  }
+    // Log the error for debugging
+    console.error("Error occurred while fetching notifications:", error);
+
+    // Optionally, you can throw a custom error or message
+    throw new Error("An error occurred while retrieving notifications. Please try again later.");
+}
 }
 
 // Function to mark a notification as read
@@ -74,6 +80,15 @@ export async function markNotificationAsRead(notificationId, userId) {
 
     return { message: "Notification marked as read" }; // Or return the updated notification
   } catch (error) {
-    throw error;
+    // Handle specific errors
+    if (error.name === 'CastError') {
+      // Handle the case where the ID is invalid
+      console.error('Invalid notification or user ID');
+      throw new Error('Invalid notification or user ID');
+    } else {
+      // Log and rethrow other errors
+      console.error('An error occurred while marking the notification as read', error);
+      throw error;
+    }
   }
 }

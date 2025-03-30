@@ -3,12 +3,12 @@ import jwt from "jsonwebtoken";
 import bcrypt from "bcrypt";
 import StudentModel from "../models/Students.js";
 import transporter from "../utils/mailer.js";
-import dotenv from "dotenv";
+import config from "../utils/config.js";
 
-dotenv.config();
-
-const FRONT_END_APP_URI = process.env.REACT_APP_FRONT_END_API_URL;
-
+const validatePassword = (password) => {
+  const passwordRegex = /^(?=.*[A-Za-z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/;
+  return passwordRegex.test(password);
+};
 
 // Reset password for student
 export const resetPassword = async (req, res) => {
@@ -19,9 +19,16 @@ export const resetPassword = async (req, res) => {
     return res.status(400).json({ message: "Token is required" });
   }
 
+  // Validate new password
+  if (!newPassword || !validatePassword(newPassword)) {
+    return res.status(400).json({
+      message: "Password must be at least 8 characters long, contain one number, and one special character.",
+    });
+  }
+
   try {
     // Verify the token
-    const decoded = jwt.verify(token, process.env.SECRET_KEY);
+    const decoded = jwt.verify(token, config.SECRET_KEY);
     const userEmail = decoded.email;
 
     // Hash the new password
@@ -54,16 +61,16 @@ export const forgotPassword = async (req, res) => {
 
     const token = jwt.sign(
       { email: student.email },
-      process.env.SECRET_KEY,
+      config.SECRET_KEY,
       { expiresIn: "15m" }
     );
 
     // Sending an email with the reset password link
-    const mailOptions = {
-      from: process.env.EMAIL,
+    let mailOptions = {
+      from: config.EMAIL,
       to: email,
       subject: "OTP for password reset",
-      text: `You can reset the password at ${FRONT_END_APP_URI}/reset-password?token=${token}`,
+      text: `You can reset the password at ${config.FRONT_END_APP_URI}/reset-password?token=${token}`,
     };
 
     transporter.sendMail(mailOptions, function(error, info) {
