@@ -8,16 +8,16 @@ const tokenizer = new natural.WordTokenizer();
 
 // Education-related keywords for better matching
 const educationKeywords = {
-  degrees: ['bachelor', 'master', 'phd', 'bs', 'ba', 'mba', 'ms', 'btech', 'mtech', 'associate'],
-  institutions: ['university', 'college', 'institute', 'school'],
+  degrees: ['bachelor', 'master', 'phd', 'bs', 'ba', 'mba', 'ms', 'btech', 'mtech', 'associate', 'diploma', 'certification'],
+  institutions: ['university', 'college', 'institute', 'school', 'academy',  'polytechnic', 'polytechnique'],
   graduationIndicators: ['graduated', 'graduation', 'class of', 'expected']
 };
 
 // Common section headers in resumes
 const sectionHeaders = {
-  experience: ['experience', 'work experience', 'employment history', 'work history'],
-  education: ['education', 'academic background', 'academic history', 'qualifications'],
-  skills: ['skills', 'technical skills', 'core competencies', 'expertise']
+  experience: ['experience', 'work experience', 'employment history', 'work history',   'professional experience', 'professional background', 'professional history', 'professional projects', 'professional achievements', 'professional qualifications'],
+  education: ['education', 'academic background', 'academic history', 'qualifications', 'certifications', 'courses', 'training', 'academic qualifications', 'academic training', 'academic achievements', 'academic experience', 'academic projects'],
+  skills: ['skills', 'technical skills', 'core competencies', 'expertise', 'proficiencies', 'languages', 'tools', 'technologies', 'frameworks', 'databases', 'software', 'certifications', 'awards', 'honors', 'publications', 'patents', 'projects']
 };
 
 const extractPersonalInfo = (content) => {
@@ -147,10 +147,18 @@ const extractSkills = (content) => {
     'aws', 'azure', 'gcp', 'docker', 'kubernetes',
     'html', 'css', 'sass', 'less', 'bootstrap',
     'git', 'jenkins', 'jira', 'agile', 'scrum',
+    'android', 'ios', 'react native', 'flutter',
+    'tensorflow', 'pytorch', 'scikit-learn',
+    'webpack', 'babel', 'redux', 'graphql', 'rest api',
+    
     
     // Common frameworks and tools
     'spring boot', 'laravel', 'tensorflow', 'pytorch', 'scikit-learn',
     'webpack', 'babel', 'redux', 'graphql', 'rest api',
+    'maven', 'gradle', 'npm', 'yarn', 'composer', 'pip',
+    'jest', 'mocha', 'chai', 'enzyme', 'cypress',
+    'storybook', 'mocha', 'jasmine', 'karma',
+    'eslint', 'prettier', 'stylelint', 'tslint',
     
     // Soft Skills
     'leadership', 'communication', 'problem solving', 'team management',
@@ -158,7 +166,11 @@ const extractSkills = (content) => {
     'interpersonal skills', 'teamwork', 'adaptability', 'conflict resolution',
     'creativity', 'work ethic', 'leadership', 'positivity', 'time management', 'critical thinking',
     'communication', 'flexibility', 'attention to detail', 'organization', 'emotional intelligence',
-    'persuasion', 'resilience', 'stress management', 'decision making', 'empathy', 'patience'
+    'persuasion', 'resilience', 'stress management', 'decision making', 'empathy', 'patience',
+    'negotiation', 'conflict resolution', 'active listening', 'collaboration', 'delegation',
+    'motivation', 'mentoring', 'coaching', 'feedback', 'inclusivity', 'diversity', 'equity',
+    'inclusion', 'cultural competence', 'cultural awareness', 'cultural sensitivity',
+    'cultural intelligence', 'cultural humility', 'cultural responsiveness'
   ];
 
   const words = content.toLowerCase().split(/[\s,]+/);
@@ -275,13 +287,18 @@ export const uploadResume = async (req, res) => {
     const resumePath = req.file.path;
     const fileUrl = `${req.protocol}://${req.get('host')}/resumes/${path.basename(resumePath)}`;
 
+    // Parse the resume to extract information
+    const fileBuffer = fs.readFileSync(resumePath);
+    const extractedInfo = await parseResume(fileBuffer);
+
     // Save to database (example using Mongoose)
     const resume = new ResumeModel({
       studentId: req.user.id,
       originalName: req.file.originalname,
       storagePath: resumePath,
       fileUrl: fileUrl,
-      uploadDate: new Date()
+      uploadDate: new Date(),
+      extractedInfo: extractedInfo
     });
 
     await resume.save();
@@ -289,7 +306,8 @@ export const uploadResume = async (req, res) => {
     res.status(200).json({
       message: 'Resume uploaded successfully',
       resumePath: fileUrl,
-      resumeId: resume._id
+      resumeId: resume._id,
+      extractedInfo: extractedInfo
     });
   } catch (error) {
     console.error('Upload error:', error);

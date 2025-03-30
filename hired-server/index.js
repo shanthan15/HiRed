@@ -152,7 +152,8 @@ app.use('/api/recruiter-apply', recruiterApplyJobRoutes);
 app.use("/api/recruiter", recruiterStudentRoutes);
 app.use("/resumes", express.static(path.join(__dirname, "resumes")));
 app.use('/universities', UniversityRoutes);
-
+app.use('/', studentProfileRoutes);
+app.use('/', resumeUploadRoutes);
 // Logout
 app.get("/logout", (req, res) => {
   req.logout(() => {
