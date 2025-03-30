@@ -4,20 +4,10 @@ import dotenv from "dotenv";
 import UniversityModel from "./models/University.js";
 import bcrypt from "bcrypt";
 import session from "express-session";
-
 import StudentModel from "./models/Students.js";
 import path from "path";
 import { fileURLToPath } from "url";
-
-import JobModel from "./models/Job.js";
 import { resumeRoutes } from "./routes/resumeRoutes.js";
-import AdminModel from './models/Admin.js';
-import RecruiterModel from './models/Recruiter.js';
-import {AdminRoute} from "./routes/AdminRoutes.js";
-import { Strategy as GoogleStrategy } from "passport-google-oauth20";
-import { getNotificationsForUser, createJobNotifications, markNotificationAsRead } from './service/notificationservice.js';
-
-import { getNotificationsForUser, createJobNotifications, markNotificationAsRead } from './controllers/notifications.js';
 import { createRequire } from 'module';
 import {contactRoutes} from './routes/contactRoutes.js';
 import recruiterAuthRoutes from './routes/recruiterAuthRoutes.js';
@@ -30,30 +20,23 @@ import universityRecruiterRoutes from './routes/UniversityRecruiterRoutes.js';
 import studentJobRoutes from './routes/studentJobRoutes.js';
 import recruiterApplyJobRoutes from './routes/recruiterApplyJobRoutes.js'
 import recruiterStudentRoutes from "./routes/RecruiterStudentRoutes.js";
-import { resumeRoutes } from "./routes/resumeRoutes.js";
 import {AdminRoute} from "./routes/AdminRoutes.js";
-
 import multer from 'multer';
-const require = createRequire(import.meta.url);
-const pdfParse = require('pdf-parse');
 import ResumeModel from './models/Resume.js';
 import JobRoutes from './routes/JobRoutes.js'
-
 import passport from "./config/passport.js";
 import connectDB from "./config/database.js";
 import authRoutes from "./routes/authRoutes.js";
-
 import studentPasswordRoutes from "./routes/studentPasswordRoutes.js";
 import universityPasswordRoutes from "./routes/universityPasswordRoutes.js";
 import studentRoutes from "./routes/StudentRoutes.js";
-import universityRoutes from "./routes/universityRoutes.js";
-
-
-
-
 import { verifyToken } from "./middleware/authMiddleware.js";
 import NotificationRoutes from './routes/NotificationRoutes.js'
 import UniversityRoutes from './routes/UniversityRoutes.js'
+import UniversityLoginSignup from './routes/universityLoginSignupRoutes.js'
+
+const require = createRequire(import.meta.url);
+const pdfParse = require('pdf-parse');
 
 // Configure multer for file upload
 const storage = multer.memoryStorage();
@@ -149,10 +132,7 @@ app.use(authRoutes);
 app.use("/student-pwd-reset", studentPasswordRoutes);
 app.use("/university-pwd-reset", universityPasswordRoutes);
 app.use("/student", studentRoutes);
-app.use("/university", universityRoutes);
-
-
-
+app.use("/university", UniversityLoginSignup);
 
 app.use('/api/recruiters/auth', recruiterAuthRoutes);
 app.use('/api/access-requests', accessRequestRoutes);
@@ -168,7 +148,6 @@ app.use('/api/student/jobs', studentJobRoutes);
 app.use('/api/recruiter-apply', recruiterApplyJobRoutes);
 app.use("/api/recruiter", recruiterStudentRoutes);
 app.use("/resumes", express.static(path.join(__dirname, "resumes")));
-
 app.use('/universities', UniversityRoutes);
 
 // Logout
