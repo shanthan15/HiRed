@@ -89,6 +89,13 @@ class RecruiterJobService {
     await job.save();
     return applicant;
   }
+
+  async getJobsForUniversity(universityId) {
+    return await this.RecruiterJobModel.find({ 
+      selectedUniversities: universityId,
+      status: "Active"
+    }).populate('selectedUniversities', 'name');
+  }
 }
 
 export default RecruiterJobService;

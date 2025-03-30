@@ -160,7 +160,7 @@ const Univloginsignup = () => {
 
       localStorage.setItem("authToken", response.data.token);
       localStorage.setItem("universityEmail", response.data.university.email);
-      localStorage.setItem("universityId", response.data.university.id);
+      localStorage.setItem("universityId", response.data.university._id);
       setAutoLogout(response.data.token);
       navigate("/dashboard");
     } catch (error) {

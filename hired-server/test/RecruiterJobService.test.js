@@ -1,6 +1,6 @@
 // test/RecruiterJobService.test.js
 import { jest } from '@jest/globals';
-import RecruiterJobService from '../services/RecruiterJobService.js';
+import RecruiterJobService from '../services/recruiterJobService.js';
 
 // --- Create explicit mock functions for static methods ---
 const mockFind = jest.fn();

@@ -15,7 +15,8 @@ import accessRequestRoutes from './routes/accessRequestRoutes.js';
 import recruiterJobRoutes from './routes/recruiterJobRoutes.js';
 import recruiterroutes from './routes/RecruiterRoutes.js'
 import universityAccessRequestRoutes from './routes/universityAccessRequestRoutes.js';
-import universityRecruiterJobRoutes from './routes/universityRecruiterJobRoutes.js';
+import universityRecruiterJobRoutes from "./routes/universityRecruiterJobRoutes.js";
+
 import universityRecruiterRoutes from './routes/UniversityRecruiterRoutes.js';
 import studentJobRoutes from './routes/studentJobRoutes.js';
 import recruiterApplyJobRoutes from './routes/recruiterApplyJobRoutes.js'
@@ -145,6 +146,7 @@ app.use('api/recruiters',recruiterAuthRoutes) // Existing recruiter routes
 
 app.use('/api/recruiterinfo', recruiterroutes);  // New recruiter routes
 app.use('/api/university/recruiterinfo', universityRecruiterRoutes);
+// app.use('/api/university/jobs', universityRecruiterJobRoutes);
 app.use('/api/university/jobs', universityRecruiterJobRoutes);
 app.use('/api/university/access-requests', universityAccessRequestRoutes);
 app.use('/api/student/jobs', studentJobRoutes);
