@@ -47,7 +47,7 @@ const Univloginsignup = () => {
   const sendRecoveryCode = () => {
     if (validateEmail(resetEmail)) {
       axios
-        .post(`${BACK_END_URI}/university-reset-password`, { email: resetEmail })
+        .post(`${BACK_END_URI}/university-pwd-reset/forget-password`, { email: resetEmail })
         .then((response) => {
           alert(`A recovery code has been sent to ${resetEmail}. Check your inbox.`);
           setShowModal(false);
@@ -109,10 +109,12 @@ const Univloginsignup = () => {
 
     try {
       const response = await axios.post(
-        `${BACK_END_URI}/university-signup`,
+        `${BACK_END_URI}/university/university-signup`,
         { name, email, password },
         { headers: { Authorization: `Bearer ${localStorage.getItem("authToken")}` } }
       );
+
+      console.log(response);
 
       localStorage.setItem("authToken", response.data.token);
       localStorage.setItem("universityEmail", response.data.university.email);
@@ -149,14 +151,16 @@ const Univloginsignup = () => {
     if (!valid) return;
 
     try {
-      const response = await axios.post(`${BACK_END_URI}/university-login`, {
+      const response = await axios.post(`${BACK_END_URI}/university/university-login`, {
         email: signInEmail,
         password: signInPassword,
       });
 
+      console.log(response.data);
+
       localStorage.setItem("authToken", response.data.token);
-      localStorage.setItem("universityEmail", response.data.user.email);
-      localStorage.setItem("universityId", response.data.user.id);
+      localStorage.setItem("universityEmail", response.data.university.email);
+      localStorage.setItem("universityId", response.data.university.id);
       setAutoLogout(response.data.token);
       navigate("/dashboard");
     } catch (error) {
@@ -171,6 +175,7 @@ const Univloginsignup = () => {
         }
       } else {
         setSignInEmailError("Unable to connect to server.");
+        console.log(error);
         setSignInPasswordError("Unable to connect to server.");
       }
     }

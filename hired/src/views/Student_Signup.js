@@ -73,7 +73,7 @@ const StudentSignup = () => {
     }
 
     try {
-      const response = await axios.post(`${BACK_END_URI}/student-signup`, formData);
+      const response = await axios.post(`${BACK_END_URI}/student/student-signup`, formData);
 
       if (response.status >= 200 && response.status < 300) {
         setAlertType("success");
