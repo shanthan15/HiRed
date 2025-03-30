@@ -95,4 +95,31 @@ describe('UniversityService', () => {
       await expect(service.getAllUniversitiesForDropdown()).rejects.toThrow(dbError);
     }, 10000);
   });
+
+  it('should handle null _id and name values gracefully', async () => {
+    const mockDBUniversities = [
+      { _id: null, name: null }
+    ];
+
+    mockFind.mockImplementation(() => Promise.resolve(mockDBUniversities));
+
+    const result = await service.getAllUniversitiesForDropdown();
+
+    expect(result).toEqual([{ id: null, name: null }]);
+  }, 10000);
+
+  it('should ignore additional unexpected fields from database', async () => {
+    const mockDBUniversities = [
+      { _id: 'u123', name: 'Uni Extra', ranking: 1, city: 'Halifax' }
+    ];
+
+    mockFind.mockImplementation(() => Promise.resolve(mockDBUniversities));
+
+    const result = await service.getAllUniversitiesForDropdown();
+
+    expect(result).toEqual([{ id: 'u123', name: 'Uni Extra' }]);
+    expect(result[0].ranking).toBeUndefined();
+    expect(result[0].city).toBeUndefined();
+  }, 10000);
+
 });
