@@ -50,7 +50,9 @@ export default {
       'controllers/StudentController.js',
       'controllers/UniversityController.js',
       'controllers/contactController.js',
-      'controllers/gauthController.js'
+      'controllers/gauthController.js',
+      'controllers/recruiterApplyJobController.js',
+      'controllers/recruiterAuthController.js'
     ],
  
     coverageReporters: ['html', 'text', 'text-summary', 'cobertura'],
