@@ -1,6 +1,7 @@
 // controllers/recruiterApplyJobController.js
 import RecruiterJobModel from "../models/RecruiterJob.js";
 import mongoose from "mongoose";
+const ObjectId = mongoose.Types.ObjectId;
 
 export const applyToRecruiterJob = async (req, res) => {
     const { jobId } = req.params;
@@ -39,7 +40,7 @@ export const applyToRecruiterJob = async (req, res) => {
 
         // Add new application
         job.applicants.push({
-            studentId: new mongoose.Types.ObjectId(studentId),
+            studentId: new ObjectId(studentId),
             appliedAt: new Date(),
             resumePath,
             status: 0
@@ -71,7 +72,7 @@ export const getAppliedRecruiterJobs = async (req, res) => {
   try {
     // Find recruiter jobs where the current student's ID is in the applicants array
     const appliedRecruiterJobs = await RecruiterJobModel.find({ 
-      "applicants.studentId": studentId 
+        "applicants.studentId": new ObjectId(req.user.id) // Use ObjectId here
     });
     
     res.status(200).json(appliedRecruiterJobs);
