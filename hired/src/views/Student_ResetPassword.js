@@ -54,7 +54,7 @@ const StudentResetPassword = () => {
         setLoading(true);
         try {
 
-              const response = await axios.post(`${BACK_END_URI}/reset-password`, {
+              const response = await axios.post(`${BACK_END_URI}/student-pwd-reset/reset-password`, {
                   token,
                   newPassword: formData.password,
               });

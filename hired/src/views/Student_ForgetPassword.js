@@ -40,7 +40,7 @@ const StudentForgetPassword = () => {
 
         setLoading(true);
         try {
-           const response = await axios.post(`${BACK_END_URI}/forget-password`, { email });
+           const response = await axios.post(`${BACK_END_URI}/student-pwd-reset/forget-password`, { email });
             if (response.data.success) {
               setAlertType('success');
                 setAlertMessage('If an account exists with this email address, a password reset link has been sent.');
