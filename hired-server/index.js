@@ -9,7 +9,6 @@ import path from "path";
 import { fileURLToPath } from "url";
 import nodemailer from "nodemailer";
 import { resumeRoutes } from "./routes/resumeRoutes.js";
-import {AdminRoute} from "./routes/AdminRoutes.js";
 import { Strategy as GoogleStrategy } from "passport-google-oauth20";
 import { createRequire } from 'module';
 import {contactRoutes} from './routes/contactRoutes.js';
