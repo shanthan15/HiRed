@@ -7,21 +7,22 @@ describe('AccessRequestController', () => {
   let req, res;
 
   beforeEach(() => {
-    controller = new AccessRequestController();
-    // Override the service with a mock object
     mockService = {
       getRequestsByRecruiterId: jest.fn(),
       createAccessRequest: jest.fn(),
       updateAccessRequestStatus: jest.fn(),
       deleteAccessRequest: jest.fn()
     };
-    controller.service = mockService;
+    
+    // Inject mock service through constructor
+    controller = new AccessRequestController(mockService);
 
     req = {
       user: { id: 'recruiter1' },
       body: {},
       params: {}
     };
+    
     res = {
       status: jest.fn(() => res),
       json: jest.fn()
@@ -94,7 +95,8 @@ describe('AccessRequestController', () => {
 
       await controller.approveRequest(req, res);
 
-      expect(mockService.updateAccessRequestStatus).toHaveBeenCalledWith('req1', 'recruiter1', 1);
+      expect(mockService.updateAccessRequestStatus)
+        .toHaveBeenCalledWith('req1', 'recruiter1', 1);
       expect(res.json).toHaveBeenCalledWith(fakeResult.data);
     });
 
@@ -129,7 +131,8 @@ describe('AccessRequestController', () => {
 
       await controller.revokeRequest(req, res);
 
-      expect(mockService.updateAccessRequestStatus).toHaveBeenCalledWith('req1', 'recruiter1', 0);
+      expect(mockService.updateAccessRequestStatus)
+        .toHaveBeenCalledWith('req1', 'recruiter1', 0);
       expect(res.json).toHaveBeenCalledWith(fakeResult.data);
     });
 
@@ -159,7 +162,6 @@ describe('AccessRequestController', () => {
   describe('deleteRequest', () => {
     it('should delete a request successfully', async () => {
       req.params.id = 'req1';
-      // Assume a successful deletion returns a result without an error field
       const fakeResult = {};
       mockService.deleteAccessRequest.mockResolvedValue(fakeResult);
 
