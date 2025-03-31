@@ -39,7 +39,7 @@ describe("googleAuthCallback", () => {
       { expiresIn: "1h" }
     );
     expect(res.redirect).toHaveBeenCalledWith(
-      `${config.REACT_APP_FRONT_END_API_URL}/student-dashboard?token=mockedToken`
+      `${config.FRONT_END_API_URL}/student-dashboard?token=mockedToken`
     );
   });
 
@@ -50,7 +50,7 @@ describe("googleAuthCallback", () => {
     googleAuthCallback(req, res);
     
     expect(res.redirect).toHaveBeenCalledWith(
-      `${config.REACT_APP_FRONT_END_API_URL}/dashboard?token=mockedToken`
+      `${config.FRONT_END_API_URL}/dashboard?token=mockedToken`
     );
   });
 });
