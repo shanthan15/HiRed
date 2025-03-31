@@ -6,7 +6,6 @@ import { useLocation, useNavigate } from "react-router-dom";
  
 const CreateResume = () => {
   const { state } = useResume();
-  console.log(state.experience[0]);
  
   const BACK_END_URI = process.env.REACT_APP_BACK_END_API_URL
   const [formData, setFormData] = useState({
@@ -91,7 +90,7 @@ const CreateResume = () => {
   const jobId = localStorage.getItem("jobIdForApplication");
  
   useEffect(() => {
-    console.log("Job ID from route state:", jobId); // Debug log
+    
   }, [jobId]);
  
  
@@ -198,7 +197,6 @@ const CreateResume = () => {
     e.preventDefault();
     const formErrors = validateForm();
     setErrors(formErrors);
-    // console.log("Form data", formData);
   
     if (Object.keys(formErrors).length === 0) {
       setLoading(true);
@@ -213,7 +211,7 @@ const CreateResume = () => {
         });
   
         setLoading(false);
-        // console.log(response.data);
+        
   
         const url = window.URL.createObjectURL(new Blob([response.data]));
         setPreviewUrl(url); // Set the preview URL here
@@ -228,11 +226,9 @@ const CreateResume = () => {
         // Trigger the download directly
         const link = document.createElement('a');
         link.href = fileURL;
-        // console.log(link.href);
+  
         link.download = 'resume.pdf';
         link.click(); // Only call click once to trigger the download
-  
-        console.log("Form submitted successfully");
   
         // Show success modal
         setShowModal(true);
@@ -250,17 +246,8 @@ const CreateResume = () => {
 
   const handleDownload = async () => {
     try{  
-      // Trigger the download after previewing
-        const link = document.createElement("a");
-        link.href = previewUrl;
-        link.setAttribute("download", "resume.pdf"); // Specify the file name
-        document.body.appendChild(link);
-        link.click();
-        link.remove();
-        // setIsPreview(false); // Close preview after downloading
- 
+    
         const jobId = localStorage.getItem("jobIdForApplication");
-        console.log("Job ID for application:", jobId);
         const token = localStorage.getItem("studentAuthToken");
         if (jobId && token) {
           const response = await axios.post(
@@ -268,7 +255,6 @@ const CreateResume = () => {
             {},
             { headers: { Authorization: `Bearer ${token}` } }
           );
-          console.log("Applied response:", response.data);
         } else {
           console.error("Missing jobId or token");
         }

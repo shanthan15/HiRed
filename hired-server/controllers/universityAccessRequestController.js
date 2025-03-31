@@ -12,13 +12,13 @@ class UniversityAccessRequestController {
       // to filter access requests
       const universityId = req.user.id;
       
-      console.log("Fetching access requests for university ID:", universityId);
+      
       
       // Assuming your AccessRequestService has or can have this method
       // that finds all requests where university field matches the given ID
       const requests = await this.accessRequestService.findAll({ university: universityId });
       
-      console.log(`Found ${requests.length} access requests for university`);
+      
       
       res.json(requests);
     } catch (err) {

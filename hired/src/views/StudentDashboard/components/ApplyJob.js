@@ -27,7 +27,6 @@ const ResumeUpload = () => {
     const jobId = location.state?.jobId || localStorage.getItem("jobIdForApplication");
 
     useEffect(() => {
-        console.log("Job ID:", jobId);
     }, [jobId]);
 
     const handleCreateResumeClick = () => {

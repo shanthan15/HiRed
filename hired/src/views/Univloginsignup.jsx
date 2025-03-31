@@ -114,8 +114,6 @@ const Univloginsignup = () => {
         { headers: { Authorization: `Bearer ${localStorage.getItem("authToken")}` } }
       );
 
-      console.log(response);
-
       localStorage.setItem("authToken", response.data.token);
       localStorage.setItem("universityEmail", response.data.university.email);
       localStorage.setItem("universityId", response.data.university._id);
@@ -156,8 +154,6 @@ const Univloginsignup = () => {
         password: signInPassword,
       });
 
-      console.log(response.data);
-
       localStorage.setItem("authToken", response.data.token);
       localStorage.setItem("universityEmail", response.data.university.email);
       localStorage.setItem("universityId", response.data.university._id);
@@ -175,7 +171,7 @@ const Univloginsignup = () => {
         }
       } else {
         setSignInEmailError("Unable to connect to server.");
-        console.log(error);
+
         setSignInPasswordError("Unable to connect to server.");
       }
     }

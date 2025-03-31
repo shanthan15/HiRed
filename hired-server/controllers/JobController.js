@@ -2,7 +2,6 @@ import JobService from '../service/JobService.js';
  
 class JobController {
   static async markJobAsApplied(req, res) {
-    console.log("REQ.USER:", req.user);  // Debugging line
     const { jobId } = req.params;
     const studentId = req.user.id; // Provided by your auth middleware
  
