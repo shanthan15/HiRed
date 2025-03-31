@@ -2,24 +2,16 @@
 import AccessRequestService from "../services/accessRequestService.js";
 
 class UniversityAccessRequestController {
-  constructor() {
-    this.accessRequestService = new AccessRequestService();
+  constructor(accessRequestService = new AccessRequestService()) {
+    this.accessRequestService = accessRequestService;
   }
 
   getAllRequests = async (req, res) => {
     try {
-      // For university routes, we use the university ID from the token
-      // to filter access requests
-      const universityId = req.user.id;
-      
-      console.log("Fetching access requests for university ID:", universityId);
-      
-      // Assuming your AccessRequestService has or can have this method
-      // that finds all requests where university field matches the given ID
-      const requests = await this.accessRequestService.findAll({ university: universityId });
-      
-      console.log(`Found ${requests.length} access requests for university`);
-      
+      // For university routes, we use the university ID from the token to filter access requests
+      const universityId = req.user.id;      
+      // Assuming your AccessRequestService has or can have this method that finds all requests where university field matches the given ID
+      const requests = await this.accessRequestService.findAll({ university: universityId });      
       res.json(requests);
     } catch (err) {
       console.error("Error in getAllRequests for university:", err);
@@ -46,7 +38,7 @@ class UniversityAccessRequestController {
       res.status(400).json({ message: "Error creating request", error: err.message });
     }
   };
-
+  
   approveRequest = async (req, res) => {
     try {
       const universityId = req.user.id;

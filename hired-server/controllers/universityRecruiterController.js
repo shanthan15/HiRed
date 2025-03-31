@@ -2,8 +2,8 @@
 import RecruiterAuthService from '../services/recruiterAuthService.js';
 
 class UniversityRecruiterController {
-  constructor() {
-    this.recruiterService = new RecruiterAuthService();
+  constructor(recruiterService= new RecruiterAuthService()) {
+    this.recruiterService = recruiterService;
   }
 
   // Get recruiter information by ID (safe version for university access)

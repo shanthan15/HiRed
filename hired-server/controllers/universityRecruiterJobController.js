@@ -2,8 +2,8 @@
 import RecruiterJobService from "../services/recruiterJobService.js";
 
 class UniversityRecruiterJobController {
-  constructor() {
-    this.jobService = new RecruiterJobService();
+  constructor(jobService = new RecruiterJobService()) {
+    this.jobService = jobService;
   }
 
   getRecruiterJobsForUniversity = async (req, res) => {
