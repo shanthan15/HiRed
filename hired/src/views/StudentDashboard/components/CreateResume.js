@@ -87,8 +87,15 @@ const CreateResume = () => {
   const location = useLocation();
   const navigate = useNavigate();
   // const jobId = location.state?.jobId;
-  const jobId = localStorage.getItem("jobIdForApplication");
- 
+  const { state: locationState } = useLocation();
+  const [jobId] = useState(() => {
+    const id = locationState?.jobId || sessionStorage.getItem("jobIdForApplication");
+    return id;
+  });
+  const [isRecruiterJob] = useState(() => {
+    return locationState?.isRecruiterJob || 
+      (sessionStorage.getItem("isRecruiterJob") === 'true');
+  });
   useEffect(() => {
     
   }, [jobId]);
@@ -245,26 +252,70 @@ const CreateResume = () => {
   };
 
   const handleDownload = async () => {
-    try{  
-    
-        const jobId = localStorage.getItem("jobIdForApplication");
-        const token = localStorage.getItem("studentAuthToken");
-        if (jobId && token) {
-          const response = await axios.post(
-            `${BACK_END_URI}/student/jobs/${jobId}/apply`,
-            {},
-            { headers: { Authorization: `Bearer ${token}` } }
-          );
-        } else {
-          console.error("Missing jobId or token");
-        }
- 
-        // ✅ Redirect to applied jobs
-        navigate("/applied-jobs");
+    try {  
+      // Trigger the download after previewing
+      const link = document.createElement("a");
+      link.href = previewUrl;
+      link.setAttribute("download", "resume.pdf");
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+  
+      const token = localStorage.getItem("studentAuthToken");
+      const storedJobId = sessionStorage.getItem("jobIdForApplication");
+      const isRecruiter = sessionStorage.getItem("isRecruiterJob") === 'true';
+  
+      if (storedJobId && token) {
+        // Determine endpoint based on job type
+        const endpoint = isRecruiter
+          ? `${BACK_END_URI}/api/recruiter-apply/recruiter-jobs/${storedJobId}/apply`
+          : `${BACK_END_URI}/student/jobs/${storedJobId}/apply`;
+  
+        // Prepare payload based on job type
+        const payload = isRecruiter 
+          ? { resumePath: previewUrl } // Send resume URL for recruiter jobs
+          : {}; // Normal jobs might not need payload
+  
+        const response = await axios.post(
+          endpoint,
+          payload,
+          { 
+            headers: { 
+              Authorization: `Bearer ${token}`,
+              'Content-Type': 'application/json'
+            } 
+          }
+        );
+  
+        console.log("Application successful:", response.data);
+        
+        // Cleanup storage after successful application
+        sessionStorage.removeItem("jobIdForApplication");
+        sessionStorage.removeItem("isRecruiterJob");
+      }
+  
+      // Redirect to applied jobs
+      navigate("/applied-jobs");
+  
     } catch (error) {
-      console.error("Error during apply or navigation:", error);
+      console.error("Application failed:", error);
+      
+      // Handle specific error cases
+      let errorMessage = "Application failed. Please try again.";
+      if (error.response) {
+        if (error.response.status === 400) {
+          errorMessage = "You've already applied to this position";
+        } else if (error.response.status === 404) {
+          errorMessage = "Job listing not found";
+        } else if (error.response.data?.message) {
+          errorMessage = error.response.data.message;
+        }
+      }
+      
+      setErrorMessage(errorMessage);
+      setShowModal(true);
+      setTimeout(() => setShowModal(false), 5000);
     }
-    localStorage.removeItem("jobIdForApplication");
   };
  
   return (

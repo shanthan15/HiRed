@@ -6,6 +6,15 @@ class StudentService {
     this.StudentModel = studentModelDependency;
   }
 
+  /**
+   * Retrieves multiple students by their IDs.
+   * Excludes passwords and populates university name.
+   *
+   * @param {Array<string>} studentIds - Array of student IDs.
+   * @returns {Promise<Array<object>>} - List of student objects with university names.
+   * @throws Will throw an error if the query fails.
+   */
+
   async getStudentsByIds(studentIds) {
     try {
       const students = await this.StudentModel.find({ _id: { $in: studentIds } })
@@ -23,6 +32,16 @@ class StudentService {
       throw new Error(`Error fetching students: ${error.message}`);
     }
   }
+
+  
+  /**
+   * Retrieves a single student by ID.
+   * Excludes password and populates university name.
+   *
+   * @param {string} studentId - ID of the student.
+   * @returns {Promise<object>} - Student object with university name.
+   * @throws Will throw an error if student not found or query fails.
+   */
 
   async getStudentById(studentId) {
     try {
