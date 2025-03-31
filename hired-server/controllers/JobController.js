@@ -1,6 +1,9 @@
 import JobService from '../service/JobService.js';
  
 class JobController {
+  /**
+   * Marks a job as applied by the logged-in student.
+   */
   static async markJobAsApplied(req, res) {
     const { jobId } = req.params;
     const studentId = req.user.id; // Provided by your auth middleware
@@ -17,6 +20,9 @@ class JobController {
     }
   }
  
+  /**
+   * Fetch all jobs applied by the student.
+   */
   static async getJobsForStudent(req, res) {
     const studentId = req.user.id; // Comes from JWT middleware
  
@@ -29,6 +35,9 @@ class JobController {
     }
   }
  
+  /**
+   * Fetch all jobs posted by a university.
+   */
   static async getAllJobs(req, res) {
     try {
       const universityId = req.user.id; // Logged-in university user's ID
@@ -40,7 +49,9 @@ class JobController {
     }
   }
  
- 
+  /**
+   * Get a specific job by its ID.
+   */
   static async getJobById(req, res) {
     try {
       const job = await JobService.getJobById(req.params.id);
@@ -54,6 +65,9 @@ class JobController {
     }
   }
  
+  /**
+   * Create a new job post with notification dispatch.
+   */
   static async createJob(req, res) {
     try {
       const { universityName, ...jobDetails } = req.body; 
@@ -76,6 +90,9 @@ class JobController {
     }
   }
  
+  /**
+   * Update an existing job post by ID.
+   */
   static async updateJob(req, res) {
     try {
       const updatedJob = await JobService.updateJob(req.params.id, req.body);
@@ -89,6 +106,9 @@ class JobController {
     }
   }
  
+  /**
+   * Delete a job post by ID.
+   */
   static async deleteJob(req, res) {
     try {
       const deletedJob = await JobService.deleteJob(req.params.id);
@@ -102,6 +122,9 @@ class JobController {
     }
   }
  
+  /**
+   * Apply to a job by a student.
+   */
   static async applyToJob(req, res) {
     const { jobId } = req.params;
     const studentId = req.user.id;
@@ -130,6 +153,9 @@ class JobController {
     }
   }
  
+  /**
+   * Get all jobs the logged-in student has applied to.
+   */
   static async getAppliedJobs(req, res) {
     const studentId = req.user.id;
  
@@ -145,6 +171,9 @@ class JobController {
     }
   }
  
+  /**
+   * Get jobs from the student's university only.
+   */
   static async getJobsByUniversity(req, res) {
     try {
       const studentId = req.user.id;
