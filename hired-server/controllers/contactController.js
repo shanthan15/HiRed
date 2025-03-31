@@ -1,4 +1,3 @@
-import nodemailer from "nodemailer";
 import transporter from "../utils/mailer.js";
 import dotenv from "dotenv";
 
@@ -18,8 +17,8 @@ const contactController = async (req, res) => {
         } else {
             subject = 'Student Contact Form Submission';
         }
-        console.log(tag,' email: ', process.env.EMAIL);
-        console.log(tag,' pass: ', process.env.PASSWORD);
+        // console.log(tag,' email: ', process.env.EMAIL);
+        // console.log(tag,' pass: ', process.env.PASSWORD);
         const mailOptions = {
             from: process.env.EMAIL,
             to: process.env.EMAIL,
@@ -30,9 +29,8 @@ const contactController = async (req, res) => {
         res.status(200).json({ message: "Message sent successfully" });
     } catch (error) {
         console.error(tag, error.message);
-        res.status(200).json({ message: "Message sent successfully" });       
+        res.status(500).json({ message: error.message });
     }
 };
-
 
 export { contactController };
