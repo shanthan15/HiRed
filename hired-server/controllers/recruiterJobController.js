@@ -6,13 +6,12 @@ import UniversityService from "../services/universityService.js";
  * @description Controller for managing recruiter job postings and applicants.
  */
 class RecruiterJobController {
-  constructor() {
-    /**
-     * @property {RecruiterJobService} jobService - Service to handle job-related logic
-     * @property {UniversityService} universityService - Service to fetch universities
-     */
-    this.jobService = new RecruiterJobService();
-    this.universityService = new UniversityService();
+  constructor(
+    jobService = new RecruiterJobService(),
+    universityService = new UniversityService()
+  ) {
+    this.jobService = jobService;
+    this.universityService = universityService;
   }
 
   /**

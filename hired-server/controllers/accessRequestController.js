@@ -76,7 +76,11 @@ class AccessRequestController {
       const requestId = req.params.id;
       const recruiterId = req.user.id;
       
-      const result = await this.service.updateAccessRequestStatus(requestId, recruiterId, 1);
+      const result = await this.service.updateAccessRequestStatus(
+        requestId, 
+        recruiterId, 
+        status
+      );
       
       if (result.error) {
         return res.status(404).json({ message: result.error });
@@ -115,6 +119,8 @@ class AccessRequestController {
       res.status(500).json({ message: error.message });
     }
   };
+  approveRequest = this._handleRequestStatus(1);
+  revokeRequest = this._handleRequestStatus(0);
 
   /**
    * @function deleteRequest

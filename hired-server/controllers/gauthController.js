@@ -8,8 +8,8 @@ export const googleAuthCallback = (req, res) => {
 
   const token = jwt.sign({ id: req.user._id, email: req.user.email }, config.SECRET_KEY, { expiresIn: "1h" });
 
-  const redirectUrl = req.path.includes("/student") ? `${config.REACT_APP_FRONT_END_API_URL}/student-dashboard?token=${token}` :
-    `${config.REACT_APP_FRONT_END_API_URL}/dashboard?token=${token}`;
+  const redirectUrl = req.path.includes("/student") ? `${config.FRONT_END_API_URL}/student-dashboard?token=${token}` :
+    `${config.FRONT_END_API_URL}/dashboard?token=${token}`;
 
   res.redirect(redirectUrl);
 };
