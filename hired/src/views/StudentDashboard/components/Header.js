@@ -1,5 +1,5 @@
 import React from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import logo from "../../../assets/logo.png";
 import Button from '@mui/material/Button';
 import { MdMenuOpen } from "react-icons/md";
@@ -9,6 +9,11 @@ import { IoMdNotifications } from "react-icons/io";
 import { IoLogOutOutline } from "react-icons/io5";
 
 const Header = () => {
+    const navigate = useNavigate();
+    const handleLogout = () => {
+        localStorage.removeItem("studentAuthToken"); // Remove token
+        navigate("/login"); // Redirect to home or login page
+      };
     return(
         <>
             <header className="d-flex align-items-center">
@@ -36,7 +41,7 @@ const Header = () => {
                         {/* <Button className="roundedCircle me-3">
                                 <IoMdNotifications />
                             </Button> */}
-                            <Button className="roundedCircle me-3">
+                            <Button className="roundedCircle me-3" onClick={handleLogout}>
                                 <IoLogOutOutline />
                             </Button>
 

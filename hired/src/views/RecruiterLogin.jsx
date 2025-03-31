@@ -116,18 +116,6 @@ const RecruiterLogin = () => {
             {isLoading ? 'Logging in...' : 'Login'}
           </button>
         </form>
-        <div className="google-login">
-          <a
-            href={`${process.env.REACT_APP_BACK_END_API_URL}/recruiter/auth/google`}
-            className="common-button"
-            disabled={isLoading}
-          >
-            {isLoading ? 'Loading...' : 'Continue with Google'}
-          </a>
-        </div>
-        <Link to="/recruiter/forgot-password" className="forgot-password">
-          Forgot Password?
-        </Link>
         <div className="signup-section">
           <p>Don't have an account?</p>
           <Link to="/recruiter-signup" className="signup-link">
