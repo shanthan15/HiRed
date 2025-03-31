@@ -65,12 +65,13 @@ export const forgotPassword = async (req, res) => {
       { expiresIn: "15m" }
     );
 
+
     // Sending an email with the reset password link
     let mailOptions = {
       from: config.EMAIL,
       to: email,
-      subject: "OTP for password reset",
-      text: `You can reset the password at ${config.FRONT_END_APP_URI}/reset-password?token=${token}`,
+      subject: "Link for password reset",
+      text: `You can reset the password at ${config.FRONT_END_API_URL}/resetpassword?token=${token}`,
     };
 
     transporter.sendMail(mailOptions, function(error, info) {

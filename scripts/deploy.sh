@@ -28,7 +28,7 @@ scp -i "$ID_RSA" -o StrictHostKeyChecking=no -r hired/* "$SERVER_USER@$SERVER_IP
 scp -i "$ID_RSA" -o StrictHostKeyChecking=no -r hired-server/* "$SERVER_USER@$SERVER_IP:~/app/hired-server/"
 
 # Deploy backend: install dependencies and start using PM2
-ssh -i "$ID_RSA" -o StrictHostKeyChecking=no "$SERVER_USER@$SERVER_IP" "cd ~/app/hired-server && npm install && pm2 start npm --name backend -- start"
+ssh -i "$ID_RSA" -o StrictHostKeyChecking=no "$SERVER_USER@$SERVER_IP" "cd ~/app/hired-server && npm install && pm2 start nodemon --name backend -- start"
 
 # Deploy frontend: install dependencies and start using PM2
 ssh -i "$ID_RSA" -o StrictHostKeyChecking=no "$SERVER_USER@$SERVER_IP" "cd ~/app/hired && npm install && pm2 start npm --name frontend -- start && pm2 save"

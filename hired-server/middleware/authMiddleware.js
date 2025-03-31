@@ -3,8 +3,6 @@ import config from "../utils/config.js";
 
 // Middleware for authentication
 export const verifyToken = (req, res, next) => {
-  console.log("Headers received:", req.headers);
-
   let token = req.headers["authorization"];
 
   if (!token?.startsWith("Bearer ")) {
