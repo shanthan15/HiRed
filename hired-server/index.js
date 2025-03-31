@@ -36,7 +36,7 @@ import fs from 'fs';
 import config from "./utils/config.js";
 
 const app = express();
-const PORT = 3001;
+const PORT = config.PORT;
 const session_secret = config.SECRET_KEY;
 const FRONT_END_APP_URI = config.FRONT_END_API_URL;
 const __filename = fileURLToPath(import.meta.url);
