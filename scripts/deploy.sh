@@ -5,9 +5,6 @@ mkdir -p ~/.ssh
 chmod og= "$ID_RSA"
 echo -e "Host *\n\tStrictHostKeyChecking no\n" > ~/.ssh/config
 
-# Kill process running on port 3001
-PID=$(lsof -ti :3001) && [ -n "$PID" ] && kill -9 $PID
-
 # Verify SSH connection
 ssh -i "$ID_RSA" -o StrictHostKeyChecking=no "$SERVER_USER@$SERVER_IP" "echo 'SSH connection successful'"
 

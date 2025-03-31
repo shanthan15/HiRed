@@ -70,7 +70,7 @@ export const forgotPassword = async (req, res) => {
     let mailOptions = {
       from: config.EMAIL,
       to: email,
-      subject: "OTP for password reset",
+      subject: "Link for password reset",
       text: `You can reset the password at ${config.FRONT_END_API_URL}/resetpassword?token=${token}`,
     };
 
