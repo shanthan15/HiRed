@@ -23,16 +23,26 @@ const ResumeUpload = () => {
     const navigate = useNavigate();
     const location = useLocation();
 
-    // Get job ID from location state or localStorage
-    const jobId = location.state?.jobId || localStorage.getItem("jobIdForApplication");
-
-    useEffect(() => {
-    }, [jobId]);
+    // Get job ID and type from state or localStorage
+    const { state } = location;
+    const [jobId] = useState(() => {
+        const id = state?.jobId || sessionStorage.getItem("jobIdForApplication");
+        sessionStorage.removeItem("jobIdForApplication");
+        return id;
+    });
+    const [isRecruiterJob] = useState(() => {
+        const isRec = state?.isRecruiterJob || 
+            (sessionStorage.getItem("isRecruiterJob") === 'true');
+        sessionStorage.removeItem("isRecruiterJob");
+        return isRec;
+    });
 
     const handleCreateResumeClick = () => {
-        localStorage.setItem("jobIdForApplication", jobId);
+        sessionStorage.setItem("jobIdForApplication", jobId);
+        sessionStorage.setItem("isRecruiterJob", isRecruiterJob);
         navigate('/create-resume');
     };
+
 
     const handleFileUpload = () => {
         fileInputRef.current.click();
@@ -43,9 +53,12 @@ const ResumeUpload = () => {
         if (!file) return;
 
         // Validate file type
-        const validTypes = ['application/pdf', 
-                          'application/msword', 
-                          'application/vnd.openxmlformats-officedocument.wordprocessingml.document'];
+        const validTypes = [
+            'application/pdf',
+            'application/msword',
+            'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
+        ];
+
         if (!validTypes.includes(file.type)) {
             setErrorMessage('Please upload a PDF or Word document (PDF, DOC, DOCX)');
             return;
@@ -60,30 +73,24 @@ const ResumeUpload = () => {
 
         try {
             const token = localStorage.getItem('studentAuthToken');
-            if (!token) {
-                throw new Error('Please login to upload a resume');
-            }
-
             const response = await axios.post(`${BACK_END_URI}/resume/upload`, formData, {
                 headers: {
                     'Content-Type': 'multipart/form-data',
                     'Authorization': `Bearer ${token}`
-                },
-                timeout: 30000 // 30 seconds timeout
+                }
             });
 
             setPreviewData(response.data);
             setResumePath(response.data.resumePath);
         } catch (error) {
-            console.error('Upload error:', error);
             setErrorMessage(error.response?.data?.message || 
-                          error.message || 
                           'Failed to upload resume. Please try again.');
         } finally {
             setIsUploading(false);
         }
     };
 
+    // In ResumeUpload.js - Update handleApplyClick function
     const handleApplyClick = async () => {
         if (!resumePath || !jobId) {
             setErrorMessage("Please complete all requirements before applying");
@@ -92,42 +99,36 @@ const ResumeUpload = () => {
     
         try {
             const token = localStorage.getItem('studentAuthToken');
-            if (!token) {
-                throw new Error("Authentication required");
+            let endpoint, payload;
+    
+            if (isRecruiterJob) {
+                endpoint = `${BACK_END_URI}/api/recruiter-apply/recruiter-jobs/${jobId}/apply`;
+                payload = { resumePath };
+            } else {
+                endpoint = `${BACK_END_URI}/student/jobs/${jobId}/apply`;
+                payload = { resumePath };
             }
     
-            const response = await axios.post(
-                `${BACK_END_URI}/api/recruiter-apply/recruiter-jobs/${jobId}/apply`,
-                { resumePath },
-                { 
-                    headers: { 
-                        Authorization: `Bearer ${token}`,
-                        'Content-Type': 'application/json'
-                    },
-                    timeout: 10000
+            const response = await axios.post(endpoint, payload, {
+                headers: { 
+                    Authorization: `Bearer ${token}`,
+                    'Content-Type': 'application/json'
                 }
-            );
+            });
     
             if (response.status === 200) {
+                // Clear storage immediately after successful application
+                sessionStorage.removeItem("jobIdForApplication");
+                sessionStorage.removeItem("isRecruiterJob");
                 setOpenDialog(true);
-                localStorage.removeItem("jobIdForApplication");
             }
-        } catch (error) {
-            console.error('Application error details:', error);
-            const errorMessage = error.response?.data?.message || 
-                               error.message || 
-                               "Application failed due to unexpected error";
-            
-            // Handle specific error cases
-            if (error.response?.status === 400) {
-                setErrorMessage("Duplicate application detected");
-            } else if (error.response?.status === 404) {
-                setErrorMessage("Job listing not found");
-            } else {
-                setErrorMessage(errorMessage);
-            }
-        }
-    };
+    } catch (error) {
+        const errorMsg = error.response?.data?.message ||
+                       error.message ||
+                       "Application failed. Please try again.";
+        setErrorMessage(errorMsg);
+    }
+};
 
     const handleCloseDialog = () => {
         setOpenDialog(false);
@@ -236,7 +237,6 @@ const ResumeUpload = () => {
                                             <p className="text-center mb-0">
                                                 Uploaded Resume: {fileName}
                                             </p>
-                                            {!jobId && <p className="text-danger">Error: Job ID is missing. Please try again.</p>}
                                             {errorMessage && <p className="text-danger">{errorMessage}</p>}
                                         </div>
                                     )}
@@ -248,7 +248,7 @@ const ResumeUpload = () => {
                 </div>
             </div>
 
-            {/* Preview Dialog */}
+            {/* Resume Preview Dialog */}
             <Dialog
                 open={openPreviewDialog}
                 onClose={handleClosePreview}
@@ -265,7 +265,7 @@ const ResumeUpload = () => {
                     </Button>
                 </DialogTitle>
                 <DialogContent>
-                    {previewData && previewData.extractedInfo && (
+                    {previewData?.extractedInfo && (
                         <div className="resume-preview py-3">
                             <div className="mb-4">
                                 <h4 className="mb-3">Personal Information</h4>
@@ -306,28 +306,19 @@ const ResumeUpload = () => {
                                     <p>{previewData.extractedInfo.skills.join(', ')}</p>
                                 </div>
                             )}
-
-                            <div className="mt-4 text-muted">
-                                <small>Resume ID: {previewData.resumeId}</small>
-                                {resumePath && (
-                                    <small><br />Resume Path: {resumePath}</small>
-                                )}
-                            </div>
                         </div>
                     )}
                 </DialogContent>
             </Dialog>
 
-            {/* Apply Confirmation Dialog */}
+            {/* Application Confirmation Dialog */}
             <Dialog open={openDialog} onClose={handleCloseDialog}>
-                <DialogTitle>Thank You for Applying!</DialogTitle>
+                <DialogTitle>Application Submitted!</DialogTitle>
                 <DialogContent>
-                    <p>
-                        Thank you for applying for the job. If your skills are a match, the recruiter will contact you.
-                    </p>
+                    <p>Your application has been successfully submitted. Recruiters will contact you if your profile matches their requirements.</p>
                 </DialogContent>
                 <DialogActions>
-                    <Button onClick={handleCloseDialog} className='btn btn-dark'>
+                    <Button onClick={handleCloseDialog} className="btn btn-dark">
                         Close
                     </Button>
                 </DialogActions>
