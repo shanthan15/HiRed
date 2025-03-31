@@ -20,6 +20,12 @@ const sectionHeaders = {
   skills: ['skills', 'technical skills', 'core competencies', 'expertise', 'proficiencies', 'languages', 'tools', 'technologies', 'frameworks', 'databases', 'software', 'certifications', 'awards', 'honors', 'publications', 'patents', 'projects']
 };
 
+/**
+ * @function extractPersonalInfo
+ * @description Extracts personal details like name, email, phone, location, and LinkedIn from resume text.
+ * @param {string} content - Full text content of the resume
+ * @returns {Object} Extracted personal information
+ */
 const extractPersonalInfo = (content) => {
   const personalInfo = {
     fullName: '',
@@ -73,6 +79,13 @@ const extractPersonalInfo = (content) => {
   return personalInfo;
 };
 
+
+/**
+ * @function extractEducation
+ * @description Extracts education history from the resume text.
+ * @param {string} content - Full text content of the resume
+ * @returns {Array} Array of education entries
+ */
 const extractEducation = (content) => {
   const education = [];
   const lines = content.split('\n');
@@ -138,6 +151,12 @@ const extractEducation = (content) => {
   return education;
 };
 
+/**
+ * @function extractSkills
+ * @description Extracts common technical and soft skills from resume text.
+ * @param {string} content - Full text content of the resume
+ * @returns {Array<string>} List of skills found
+ */
 const extractSkills = (content) => {
   const skills = new Set();
   const commonSkills = [
@@ -193,6 +212,12 @@ const extractSkills = (content) => {
   return Array.from(skills);
 };
 
+/**
+ * @function extractExperience
+ * @description Extracts work experience sections with company, role, dates, and descriptions.
+ * @param {string} content - Full text content of the resume
+ * @returns {Array} Array of experience entries
+ */
 const extractExperience = (content) => {
   const experience = [];
   const lines = content.split('\n');
@@ -262,6 +287,12 @@ const extractExperience = (content) => {
   return experience;
 };
 
+/**
+ * @function parseResume
+ * @description Parses a PDF resume buffer and extracts structured information.
+ * @param {Buffer} buffer - PDF file buffer
+ * @returns {Object} Parsed resume information
+ */
 export const parseResume = async (buffer) => {
   try {
     const pdfData = await pdfParse(buffer);
@@ -278,6 +309,14 @@ export const parseResume = async (buffer) => {
   }
 };
 
+/**
+ * @function uploadResume
+ * @description Handles file upload, parses resume, saves extracted data to MongoDB.
+ *
+ * @param {Object} req - Express request object (must include file and user)
+ * @param {Object} res - Express response object
+ * @returns {Object} JSON response with resume metadata and extracted info
+ */
 export const uploadResume = async (req, res) => {
   try {
     if (!req.file) {
@@ -325,6 +364,14 @@ export const uploadResume = async (req, res) => {
   }
 };
 
+/**
+ * @function createResume
+ * @description Saves a manually entered resume to the database (non-uploaded version).
+ *
+ * @param {Object} req - Express request object
+ * @param {Object} res - Express response object
+ * @returns {Object} JSON response with success message and resume ID
+ */
 export const createResume = async (req, res) => {
   try {
     const { personalInfo, education, experience, skills } = req.body;

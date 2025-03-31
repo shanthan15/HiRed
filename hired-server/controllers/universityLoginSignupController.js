@@ -3,7 +3,18 @@ import jwt from "jsonwebtoken";
 import bcrypt from "bcrypt";
 import config from "../utils/config.js";
 
-// University Signup
+/**
+ * @function universitySignup
+ * @route POST /api/university/signup
+ * @description Handles the signup logic for a university. Validates email uniqueness, hashes the password, and returns a JWT token.
+ *
+ * @param {Object} req - Express request object
+ * @param {string} req.body.name - University name
+ * @param {string} req.body.email - University email
+ * @param {string} req.body.password - Raw password string
+ * @param {Object} res - Express response object
+ * @returns {Object} JSON response with token and university info or an error
+ */
 export const universitySignup = async (req, res) => {
   try {
     const { name, email, password } = req.body;
@@ -26,7 +37,17 @@ export const universitySignup = async (req, res) => {
   }
 };
 
-// University Login
+/**
+ * @function universityLogin
+ * @route POST /api/university/login
+ * @description Handles the login logic for a university. Validates credentials and returns a JWT token on success.
+ *
+ * @param {Object} req - Express request object
+ * @param {string} req.body.email - University email
+ * @param {string} req.body.password - Raw password string
+ * @param {Object} res - Express response object
+ * @returns {Object} JSON response with token and university info or an error
+ */
 export const universityLogin = async (req, res) => {
   try {
     const { email, password } = req.body;

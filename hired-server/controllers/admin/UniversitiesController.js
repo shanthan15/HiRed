@@ -1,6 +1,14 @@
 import UniversityModel from '../../models/University.js';
 
-// List university logic
+/**
+ * @function ListUniversities
+ * @description Retrieves a list of all universities with selected fields (name, email).
+ * 
+ * @param {Object} req - Express request object
+ * @param {Object} res - Express response object
+ * 
+ * @returns {Object} JSON array of university objects or an error message
+ */
 const ListUniversities = async (req, res) => {
     try{
         const universities = await UniversityModel.find({}, 'name email');
@@ -11,7 +19,20 @@ const ListUniversities = async (req, res) => {
       }
 };
 
-// Update the university logic 
+/**
+ * @function UpdateUniversity
+ * @description Updates university details by ID.
+ * 
+ * @param {Object} req - Express request object
+ * @param {string} req.params.id - ID of the university to be updated
+ * @param {Object} req.body - Updated university data
+ * @param {string} req.body.name - Updated name of the university
+ * @param {string} req.body.email - Updated email of the university
+ * 
+ * @param {Object} res - Express response object
+ * 
+ * @returns {Object} JSON response with the updated university or an error message
+ */
 const UpdateUniversity = async (req, res) => {
     const { id } = req.params;
     const { name, email } = req.body;
@@ -35,7 +56,17 @@ const UpdateUniversity = async (req, res) => {
     }
 }
 
-// Delete university logic 
+/**
+ * @function DeleteUniversity
+ * @description Deletes a university by ID.
+ * 
+ * @param {Object} req - Express request object
+ * @param {string} req.params.id - ID of the university to be deleted
+ * 
+ * @param {Object} res - Express response object
+ * 
+ * @returns {Object} JSON response confirming deletion or an error message
+ */
 const DeleteUniversity = async (req, res) => {
     const { id } = req.params;
 

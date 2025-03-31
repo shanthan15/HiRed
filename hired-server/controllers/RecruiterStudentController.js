@@ -1,10 +1,22 @@
-// controllers/RecruiterStudentController.js
 import StudentService from "../services/RecruiterStudentService.js";
 import RecruiterJobModel from "../models/RecruiterJob.js";
 
+/**
+ * @class RecruiterStudentController
+ * @description Controller to handle operations related to recruiter viewing job applicants.
+ */
 class RecruiterStudentController {
   /**
-   * Get applicants for a specific job
+   * @function getJobApplicants
+   * @description Retrieves a list of students who have applied to a specific job posted by the recruiter.
+   *
+   * @param {Object} req - Express request object
+   * @param {string} req.params.jobId - ID of the job
+   * @param {Object} req.user - Authenticated recruiter object
+   * @param {string} req.user.id - ID of the recruiter
+   * @param {Object} res - Express response object
+   *
+   * @returns {Object} JSON array of applicant student data or error message
    */
   async getJobApplicants(req, res) {
     try {
@@ -41,7 +53,17 @@ class RecruiterStudentController {
   }
 
   /**
-   * Get details for a specific applicant
+   * @function getApplicantDetails
+   * @description Retrieves detailed information about a specific applicant for a specific job.
+   *
+   * @param {Object} req - Express request object
+   * @param {string} req.params.jobId - ID of the job
+   * @param {string} req.params.applicantId - ID of the applicant (student)
+   * @param {Object} req.user - Authenticated recruiter object
+   * @param {string} req.user.id - ID of the recruiter
+   * @param {Object} res - Express response object
+   *
+   * @returns {Object} JSON object with student details or error message
    */
   async getApplicantDetails(req, res) {
     try {

@@ -1,11 +1,26 @@
-// controllers/universityRecruiterJobController.js
 import RecruiterJobService from "../services/recruiterJobService.js";
 
+/**
+ * @class UniversityRecruiterJobController
+ * @description Controller for universities to view and manage recruiter jobs accessible to them.
+ */
 class UniversityRecruiterJobController {
   constructor() {
+    /**
+     * @property {RecruiterJobService} jobService - Service for recruiter job operations
+     */
     this.jobService = new RecruiterJobService();
   }
 
+  /**
+   * @function getRecruiterJobsForUniversity
+   * @route GET /api/university/:universityId/jobs
+   * @description Retrieves all recruiter jobs accessible to the given university.
+   *
+   * @param {Object} req - Express request object (expects `params.universityId`)
+   * @param {Object} res - Express response object
+   * @returns {Object} JSON array of recruiter jobs or error
+   */
   getRecruiterJobsForUniversity = async (req, res) => {
     try {
       const universityId = req.params.universityId;
@@ -21,6 +36,15 @@ class UniversityRecruiterJobController {
     }
   };
 
+  /**
+   * @function getRecruiterJobById
+   * @route GET /api/university/jobs/:id
+   * @description Retrieves details of a specific recruiter job by job ID.
+   *
+   * @param {Object} req - Express request object (expects `params.id`)
+   * @param {Object} res - Express response object
+   * @returns {Object} JSON recruiter job details or error
+   */
   getRecruiterJobById = async (req, res) => {
     try {
       const jobId = req.params.id;
@@ -40,7 +64,15 @@ class UniversityRecruiterJobController {
     }
   };
 
-  // New method to update a recruiter job
+/**
+   * @function updateRecruiterJob
+   * @route PUT /api/university/jobs/:id
+   * @description Updates an existing recruiter job with new data.
+   *
+   * @param {Object} req - Express request object (expects `params.id` and `body`)
+   * @param {Object} res - Express response object
+   * @returns {Object} JSON updated job or error
+   */
   updateRecruiterJob = async (req, res) => {
     try {
       const jobId = req.params.id;
@@ -56,8 +88,16 @@ class UniversityRecruiterJobController {
     }
   };
 
-  // New method to delete a recruiter job
-  deleteRecruiterJob = async (req, res) => {
+/**
+   * @function deleteRecruiterJob
+   * @route DELETE /api/university/jobs/:id
+   * @description Deletes a recruiter job by ID.
+   *
+   * @param {Object} req - Express request object (expects `params.id`)
+   * @param {Object} res - Express response object
+   * @returns {Object} JSON message confirming deletion or error
+   */
+    deleteRecruiterJob = async (req, res) => {
     try {
       const jobId = req.params.id;
       const deletedJob = await this.jobService.deleteJob(jobId);

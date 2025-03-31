@@ -1,12 +1,28 @@
 import RecruiterJobService from "../services/recruiterJobService.js";
 import UniversityService from "../services/universityService.js";
 
+/**
+ * @class StudentJobController
+ * @description Handles job listing and application operations for students.
+ */
 class StudentJobController {
   constructor() {
+    /**
+     * @property {RecruiterJobService} jobService - Service to handle job-related logic
+     * @property {UniversityService} universityService - Service to fetch university data
+     */
     this.jobService = new RecruiterJobService();
     this.universityService = new UniversityService();
   }
 
+  /**
+   * @function getAllUniversities
+   * @description Fetches all universities formatted for dropdown usage.
+   *
+   * @param {Object} req - Express request object
+   * @param {Object} res - Express response object
+   * @returns {Object} JSON array of universities or error message
+   */
   getAllUniversities = async (req, res) => {
     try {
       const universities = await this.universityService.getAllUniversitiesForDropdown();
@@ -17,6 +33,14 @@ class StudentJobController {
     }
   };
 
+  /**
+   * @function getAllJobs
+   * @description Retrieves all active job postings available for students.
+   *
+   * @param {Object} req - Express request object
+   * @param {Object} res - Express response object
+   * @returns {Object} JSON array of active job postings or error message
+   */
   getAllJobs = async (req, res) => {
     try {
       // Get all active jobs
@@ -28,6 +52,15 @@ class StudentJobController {
     }
   };
 
+  /**
+   * @function getJobById
+   * @description Fetches a specific job by ID if it is still active.
+   *
+   * @param {Object} req - Express request object
+   * @param {string} req.params.id - Job ID
+   * @param {Object} res - Express response object
+   * @returns {Object} JSON object with job details or error message
+   */
   getJobById = async (req, res) => {
     try {
       const job = await this.jobService.getJobById(req.params.id);
@@ -48,6 +81,17 @@ class StudentJobController {
     }
   };
   
+  /**
+   * @function applyForJob
+   * @description Allows a student to apply for a job if not already applied and the job is active.
+   *
+   * @param {Object} req - Express request object
+   * @param {string} req.params.id - Job ID
+   * @param {Object} req.user - Authenticated student object
+   * @param {string} req.user.id - Student ID
+   * @param {Object} res - Express response object
+   * @returns {Object} JSON confirmation or error message
+   */
   applyForJob = async (req, res) => {
     try {
       const jobId = req.params.id;

@@ -2,7 +2,15 @@ import bcrypt from 'bcrypt';
 import StudentModel from '../models/Students.js';
 import UniversityModel from '../models/University.js';
 
-// GET /api/student/profile
+/**
+ * @function getStudentProfile
+ * @route GET /api/student/profile
+ * @description Retrieves the authenticated student's profile including their associated university name.
+ *
+ * @param {Object} req - Express request object (expects `req.user.id` from middleware)
+ * @param {Object} res - Express response object
+ * @returns {Object} JSON student profile data or error message
+ */
 export const getStudentProfile = async (req, res) => {
   try {
     const studentId = req.user.id;
@@ -30,7 +38,15 @@ export const getStudentProfile = async (req, res) => {
   }
 };
 
-// PUT /api/student/profile
+/**
+ * @function updateStudentProfile
+ * @route PUT /api/student/profile
+ * @description Updates the student's profile with new information. Handles optional university name resolution and password hashing.
+ *
+ * @param {Object} req - Express request object (expects updated profile data and `req.user.id`)
+ * @param {Object} res - Express response object
+ * @returns {Object} JSON message and updated profile or error message
+ */
 export const updateStudentProfile = async (req, res) => {
   try {
     const studentId = req.user.id;

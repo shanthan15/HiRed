@@ -4,7 +4,20 @@ import jwt from "jsonwebtoken";
 import bcrypt from "bcrypt";
 import config from "../utils/config.js";
 
-// Student Signup
+/**
+ * @function studentSignup
+ * @description Handles student registration by validating input, hashing the password, and generating a JWT token.
+ *
+ * @param {Object} req - Express request object
+ * @param {Object} req.body - Request body containing student signup info
+ * @param {string} req.body.name - Student's full name
+ * @param {string} req.body.email - Student's email address
+ * @param {string} req.body.password - Student's plain text password
+ * @param {string} req.body.universityId - ID of the university the student belongs to
+ * @param {Object} res - Express response object
+ *
+ * @returns {Object} JSON response containing a success message, student data, and JWT token
+ */
 export const studentSignup = async (req, res) => {
   try {
     const { name, email, password, universityId } = req.body;
@@ -30,7 +43,18 @@ export const studentSignup = async (req, res) => {
   }
 };
 
-// Student Login
+/**
+ * @function studentLogin
+ * @description Authenticates a student using email and password, returning a JWT on success.
+ *
+ * @param {Object} req - Express request object
+ * @param {Object} req.body - Request body with login credentials
+ * @param {string} req.body.email - Student's email
+ * @param {string} req.body.password - Student's password
+ * @param {Object} res - Express response object
+ *
+ * @returns {Object} JSON response with JWT token and student info or error message
+ */
 export const studentLogin = async (req, res) => {
   try {
     const { email, password } = req.body;

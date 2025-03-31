@@ -1,5 +1,13 @@
 import StudentModel from '../../models/Students.js';
-
+/**
+ * @function ListStudents
+ * @description Retrieves a list of all students with selected fields (name, email).
+ * 
+ * @param {Object} req - Express request object
+ * @param {Object} res - Express response object
+ * 
+ * @returns {Object} JSON array of student objects or an error message
+ */
 const ListStudents = async (req, res) => {
     try{
         const students = await StudentModel.find({}, 'name email');
@@ -10,6 +18,20 @@ const ListStudents = async (req, res) => {
     }
 }
 
+/**
+ * @function UpdateStudents
+ * @description Updates student details by ID.
+ * 
+ * @param {Object} req - Express request object
+ * @param {string} req.params.id - ID of the student to be updated
+ * @param {Object} req.body - Updated student data
+ * @param {string} req.body.name - Updated name of the student
+ * @param {string} req.body.email - Updated email of the student
+ * 
+ * @param {Object} res - Express response object
+ * 
+ * @returns {Object} JSON response with the updated student or an error message
+ */
 const UpdateStudents = async (req, res) => {
     const { name, email } = req.body;
      // Check if required fields are missing
@@ -32,6 +54,17 @@ const UpdateStudents = async (req, res) => {
   }
 }
 
+/**
+ * @function DeleteStudents
+ * @description Deletes a student by ID.
+ * 
+ * @param {Object} req - Express request object
+ * @param {string} req.params.id - ID of the student to be deleted
+ * 
+ * @param {Object} res - Express response object
+ * 
+ * @returns {Object} JSON response confirming deletion or an error message
+ */
 const DeleteStudents = async (req, res) => {
     try {
     const deletedStudent = await StudentModel.findByIdAndDelete(req.params.id);

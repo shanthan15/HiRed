@@ -5,12 +5,27 @@ import StudentModel from "../models/Students.js";
 import transporter from "../utils/mailer.js";
 import config from "../utils/config.js";
 
+/**
+ * @function validatePassword
+ * @description Validates password strength (minimum 8 characters, includes a number and special character).
+ * @param {string} password - Password string to validate
+ * @returns {boolean} True if valid, false otherwise
+ */
 const validatePassword = (password) => {
   const passwordRegex = /^(?=.*[A-Za-z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/;
   return passwordRegex.test(password);
 };
 
-// Reset password for student
+/**
+ * @function resetPassword
+ * @description Resets the student's password after verifying the JWT token.
+ *
+ * @param {Object} req - Express request object
+ * @param {string} req.body.token - JWT token from email
+ * @param {string} req.body.newPassword - New password to be set
+ * @param {Object} res - Express response object
+ * @returns {Object} JSON response indicating success or failure
+ */
 export const resetPassword = async (req, res) => {
   const token = req.body.token || req.query.token;
   const { newPassword } = req.body;
@@ -47,7 +62,15 @@ export const resetPassword = async (req, res) => {
   }
 };
 
-// Forgot password (send reset email)
+/**
+ * @function forgotPassword
+ * @description Sends a password reset email with a time-limited JWT token.
+ *
+ * @param {Object} req - Express request object
+ * @param {string} req.body.email - Email of the student requesting password reset
+ * @param {Object} res - Express response object
+ * @returns {Object} JSON message confirming email dispatch or error
+ */
 export const forgotPassword = async (req, res) => {
   const { email } = req.body;
 

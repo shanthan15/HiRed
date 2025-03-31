@@ -1,8 +1,23 @@
-// controllers/recruiterApplyJobController.js
 import RecruiterJobModel from "../models/RecruiterJob.js";
 import mongoose from "mongoose";
 const ObjectId = mongoose.Types.ObjectId;
 
+/**
+ * @function applyToRecruiterJob
+ * @description Allows a student to apply to a specific recruiter job posting.
+ *
+ * Validates the job ID, checks for existing application, and adds a new application entry to the job.
+ *
+ * @param {Object} req - Express request object
+ * @param {string} req.params.jobId - ID of the recruiter job to apply to
+ * @param {Object} req.user - Authenticated user object
+ * @param {string} req.user.id - ID of the student applying
+ * @param {Object} req.body - Request body containing resumePath
+ * @param {string} req.body.resumePath - Path to the uploaded resume
+ * @param {Object} res - Express response object
+ *
+ * @returns {Object} JSON response indicating success or failure of the application process
+ */
 export const applyToRecruiterJob = async (req, res) => {
     const { jobId } = req.params;
     const studentId = req.user.id;
@@ -64,6 +79,17 @@ export const applyToRecruiterJob = async (req, res) => {
     }
 };
 
+/**
+ * @function getAppliedRecruiterJobs
+ * @description Retrieves all recruiter job postings that the logged-in student has applied to.
+ *
+ * @param {Object} req - Express request object
+ * @param {Object} req.user - Authenticated user object
+ * @param {string} req.user.id - ID of the student
+ * @param {Object} res - Express response object
+ *
+ * @returns {Object} JSON array of recruiter jobs the student has applied to, or error message
+ */
 export const getAppliedRecruiterJobs = async (req, res) => {
   const studentId = req.user.id; // Student ID from token
   
