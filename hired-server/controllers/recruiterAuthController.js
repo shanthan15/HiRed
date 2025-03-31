@@ -2,8 +2,8 @@
 import RecruiterAuthService from '../services/recruiterAuthService.js';
 
 class RecruiterAuthController {
-  constructor() {
-    this.authService = new RecruiterAuthService();
+  constructor(authService = new RecruiterAuthService()) {
+    this.authService = authService;
   }
 
   signup = async (req, res) => {
