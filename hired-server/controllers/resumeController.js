@@ -120,7 +120,6 @@ export const getLinkedinProfile = async (req, res) => {
       headers: { 'Authorization': `Bearer ${token}` }
     });
     res.status(200).json(response.data);
-    console.log("[resumeController]:", response.data);
   } catch (error) {
     res.status(500).json({ message: error.message });
     console.log("[resumeController]: Error: ", error);
