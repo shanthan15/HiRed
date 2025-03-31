@@ -22,24 +22,32 @@ const Job = ({
     isUniversitySpecific,
     applicants,
     currentStudentId,
-    applied,
 }) => {
     const [open, setOpen] = useState(false);
     const navigate = useNavigate();
 
-    const hasApplied = applicants?.some(
-        (applicant) => applicant.studentId === currentStudentId
-    );
+    // Handle both applicant formats
+    const hasApplied = applicants?.some(applicant => {
+        const applicantId = isRecruiterJob 
+            ? applicant.studentId 
+            : applicant;
+        return applicantId === currentStudentId;
+    });
 
     const handleOpen = () => setOpen(true);
     const handleClose = () => setOpen(false);
 
     const handleSubmit = () => {
-        handleClose();
-        navigate("/resume-upload", {
-            state: { jobId: jobId, isRecruiterJob: isRecruiterJob },
-        });
-    };
+    sessionStorage.setItem("jobIdForApplication", jobId);
+    sessionStorage.setItem("isRecruiterJob", isRecruiterJob);
+    handleClose();
+    navigate("/resume-upload", {
+        state: { 
+            jobId, 
+            isRecruiterJob: isRecruiterJob  // Remove the onSuccess function
+        },
+    });
+};
 
     return (
         <div className="row job-list-row-1" data-aos="fade-right">
