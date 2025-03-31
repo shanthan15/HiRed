@@ -86,4 +86,78 @@ describe('RecruiterJobController', () => {
       });
     });
   });
+
+  describe('applyToRecruiterJob', () => {
+    it('should return 400 for invalid job ID format', async () => {
+      req.params.jobId = 'invalid-id';
+  
+      await applyToRecruiterJob(req, res);
+  
+      expect(res.status).toHaveBeenCalledWith(400);
+      expect(res.json).toHaveBeenCalledWith({ message: 'Invalid Job ID format' });
+    });
+  
+    it('should return 400 if resumePath is missing', async () => {
+      req.body.resumePath = null;
+  
+      await applyToRecruiterJob(req, res);
+  
+      expect(res.status).toHaveBeenCalledWith(400);
+      expect(res.json).toHaveBeenCalledWith({ message: 'Resume path is required' });
+    });
+  
+    it('should return 404 if job not found', async () => {
+      RecruiterJobModel.findById.mockResolvedValueOnce(null);
+  
+      await applyToRecruiterJob(req, res);
+  
+      expect(res.status).toHaveBeenCalledWith(404);
+      expect(res.json).toHaveBeenCalledWith({ message: 'Job not found' });
+    });
+  
+    it('should return 400 if already applied', async () => {
+      const mockJob = {
+        applicants: [
+          { studentId: new mongoose.Types.ObjectId(req.user.id), status: 1 }
+        ],
+        save: jest.fn(),
+        applicantCount: 1
+      };
+  
+      RecruiterJobModel.findById.mockResolvedValueOnce(mockJob);
+  
+      await applyToRecruiterJob(req, res);
+  
+      expect(res.status).toHaveBeenCalledWith(400);
+      expect(res.json).toHaveBeenCalledWith({
+        message: 'You have already applied to this position',
+        existingStatus: 1
+      });
+    });
+  
+    it('should handle internal server errors (apply)', async () => {
+      RecruiterJobModel.findById.mockRejectedValueOnce(new Error('Mock failure'));
+  
+      await applyToRecruiterJob(req, res);
+  
+      expect(res.status).toHaveBeenCalledWith(500);
+      expect(res.json).toHaveBeenCalledWith(
+        expect.objectContaining({ message: 'Application processing failed', error: 'Mock failure' })
+      );
+    });
+  });
+  
+  describe('getAppliedRecruiterJobs', () => {
+    it('should handle internal errors gracefully', async () => {
+      RecruiterJobModel.find.mockRejectedValueOnce(new Error('Fetch error'));
+  
+      await getAppliedRecruiterJobs(req, res);
+  
+      expect(res.status).toHaveBeenCalledWith(500);
+      expect(res.json).toHaveBeenCalledWith({
+        message: 'Failed to fetch applied recruiter jobs',
+        error: 'Fetch error'
+      });
+    });
+  });  
 });

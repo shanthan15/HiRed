@@ -10,13 +10,13 @@ describe('UniversityAccessRequestController', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     controller = new UniversityAccessRequestController();
-    
+
     mockReq = {
       user: { id: 'university123' },
       params: {},
       body: {}
     };
-    
+
     mockRes = {
       status: jest.fn().mockReturnThis(),
       json: jest.fn()
@@ -38,9 +38,9 @@ describe('UniversityAccessRequestController', () => {
 
     it('should handle service errors', async () => {
       AccessRequestService.prototype.findAll.mockRejectedValue(new Error('DB Error'));
-      
+
       await controller.getAllRequests(mockReq, mockRes);
-      
+
       expect(mockRes.status).toHaveBeenCalledWith(500);
       expect(mockRes.json).toHaveBeenCalledWith({
         message: "Error fetching requests",
@@ -69,9 +69,9 @@ describe('UniversityAccessRequestController', () => {
     it('should handle validation errors', async () => {
       mockReq.body = {};
       AccessRequestService.prototype.create.mockRejectedValue(new Error('Validation failed'));
-      
+
       await controller.createRequest(mockReq, mockRes);
-      
+
       expect(mockRes.status).toHaveBeenCalledWith(400);
     });
   });
@@ -82,8 +82,8 @@ describe('UniversityAccessRequestController', () => {
     });
 
     it('should approve valid request', async () => {
-      const mockRequest = { 
-        _id: 'request123', 
+      const mockRequest = {
+        _id: 'request123',
         university: 'university123',
         status: 1
       };
@@ -115,6 +115,9 @@ describe('UniversityAccessRequestController', () => {
       await controller.approveRequest(mockReq, mockRes);
 
       expect(mockRes.status).toHaveBeenCalledWith(404);
+      expect(mockRes.json).toHaveBeenCalledWith({
+        message: 'Request not found'
+      });
     });
   });
 
@@ -124,8 +127,8 @@ describe('UniversityAccessRequestController', () => {
     });
 
     it('should revoke valid request', async () => {
-      const mockRequest = { 
-        _id: 'request123', 
+      const mockRequest = {
+        _id: 'request123',
         university: 'university123',
         status: 0
       };
@@ -146,6 +149,20 @@ describe('UniversityAccessRequestController', () => {
       await controller.revokeRequest(mockReq, mockRes);
 
       expect(mockRes.status).toHaveBeenCalledWith(403);
+      expect(mockRes.json).toHaveBeenCalledWith({
+        message: "Unauthorized: This request doesn't belong to your university"
+      });
+    });
+
+    it('should return 404 if request does not exist', async () => {
+      AccessRequestService.prototype.findById.mockResolvedValue(null);
+
+      await controller.revokeRequest(mockReq, mockRes);
+
+      expect(mockRes.status).toHaveBeenCalledWith(404);
+      expect(mockRes.json).toHaveBeenCalledWith({
+        message: 'Request not found'
+      });
     });
   });
 
@@ -173,15 +190,34 @@ describe('UniversityAccessRequestController', () => {
       await controller.deleteRequest(mockReq, mockRes);
 
       expect(mockRes.status).toHaveBeenCalledWith(403);
+      expect(mockRes.json).toHaveBeenCalledWith({
+        message: "Unauthorized: This request doesn't belong to your university"
+      });
+    });
+
+    it('should return 404 if request does not exist', async () => {
+      AccessRequestService.prototype.findById.mockResolvedValue(null);
+
+      await controller.deleteRequest(mockReq, mockRes);
+
+      expect(mockRes.status).toHaveBeenCalledWith(404);
+      expect(mockRes.json).toHaveBeenCalledWith({
+        message: 'Request not found'
+      });
     });
 
     it('should handle delete errors', async () => {
-      AccessRequestService.prototype.findById.mockResolvedValue({ university: 'university123' });
+      const mockRequest = { university: 'university123' };
+      AccessRequestService.prototype.findById.mockResolvedValue(mockRequest);
       AccessRequestService.prototype.delete.mockRejectedValue(new Error('Delete failed'));
 
       await controller.deleteRequest(mockReq, mockRes);
 
       expect(mockRes.status).toHaveBeenCalledWith(500);
+      expect(mockRes.json).toHaveBeenCalledWith({
+        message: 'Error deleting request',
+        error: 'Delete failed'
+      });
     });
   });
 });
