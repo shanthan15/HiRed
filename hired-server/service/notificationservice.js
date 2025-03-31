@@ -1,6 +1,16 @@
 import NotificationModel from "../models/Notification.js";
 import StudentModel from "../models/Students.js";
 
+/**
+ * Creates job notifications for all students in a university when a new job is posted.
+ *
+ * @param {string} jobId - The ID of the newly created job.
+ * @param {string} universityId - The ID of the university posting the job.
+ * @param {string} universityName - Name of the university (used in the notification message).
+ * @param {object} jobDetails - Object containing job information like title.
+ * @returns {Promise<void>}
+ */
+
 // Function to create notifications for a new job
 export async function createJobNotifications(
   jobId,
@@ -33,6 +43,16 @@ export async function createJobNotifications(
 }
 
 // Function to get notifications for a user (with pagination)
+
+/**
+ * Retrieves paginated notifications for a specific user.
+ *
+ * @param {string} userId - The user ID to fetch notifications for.
+ * @param {number} [page=1] - The page number (default is 1).
+ * @param {number} [limit=10] - Number of notifications per page (default is 10).
+ * @returns {Promise<object>} - Object containing paginated notifications and metadata.
+ */
+
 export async function getNotificationsForUser(userId, page = 1, limit = 10) {
   try {
     const skip = (page - 1) * limit;
@@ -64,6 +84,15 @@ export async function getNotificationsForUser(userId, page = 1, limit = 10) {
 }
 
 // Function to mark a notification as read
+
+/**
+ * Marks a specific notification as read for a user.
+ *
+ * @param {string} notificationId - ID of the notification to mark as read.
+ * @param {string} userId - ID of the user attempting to mark it.
+ * @returns {Promise<object|null>} - Success message or null if not found.
+ */
+
 export async function markNotificationAsRead(notificationId, userId) {
   try {
     const notification = await NotificationModel.findOne({
