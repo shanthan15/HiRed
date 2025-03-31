@@ -5,7 +5,7 @@ import Button from '@mui/material/Button';
 import { MdMenuOpen } from "react-icons/md";
 import { MdOutlineMenu } from "react-icons/md";
 import SearchBox from "./SearchBox";
-import { IoMdNotifications } from "react-icons/io";
+
 import { IoLogOutOutline } from "react-icons/io5";
 
 const Header = () => {
@@ -38,9 +38,7 @@ const Header = () => {
                         </div>
 
                         <div className="col-sm-7 d-flex align-items-center justify-content-end part3 pl-4 ">
-                        {/* <Button className="roundedCircle me-3">
-                                <IoMdNotifications />
-                            </Button> */}
+                        
                             <Button className="roundedCircle me-3" onClick={handleLogout}>
                                 <IoLogOutOutline />
                             </Button>

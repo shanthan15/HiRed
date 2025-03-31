@@ -37,7 +37,6 @@ export const applyToRecruiterJob = async (req, res) => {
         // Find job with validation
         const job = await RecruiterJobModel.findById(jobId);
         if (!job) {
-            console.log(`Job not found: ${jobId}`);
             return res.status(404).json({ message: "Job not found" });
         }
 

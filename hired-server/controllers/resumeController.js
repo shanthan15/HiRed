@@ -19,7 +19,6 @@ const openai = new OpenAI({
  * @param {string} name - The name of the user (currently unused, but reserved for future use)
  */
 const generatePDF = async (name) => {
-  console.log("Generating PDF...");
 
   const input = fs.createReadStream(`assets/tresume.tex`);
   const pdf = latex(input);
@@ -146,7 +145,6 @@ export const getLinkedinProfile = async (req, res) => {
     res.status(200).json(response.data);
   } catch (error) {
     res.status(500).json({ message: error.message });
-    console.log("[resumeController]: Error: ", error);
   }
 };
 export const getResumeATS = async (req, res) => {
@@ -221,16 +219,16 @@ export const generateResume = async (req, res) => {
   
           res.sendFile(pdf, (err) => {
               if (err) {
-                  console.log(tag, "Error sending file:", err);
+                
                   res.status(500).json({ message: "Error sending file" });
               } else {
-                  console.log(tag, "Resume sent successfully!");
+                  
                   deleteFiles(req.body.user);
               }
           });
           } catch (error) {
               res.status(500).json({ message: error.message });
-              console.log(tag,"Error: ",error);
+            
           }
       }
 
@@ -267,7 +265,7 @@ export const resumeScore = async (req, res) => {
 
     res.status(200).json({ score: numericScore, report: report.replace("Report: ", "").trim() });
   } catch (error) {
-    console.log("[resumeController]: Error: ", error);
+    
     res.status(500).json({ message: error.message });
   }
 };

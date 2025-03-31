@@ -33,7 +33,7 @@ const Login = async (req, res) => {
         
         // Compare passwords (Note: Passwords should be hashed in production)        
         if (admin.password !== password) {
-            console.log("Incorrect password!");
+         
             return res.status(401).json({ message: 'Invalid username or password' });
         }
 

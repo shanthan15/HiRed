@@ -57,7 +57,7 @@ export const resetPassword = async (req, res) => {
  */
 export const forgotPassword = async (req, res) => {
   const { email } = req.body;
-  console.log(email);
+
 
   try {
     const user = await UniversityModel.findOne({ email });

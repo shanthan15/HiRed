@@ -90,7 +90,6 @@ const StudentLogin = () => {
     );
     if (authResult.success) {
       if (authResult.data.token) {
-        console.log(authResult.data.token);
         localStorage.setItem("studentAuthToken", authResult.data.token);
         setAlertType("success");
         setAlertMessage("Login Successful");

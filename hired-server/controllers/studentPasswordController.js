@@ -99,7 +99,7 @@ export const forgotPassword = async (req, res) => {
 
     transporter.sendMail(mailOptions, function(error, info) {
       if (error) {
-        console.log(error);
+       
       } else {
         res.status(200).json({
           message: "A recovery email has been sent to your email.",
@@ -107,7 +107,7 @@ export const forgotPassword = async (req, res) => {
       }
     });
   } catch (error) {
-    console.log("Error in password:", error);
+   
     res.status(500).json({
       message: "Internal Server Error",
     });

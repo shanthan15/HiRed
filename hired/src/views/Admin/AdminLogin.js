@@ -23,7 +23,6 @@ const AdminLogin = () => {
         navigate('/admin');
       }
     } catch (error){
-      console.log('Login failed:', error);
       alert(error.response?.data?.message || 'An error occurred. Please try again.')
     }
     // Implement actual login logic here

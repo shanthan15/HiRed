@@ -18,7 +18,6 @@ export default function ResumeScanner() {
     analyzeResume(uploadedFile);
     const resume = await pdfToText(uploadedFile);
     const data = {resume: resume};
-    console.log(data);
     axios.post(`${BACK_END_URI}/resumes/`, data)
     .then((response) => {
       setScore(response.data.score);
