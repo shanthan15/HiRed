@@ -170,4 +170,43 @@ describe("JobService", () => {
       expect(result).toEqual(jobs);
     });
   });
+
+    // createJobWithNotifications - universityName not provided
+    describe("createJobWithNotifications (no university)", () => {
+      it("should create job when universityName is not provided", async () => {
+        const savedJob = { _id: new mongoose.Types.ObjectId(), title: "Remote Role" };
+        JobModel.prototype.save = jest.fn().mockResolvedValue(savedJob);
+        createJobNotifications.mockResolvedValue(true);
+  
+        const result = await JobService.createJobWithNotifications(null, { title: "Remote Role" });
+        expect(result.job).toEqual(savedJob);
+        expect(createJobNotifications).toHaveBeenCalledWith(savedJob._id, null, null, { title: "Remote Role" });
+      });
+    });
+  
+    // getJobsForStudentUniversity
+    describe("getJobsForStudentUniversity", () => {
+      it("should throw if student is not found", async () => {
+        StudentModel.findById.mockReturnValue({ populate: jest.fn().mockResolvedValue(null) });
+        await expect(JobService.getJobsForStudentUniversity(mockStudentId)).rejects.toThrow("Student not found");
+      });
+  
+      it("should throw if student has no university", async () => {
+        const mockStudent = { _id: mockStudentId, university: null };
+        StudentModel.findById.mockReturnValue({ populate: jest.fn().mockResolvedValue(mockStudent) });
+        await expect(JobService.getJobsForStudentUniversity(mockStudentId)).rejects.toThrow("Student is not associated with any university");
+      });
+  
+      it("should return jobs for student's university", async () => {
+        const uniId = new mongoose.Types.ObjectId();
+        const mockStudent = { _id: mockStudentId, university: { _id: uniId } };
+        const mockJobs = [{ title: "Uni Specific Job" }];
+  
+        StudentModel.findById.mockReturnValue({ populate: jest.fn().mockResolvedValue(mockStudent) });
+        JobModel.find.mockResolvedValue(mockJobs);
+  
+        const result = await JobService.getJobsForStudentUniversity(mockStudentId);
+        expect(result).toEqual(mockJobs);
+      });
+    });  
 });
