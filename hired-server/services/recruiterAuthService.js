@@ -42,8 +42,8 @@ class RecruiterAuthService {
 
   async createRecruiter(recruiterData) {
     // Hash the password before saving to ensure authentication works correctly
-    const salt = await this.bcrypt.genSalt(10);
-    recruiterData.password = await this.bcrypt.hash(recruiterData.password, salt);
+    // const salt = await this.bcrypt.genSalt(10);
+    // recruiterData.password = await this.bcrypt.hash(recruiterData.password, salt);
     const recruiter = new this.Recruiter(recruiterData);
     await recruiter.save();
     const token = this.generateToken(recruiter);
