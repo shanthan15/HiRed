@@ -247,7 +247,7 @@ const CreateResume = () => {
       }
     }
   };
-  
+
   const handleDownload = async () => {
     try{  
       // Trigger the download after previewing
