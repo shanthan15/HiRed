@@ -53,7 +53,17 @@ export default {
       'controllers/gauthController.js',
       'controllers/recruiterApplyJobController.js',
       'controllers/recruiterAuthController.js',
-      'controllers/recruiterJobController.js'
+      'controllers/recruiterJobController.js',
+      'controllers/recruiterStudentController.js',
+      'controllers/universityAccessRequestController.js',
+      'controllers/universityRecruiterController.js',
+      'controllers/universityPasswordController.js',
+      'controllers/universityLoginSignupController.js',
+      'controllers/studentProfileController.js',
+      'controllers/studentPasswordController.js',
+      'controllers/studentJobController.js',
+      'controllers/NotificationController.js',
+      'controllers/resumeUploadController.js'
     ],
  
     coverageReporters: ['html', 'text', 'text-summary', 'cobertura'],
