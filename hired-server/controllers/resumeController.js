@@ -8,7 +8,7 @@ import axios from 'axios';
 dotenv.config();
 
 const tag = "[resumeController]:";
-dotenv.config();
+
 const openai = new OpenAI({
     apiKey: process.env.OPENAI_API_KEY ||"",
 });
@@ -38,9 +38,11 @@ export const deleteFiles = (name) => {
   fs.rmSync(`assets/tresume.pdf`, { force: true });
 };
 
-const updateResumeTex = (body) => {
+export const updateResumeTex = (body) => {
+    // const userFilePath = `assets/${body.user.replace(/\s+/g, '_').toLowerCase()}_resume.tex`;
     const userFilePath = `assets/tresume.tex`;
     fs.copyFileSync('assets/resume.tex', userFilePath);
+    // const filePath = `assets/${body.user}_resume.tex`;
     const filePath = `assets/tresume.tex`;
     let content = fs.readFileSync(filePath, 'utf8');
 
@@ -57,13 +59,14 @@ const updateResumeTex = (body) => {
     const educationArray = Array.isArray(body.Education) ? body.Education : [body.Education]; // Convert to array if not already an array
     
     educationArray.forEach(edu => {
-        educationSection += `    {${edu.Institution}}{${edu.Location}}\n{}{${edu.Duration}}\n`;
+        educationSection += `    \{${edu.Institution}}{${edu.Location}}\n{}{${edu.Duration}}\n`;
     });
 
     educationSection += '  \\resumeSubHeadingListEnd';
     content = content.replace(/\\section\{Education\}\s+\\resumeSubHeadingListStart\s+\\resumeSubheading\s+\{[^}]+\}\{[^}]+\}\s+\{\}\{[^}]+\}\s+\\resumeSubHeadingListEnd/, educationSection);
 
    // Update experience section
+
 let experienceSection = '\\section{Experience}\n  \\resumeSubHeadingListStart\n';
 const experienceArray = Array.isArray(body.Experience) ? body.Experience : [body.Experience];
 experienceArray.forEach(exp => {
@@ -107,6 +110,7 @@ content = content.replace(/\\section\{Projects\}/, projectsSection);
 
     // Update skills section    
     let skillsContent = Array.isArray(body.Skills) ? body.Skills.join(', ') : body.Skills;
+    let skillsSection = `\\section{Skills}\n  \\resumeSubHeadingListStart\n    {${skillsContent}}\n  \\resumeSubHeadingListEnd`;
     content = content.replace(/\{ Probability Theory, Web Design, Microsoft Excel, Microsoft Office\} \\\\/, `{${skillsContent}} \\\\`);
     fs.writeFileSync(filePath, content, 'utf8');
 }
@@ -125,7 +129,6 @@ export const getLinkedinProfile = async (req, res) => {
     console.log("[resumeController]: Error: ", error);
   }
 };
-
 export const getResumeATS = async (req, res) => {
   try {
     res.status(200).json({ message: "ATS endpoint works" }); // Placeholder
