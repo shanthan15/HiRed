@@ -1,4 +1,9 @@
-# Hired 🎓💼
+<p align='center' style='margin-top:20px'>
+ 
+  <img src='hired/src/assets/logo.png' alt='code coverage' height='80' >
+
+</p>
+ Hired 🎓💼
 
 ## Table of Contents
 
@@ -121,7 +126,7 @@ To install all dependencies for both frontend and backend in this MERN stack pro
 Navigate to the backend(hired-server) folder and install dependencies:
 
 ```bash
-cd hired-backend
+cd hired-server
 npm install
 ```
 
@@ -130,7 +135,7 @@ npm install
 Navigate to the frontend folder(hired) and install dependencies:
 
 ```bash
-cd hired-frontend
+cd hired
 npm install
 ```
 
