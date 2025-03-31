@@ -62,6 +62,7 @@ describe('NotificationController', () => {
       await NotificationController.getUserNotifications(req, res);
 
       expect(getNotificationsForUser).toHaveBeenCalledWith('user123', 1, 10);
+      expect(res.json).toHaveBeenCalledWith(mockData);
     });
 
     it('should handle service errors', async () => {
@@ -75,8 +76,7 @@ describe('NotificationController', () => {
 
       expect(res.status).toHaveBeenCalledWith(500);
       expect(res.json).toHaveBeenCalledWith({
-        message: 'Failed to fetch notifications',
-        error: 'Database error'
+        message: 'Database error'
       });
     });
   });
@@ -130,8 +130,7 @@ describe('NotificationController', () => {
 
       expect(res.status).toHaveBeenCalledWith(500);
       expect(res.json).toHaveBeenCalledWith({
-        message: 'Failed to mark notification as read',
-        error: 'Update failed'
+        message: 'Update failed'
       });
     });
   });
