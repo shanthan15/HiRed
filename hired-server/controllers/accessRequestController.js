@@ -1,8 +1,8 @@
 import AccessRequestService from '../services/accessRequestService.js';
 
 class AccessRequestController {
-  constructor() {
-    this.service = new AccessRequestService();
+  constructor(service = new AccessRequestService()) {
+    this.service = service;
   }
 
   getAllRequests = async (req, res) => {
@@ -31,12 +31,16 @@ class AccessRequestController {
     }
   };
 
-  approveRequest = async (req, res) => {
+  _handleRequestStatus = (status) => async (req, res) => {
     try {
       const requestId = req.params.id;
       const recruiterId = req.user.id;
       
-      const result = await this.service.updateAccessRequestStatus(requestId, recruiterId, 1);
+      const result = await this.service.updateAccessRequestStatus(
+        requestId, 
+        recruiterId, 
+        status
+      );
       
       if (result.error) {
         return res.status(404).json({ message: result.error });
@@ -48,22 +52,8 @@ class AccessRequestController {
     }
   };
 
-  revokeRequest = async (req, res) => {
-    try {
-      const requestId = req.params.id;
-      const recruiterId = req.user.id;
-      
-      const result = await this.service.updateAccessRequestStatus(requestId, recruiterId, 0);
-      
-      if (result.error) {
-        return res.status(404).json({ message: result.error });
-      }
-      
-      res.json(result.data);
-    } catch (error) {
-      res.status(500).json({ message: error.message });
-    }
-  };
+  approveRequest = this._handleRequestStatus(1);
+  revokeRequest = this._handleRequestStatus(0);
 
   deleteRequest = async (req, res) => {
     try {
