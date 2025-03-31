@@ -13,6 +13,11 @@ const openai = new OpenAI({
     apiKey: process.env.OPENAI_API_KEY ||"",
 });
 
+/**
+ * @function generatePDF
+ * @description Generates a PDF from a LaTeX `.tex` file and saves it in two locations.
+ * @param {string} name - The name of the user (currently unused, but reserved for future use)
+ */
 const generatePDF = async (name) => {
 
   const input = fs.createReadStream(`assets/tresume.tex`);
@@ -32,11 +37,21 @@ const generatePDF = async (name) => {
   });
 }
 
+/**
+ * @function deleteFiles
+ * @description Deletes the temporary `.tex` and `.pdf` files after resume generation.
+ * @param {string} name - User identifier (currently unused)
+ */
 export const deleteFiles = (name) => {
   fs.rmSync(`assets/tresume.tex`, { force: true });
   fs.rmSync(`assets/tresume.pdf`, { force: true });
 };
 
+/**
+ * @function updateResumeTex
+ * @description Updates a LaTeX template with the formatted content received from the OpenAI response.
+ * @param {Object} body - JSON resume structure returned by OpenAI
+ */
 export const updateResumeTex = (body) => {
     // const userFilePath = `assets/${body.user.replace(/\s+/g, '_').toLowerCase()}_resume.tex`;
     const userFilePath = `assets/tresume.tex`;
@@ -114,6 +129,11 @@ content = content.replace(/\\section\{Projects\}/, projectsSection);
     fs.writeFileSync(filePath, content, 'utf8');
 }
 
+/**
+ * @function getLinkedinProfile
+ * @route POST /api/resume/linkedin-profile
+ * @description Fetches public data from a LinkedIn profile using Proxycurl API.
+ */
 export const getLinkedinProfile = async (req, res) => {
   const token = process.env.REACT_APP_PROXYCURL_TOKEN;
   const URL = process.env.REACT_APP_PROXYCURL_URL;
@@ -135,6 +155,11 @@ export const getResumeATS = async (req, res) => {
   }
 };
 
+/**
+ * @function generateResume
+ * @route POST /api/resume/generate
+ * @description Generates a LaTeX-based PDF resume using OpenAI optimization, based on the user’s raw resume data.
+ */
 export const generateResume = async (req, res) => {
   const requiredFields = ['user', 'name', 'email', 'phone', 'linkedin', 'location', 'summary', 'education', 'experience', 'projects', 'skills'];
   for (let field of requiredFields) {
@@ -207,6 +232,13 @@ export const generateResume = async (req, res) => {
           }
       }
 
+/**
+ * @function resumeScore
+ * @route POST /api/resume/score
+ * @description Calculates an ATS score for a given resume and provides a short report.
+ * @param {Object} req - Contains resume text in `req.body.resume`
+ * @param {Object} res - Responds with score and improvement report
+ */
 export const resumeScore = async (req, res) => {
   const ai = openai;
   try {

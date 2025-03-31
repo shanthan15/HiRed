@@ -1,6 +1,19 @@
 import UniversityService from '../service/UniversityService.js';
 
+/**
+ * @class UniversityController
+ * @description Controller to handle operations related to universities
+ */
 class UniversityController {
+  /**
+   * @function getAllUniversities
+   * @route GET /api/universities
+   * @description Fetches all universities from the system.
+   *
+   * @param {Object} req - Express request object
+   * @param {Object} res - Express response object
+   * @returns {Object} JSON array of universities or an error message
+   */
   static async getAllUniversities(req, res) {
     try {
       const universities = await UniversityService.getAllUniversities();

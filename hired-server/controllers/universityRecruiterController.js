@@ -1,13 +1,26 @@
-// controllers/universityRecruiterController.js
 import RecruiterAuthService from '../services/recruiterAuthService.js';
-
+/**
+ * @class UniversityRecruiterController
+ * @description Controller to allow universities to access basic recruiter information.
+ */
 class UniversityRecruiterController {
-  constructor(recruiterService= new RecruiterAuthService()) {
-    this.recruiterService = recruiterService;
+  constructor() {
+    /**
+     * @property {RecruiterAuthService} recruiterService - Service to fetch recruiter data
+     */
+    this.recruiterService = new RecruiterAuthService();
   }
 
-  // Get recruiter information by ID (safe version for university access)
-  getRecruiterInfo = async (req, res) => {
+/**
+   * @function getRecruiterInfo
+   * @route GET /api/university/recruiters/:id
+   * @description Retrieves safe (non-sensitive) recruiter information by ID.
+   *
+   * @param {Object} req - Express request object (expects `req.params.id`)
+   * @param {Object} res - Express response object
+   * @returns {Object} JSON with recruiter info or error message
+   */
+    getRecruiterInfo = async (req, res) => {
     try {
       // Get the recruiter ID from params
       const recruiterId = req.params.id;
@@ -44,8 +57,16 @@ class UniversityRecruiterController {
     }
   };
 
-  // Get all recruiters (limited information for university)
-  getAllRecruiters = async (req, res) => {
+/**
+   * @function getAllRecruiters
+   * @route GET /api/university/recruiters
+   * @description Fetches a paginated list of all recruiters (safe version for university access).
+   *
+   * @param {Object} req - Express request object (supports `query.page`, `query.limit`)
+   * @param {Object} res - Express response object
+   * @returns {Object} JSON array of recruiters with pagination metadata
+   */
+    getAllRecruiters = async (req, res) => {
     try {
       const page = parseInt(req.query.page) || 1;
       const limit = parseInt(req.query.limit) || 10;

@@ -5,7 +5,17 @@ import UniversityModel from "../models/University.js";
 import transporter from "../utils/mailer.js";
 import config from "../utils/config.js";
 
-// Reset password for university
+/**
+ * @function resetPassword
+ * @route POST /api/university/resetpassword
+ * @description Resets a university account's password using a valid JWT token and new password.
+ *
+ * @param {Object} req - Express request object
+ * @param {string} req.body.token - JWT token from reset link (in body or query param)
+ * @param {string} req.body.newPassword - New password string
+ * @param {Object} res - Express response object
+ * @returns {Object} JSON message indicating success or failure
+ */
 export const resetPassword = async (req, res) => {
   const token = req.body.token || req.query.token;
   const { newPassword } = req.body;
@@ -35,7 +45,16 @@ export const resetPassword = async (req, res) => {
   }
 };
 
-// Forgot password (send reset email)
+/**
+ * @function forgotPassword
+ * @route POST /api/university/forgotpassword
+ * @description Sends a password reset link to the university's registered email address.
+ *
+ * @param {Object} req - Express request object
+ * @param {string} req.body.email - University email address
+ * @param {Object} res - Express response object
+ * @returns {Object} JSON message confirming email was sent or error message
+ */
 export const forgotPassword = async (req, res) => {
   const { email } = req.body;
 
