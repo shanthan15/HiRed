@@ -19,5 +19,5 @@ const config = {
     SECRET_KEY: process.env.SECRET_KEY,
     SERVICE: process.env.SERVICE
 };
-  
+
 export default config;
