@@ -2,8 +2,8 @@
 import AccessRequestService from "../services/accessRequestService.js";
 
 class UniversityAccessRequestController {
-  constructor() {
-    this.accessRequestService = new AccessRequestService();
+  constructor(accessRequestService = new AccessRequestService()) {
+    this.accessRequestService = accessRequestService;
   }
 
   getAllRequests = async (req, res) => {
@@ -46,7 +46,7 @@ class UniversityAccessRequestController {
       res.status(400).json({ message: "Error creating request", error: err.message });
     }
   };
-
+  
   approveRequest = async (req, res) => {
     try {
       const universityId = req.user.id;
