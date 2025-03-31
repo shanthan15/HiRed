@@ -38,7 +38,7 @@ import config from "./utils/config.js";
 const app = express();
 const PORT = 3001;
 const session_secret = config.SECRET_KEY;
-const FRONT_END_APP_URI = config.REACT_APP_FRONT_END_API_URL;
+const FRONT_END_APP_URI = config.FRONT_END_API_URL;
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
