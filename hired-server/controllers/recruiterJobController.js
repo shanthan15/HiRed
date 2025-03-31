@@ -3,9 +3,12 @@ import RecruiterJobService from "../services/recruiterJobService.js";
 import UniversityService from "../services/universityService.js";
 
 class RecruiterJobController {
-  constructor() {
-    this.jobService = new RecruiterJobService();
-    this.universityService = new UniversityService();
+  constructor(
+    jobService = new RecruiterJobService(),
+    universityService = new UniversityService()
+  ) {
+    this.jobService = jobService;
+    this.universityService = universityService;
   }
 
   getAllUniversities = async (req, res) => {

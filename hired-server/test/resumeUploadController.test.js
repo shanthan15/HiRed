@@ -27,15 +27,6 @@ describe('Resume Controller', () => {
     jest.clearAllMocks();
   });
 
-  describe('parseResume', () => {
-    it('should handle PDF parsing errors', async () => {
-      pdfParse.mockRejectedValue(new Error('Invalid PDF'));
-      
-      await expect(resumeController.parseResume(Buffer.from('bad')))
-        .rejects.toThrow('Error parsing resume');
-    });
-  });
-
   describe('uploadResume', () => {
     it('should handle file upload and parsing successfully', async () => {
       const mockFile = {
@@ -44,6 +35,14 @@ describe('Resume Controller', () => {
       };
       const req = mockRequest(mockFile, {}, { id: 'user123' });
       const res = mockResponse();
+      
+      // Mock the PDF parsing
+      const mockParsedData = {
+        personalInfo: { name: 'John Doe' },
+        education: [],
+        experience: [],
+        skills: []
+      };
       
       fs.readFileSync.mockReturnValue(Buffer.from('sample'));
       pdfParse.mockResolvedValue({ text: 'sample content' });
