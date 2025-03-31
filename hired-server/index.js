@@ -55,7 +55,7 @@ app.use(session({ secret: session_secret, resave: false, saveUninitialized: true
 app.use(passport.initialize());
 app.use(passport.session());
 app.use(express.static(path.join(__dirname, "../hired/build")));
-
+app.use(cors());
 
 // Connect to Database
 connectDB();
