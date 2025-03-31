@@ -1,28 +1,18 @@
 import AccessRequestService from '../services/accessRequestService.js';
-
+ 
 /**
- * @class AccessRequestController
- * @description Handles HTTP requests related to recruiter-university access requests.
+ * Controller for managing recruiter access requests to universities.
  */
 class AccessRequestController {
-  constructor() {
-    /**
-     * @property {AccessRequestService} service - Service instance to handle business logic
-     */
-    this.service = new AccessRequestService();
+  constructor(service = new AccessRequestService()) {
+    this.service = service;
   }
-
+ 
   /**
-   * @function getAllRequests
-   * @description Retrieves all access requests submitted by the logged-in recruiter.
-   *
-   * @param {Object} req - Express request object
-   * @param {Object} req.user - Authenticated user data (recruiter)
-   * @param {Object} res - Express response object
-   * 
-   * @returns {Object} JSON list of access requests or error message
+   * GET all access requests made by the logged-in recruiter.
+   * @route GET /api/access-requests
+   * @returns {Object[]} List of access requests
    */
-
   getAllRequests = async (req, res) => {
     try {
       const requests = await this.service.getRequestsByRecruiterId(req.user.id);
@@ -31,17 +21,12 @@ class AccessRequestController {
       res.status(500).json({ message: error.message });
     }
   };
-
+ 
   /**
-   * @function createRequest
-   * @description Submits a new access request to a university by the recruiter.
-   *
-   * @param {Object} req - Express request object
-   * @param {string} req.body.universityId - ID of the university being requested
-   * @param {Object} req.user - Authenticated user data (recruiter)
-   * @param {Object} res - Express response object
-   * 
-   * @returns {Object} JSON confirmation of request creation or error message
+   * POST a new access request to a university.
+   * @route POST /api/access-requests
+   * @param {string} universityId - ID of the university to request access to
+   * @returns {Object} Created access request
    */
   createRequest = async (req, res) => {
     try {
@@ -59,26 +44,20 @@ class AccessRequestController {
       res.status(400).json({ message: error.message });
     }
   };
-
+ 
   /**
-   * @function approveRequest
-   * @description Approves a specific access request.
-   *
-   * @param {Object} req - Express request object
-   * @param {string} req.params.id - ID of the access request to approve
-   * @param {Object} req.user - Authenticated user data (recruiter)
-   * @param {Object} res - Express response object
-   * 
-   * @returns {Object} JSON confirmation of approval or error message
+   * Internal method to handle status update (approve/revoke).
+   * @param {number} status - 1 for approved, 0 for revoked
+   * @returns {Function} Express route handler
    */
-  approveRequest = async (req, res) => {
+  _handleRequestStatus = (status) => async (req, res) => {
     try {
       const requestId = req.params.id;
       const recruiterId = req.user.id;
       
       const result = await this.service.updateAccessRequestStatus(
-        requestId, 
-        recruiterId, 
+        requestId,
+        recruiterId,
         status
       );
       
@@ -91,47 +70,23 @@ class AccessRequestController {
       res.status(500).json({ message: error.message });
     }
   };
-
+ 
   /**
-   * @function revokeRequest
-   * @description Revokes (disapproves) a specific access request.
-   *
-   * @param {Object} req - Express request object
-   * @param {string} req.params.id - ID of the access request to revoke
-   * @param {Object} req.user - Authenticated user data (recruiter)
-   * @param {Object} res - Express response object
-   * 
-   * @returns {Object} JSON confirmation of revocation or error message
+   * Approve a request (status = 1).
+   * @route PUT /api/access-requests/:id/approve
    */
-  revokeRequest = async (req, res) => {
-    try {
-      const requestId = req.params.id;
-      const recruiterId = req.user.id;
-      
-      const result = await this.service.updateAccessRequestStatus(requestId, recruiterId, 0);
-      
-      if (result.error) {
-        return res.status(404).json({ message: result.error });
-      }
-      
-      res.json(result.data);
-    } catch (error) {
-      res.status(500).json({ message: error.message });
-    }
-  };
   approveRequest = this._handleRequestStatus(1);
-  revokeRequest = this._handleRequestStatus(0);
 
   /**
-   * @function deleteRequest
-   * @description Deletes (rejects) an access request made to a university.
-   *
-   * @param {Object} req - Express request object
-   * @param {string} req.params.id - ID of the access request to delete
-   * @param {Object} req.user - Authenticated user data (recruiter)
-   * @param {Object} res - Express response object
-   * 
-   * @returns {Object} JSON response confirming deletion or error message
+   * Revoke a request (status = 0).
+   * @route PUT /api/access-requests/:id/revoke
+   */
+  revokeRequest = this._handleRequestStatus(0);
+ 
+  /**
+   * DELETE an access request.
+   * @route DELETE /api/access-requests/:id
+   * @returns {Object} Confirmation message
    */
   deleteRequest = async (req, res) => {
     try {
@@ -147,5 +102,6 @@ class AccessRequestController {
     }
   };
 }
-
+ 
 export default AccessRequestController;
+ 
