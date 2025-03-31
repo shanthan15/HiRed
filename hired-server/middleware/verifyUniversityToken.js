@@ -1,6 +1,7 @@
 // middleware/verifyUniversityToken.js
 import jwt from 'jsonwebtoken';
 import University from '../models/University.js';
+import config from "../utils/config.js";
 
 const verifyUniversityToken = async (req, res, next) => {
   try {
@@ -12,7 +13,7 @@ const verifyUniversityToken = async (req, res, next) => {
     }
     
     // Verify token using the same secret as used during sign-in
-    const decoded = jwt.verify(token, process.env.SECRET_KEY);
+    const decoded = jwt.verify(token, config.SECRET_KEY);
     
     // Instead of checking for universityId, verify the role is 'university'
     if (decoded.role !== 'university') {

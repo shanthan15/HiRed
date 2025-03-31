@@ -21,7 +21,11 @@ class UniversityService {
         name: university.name,
       }));
     } catch (error) {
-      throw error;
+       // Log the error for debugging
+      console.error("Error occurred while getting all universities", error);
+
+      // Optionally, throw a custom error with a user-friendly message
+      throw new Error("An error occurred while sending notifications. Please try again later.");
     }
   }
 }

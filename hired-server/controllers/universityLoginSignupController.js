@@ -1,6 +1,7 @@
 import UniversityModel from "../models/University.js";
 import jwt from "jsonwebtoken";
 import bcrypt from "bcrypt";
+import config from "../utils/config.js";
 
 // University Signup
 export const universitySignup = async (req, res) => {
@@ -15,7 +16,7 @@ export const universitySignup = async (req, res) => {
     const university = new UniversityModel({ name, email, password: hashedPassword });
 
     await university.save();
-    const token = jwt.sign({ id: university._id, email: university.email }, process.env.SECRET_KEY, { expiresIn: "1h" });
+    const token = jwt.sign({ id: university._id, email: university.email }, config.SECRET_KEY, { expiresIn: "1h" });
 
     res.json({ message: "University registered successfully!", university, token });
 
@@ -36,7 +37,7 @@ export const universityLogin = async (req, res) => {
     const isMatch = await bcrypt.compare(password, university.password);
     if (!isMatch) return res.status(401).json({ message: "Incorrect password" });
 
-    const token = jwt.sign({ id: university._id, email: university.email }, process.env.SECRET_KEY, { expiresIn: "1h" });
+    const token = jwt.sign({ id: university._id, email: university.email }, config.SECRET_KEY, { expiresIn: "1h" });
 
     res.json({ message: "Login successful", token, university });
 

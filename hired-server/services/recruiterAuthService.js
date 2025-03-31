@@ -1,6 +1,7 @@
 import RealRecruiter from '../models/Recruiter.js';
 import realBcrypt from 'bcrypt';
 import realJwt from 'jsonwebtoken';
+import config from "../utils/config.js";
 
 class RecruiterAuthService {
   constructor({ Recruiter = RealRecruiter, bcrypt = realBcrypt, jwt = realJwt } = {}) {
@@ -77,7 +78,7 @@ class RecruiterAuthService {
   generateToken(recruiter) {
     return this.jwt.sign(
       { id: recruiter._id, email: recruiter.email },
-      process.env.SECRET_KEY,
+      config.SECRET_KEY,
       { expiresIn: '1h' }
     );
   }

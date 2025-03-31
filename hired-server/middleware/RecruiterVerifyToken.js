@@ -1,4 +1,5 @@
 import jwt from 'jsonwebtoken';
+import config from "../utils/config.js";
 
 const verifyToken = (req, res, next) => {
   const token = req.headers.authorization?.split(' ')[1];
@@ -7,7 +8,7 @@ const verifyToken = (req, res, next) => {
     return res.status(403).json({ message: "No token provided" });
   }
 
-  jwt.verify(token, process.env.SECRET_KEY, (err, decoded) => {
+  jwt.verify(token, config.SECRET_KEY, (err, decoded) => {
     if (err) {
       return res.status(401).json({ message: "Unauthorized" });
     }

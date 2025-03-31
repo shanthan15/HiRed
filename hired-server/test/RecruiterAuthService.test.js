@@ -1,5 +1,6 @@
 import { jest } from '@jest/globals';
 import RecruiterAuthService from '../services/recruiterAuthService.js';
+import config from "../utils/config.js";
 
 // --- Create explicit mock objects for each dependency method ---
 const mockFindOne = jest.fn();
@@ -32,7 +33,7 @@ describe('RecruiterAuthService', () => {
       jwt: mockJwt
     });
     jest.clearAllMocks();
-    process.env.SECRET_KEY = 'testsecret';
+    config.SECRET_KEY = 'testsecret';
   });
   
   it('should call findRecruiterByEmail correctly', async () => {
@@ -57,7 +58,7 @@ describe('RecruiterAuthService', () => {
     expect(mockSave).toHaveBeenCalled();
     expect(mockJwt.sign).toHaveBeenCalledWith(
       { id: result.recruiter._id, email: result.recruiter.email },
-      process.env.SECRET_KEY,
+      config.SECRET_KEY,
       { expiresIn: '1h' }
     );
     expect(result).toEqual({ token: 'fakeToken', recruiter: result.recruiter });
@@ -94,7 +95,7 @@ describe('RecruiterAuthService', () => {
     expect(mockBcrypt.compare).toHaveBeenCalledWith('correctpassword', fakeRecruiter.password);
     expect(mockJwt.sign).toHaveBeenCalledWith(
       { id: fakeRecruiter._id, email: fakeRecruiter.email },
-      process.env.SECRET_KEY,
+      config.SECRET_KEY,
       { expiresIn: '1h' }
     );
     expect(result).toEqual({ success: true, token: 'validToken', recruiter: fakeRecruiter });
@@ -103,7 +104,6 @@ describe('RecruiterAuthService', () => {
   // Additional tests for uncovered functions
 
   it('should find recruiter by id and exclude password', async () => {
-    const fakeRecruiter = { _id: validRecruiterId, email: 'test@example.com', password: 'hashedpassword' };
     const fakeSelect = jest.fn(() => Promise.resolve({ _id: validRecruiterId, email: 'test@example.com' }));
     // Mock findById on the Recruiter model.
     mockRecruiterConstructor.findById = jest.fn(() => ({ select: fakeSelect }));

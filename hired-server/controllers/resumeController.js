@@ -39,10 +39,8 @@ export const deleteFiles = (name) => {
 };
 
 const updateResumeTex = (body) => {
-    // const userFilePath = `assets/${body.user.replace(/\s+/g, '_').toLowerCase()}_resume.tex`;
     const userFilePath = `assets/tresume.tex`;
     fs.copyFileSync('assets/resume.tex', userFilePath);
-    // const filePath = `assets/${body.user}_resume.tex`;
     const filePath = `assets/tresume.tex`;
     let content = fs.readFileSync(filePath, 'utf8');
 
@@ -59,7 +57,7 @@ const updateResumeTex = (body) => {
     const educationArray = Array.isArray(body.Education) ? body.Education : [body.Education]; // Convert to array if not already an array
     
     educationArray.forEach(edu => {
-        educationSection += `    \{${edu.Institution}}{${edu.Location}}\n{}{${edu.Duration}}\n`;
+        educationSection += `    {${edu.Institution}}{${edu.Location}}\n{}{${edu.Duration}}\n`;
     });
 
     educationSection += '  \\resumeSubHeadingListEnd';
@@ -109,7 +107,6 @@ content = content.replace(/\\section\{Projects\}/, projectsSection);
 
     // Update skills section    
     let skillsContent = Array.isArray(body.Skills) ? body.Skills.join(', ') : body.Skills;
-    let skillsSection = `\\section{Skills}\n  \\resumeSubHeadingListStart\n    {${skillsContent}}\n  \\resumeSubHeadingListEnd`;
     content = content.replace(/\{ Probability Theory, Web Design, Microsoft Excel, Microsoft Office\} \\\\/, `{${skillsContent}} \\\\`);
     fs.writeFileSync(filePath, content, 'utf8');
 }

@@ -9,9 +9,6 @@ class UniversityRecruiterController {
   // Get recruiter information by ID (safe version for university access)
   getRecruiterInfo = async (req, res) => {
     try {
-      // Get the university ID from the token (for authorization)
-      const universityId = req.user.id;
-      
       // Get the recruiter ID from params
       const recruiterId = req.params.id;
       
