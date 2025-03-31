@@ -75,7 +75,6 @@ const CreateJob = ({ setJobs }) => {
             };
 
             const decoded = jwtDecode(token);
-            console.log("Decoded Token:", decoded);
 
             const response = await axios.post(`${BACK_END_URI}/student/jobs/create`, payload, {
                 headers: {
@@ -83,8 +82,6 @@ const CreateJob = ({ setJobs }) => {
                     'Authorization': `Bearer ${token}`
                 },
             });
-
-            console.log('Job created:', response.data);
 
             setJobData({
                 title: "",

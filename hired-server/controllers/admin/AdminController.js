@@ -12,7 +12,7 @@ const Login = async (req, res) => {
         }
   
         if (admin.password !== password) {
-            console.log("Incorrect password!");
+         
             return res.status(401).json({ message: 'Invalid username or password' });
         }
 

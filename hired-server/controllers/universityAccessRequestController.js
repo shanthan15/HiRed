@@ -8,10 +8,18 @@ class UniversityAccessRequestController {
 
   getAllRequests = async (req, res) => {
     try {
-      // For university routes, we use the university ID from the token to filter access requests
-      const universityId = req.user.id;      
-      // Assuming your AccessRequestService has or can have this method that finds all requests where university field matches the given ID
-      const requests = await this.accessRequestService.findAll({ university: universityId });      
+      // For university routes, we use the university ID from the token
+      // to filter access requests
+      const universityId = req.user.id;
+      
+      
+      
+      // Assuming your AccessRequestService has or can have this method
+      // that finds all requests where university field matches the given ID
+      const requests = await this.accessRequestService.findAll({ university: universityId });
+      
+      
+      
       res.json(requests);
     } catch (err) {
       console.error("Error in getAllRequests for university:", err);

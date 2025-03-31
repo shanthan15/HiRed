@@ -28,16 +28,12 @@ const Profile = () => {
         return;
       }
 
-      console.log('Fetching with token:', token); // Debug log
-
       const response = await axios.get(`${BACK_END_URI}/api/student/profile`, {
         headers: {
           'Authorization': `Bearer ${token}`,
           'Content-Type': 'application/json'
         }
       });
-
-      console.log('Profile response:', response.data); // Debug log
 
       const { name, email, university } = response.data;
       setName(name || '');

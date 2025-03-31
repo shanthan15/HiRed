@@ -1,9 +1,4 @@
-<p align='center' style='margin-top:20px'>
- 
-  <img src='hired/src/assets/logo.png' alt='code coverage' height='80' >
-
-</p>
- Hired 🎓💼
+## Hired 🎓💼
 
 ## Table of Contents
 
@@ -23,19 +18,19 @@
 
 ## About the Project
 
-**Hired** is a full-featured job portal platform built for students, universities, and recruiters. Designed to streamline recruitment workflows in academic environments, it allows universities to publish jobs and internships, students to apply and track applications, and recruiters to manage applicants—all in one centralized system.
+**Hired** is a full-featured job portal platform built for students, universities, and recruiters. Designed to streamline recruitment workflows in academic environments, it allows universities and recruiters to publish jobs and internships, students to apply, generate LLM powered resume and track applications, and recruiters to manage applicants—all in one centralized system.
 
 ---
 
 ## Features
 
 - 🎓 **University Job Posting** – Universities can create and manage job/internship listings.
-- 👩‍🎓 **Student Dashboard** – Apply to jobs, generate resumes via LinkedIn, and track ATS scores.
+- 👩‍🎓 **Student Dashboard** – Apply to jobs, generate LLM powered resumes using LinkedIn URL, get ATS scores and feedback on their resume.
 - 📄 **Resume Builder** – Auto-generate modern, professional resumes using LinkedIn data.
 - 🔍 **ATS Compatibility Checker** – Evaluate how closely a resume matches a job description.
 - 🧑‍💼 **Recruiter Dashboard** – Review and manage applications, send notifications, and schedule interviews.
 - 📧 **Notifications** – Real-time updates on application status, interview invites, and more.
-
+- 🧑‍💼 **Admin Dashboard** – Manage the universities, students and recruiters.
 ---
 
 ## Dependencies
@@ -107,6 +102,7 @@
 | `supertest`               | ^7.0.0       | Super-agent driven library for testing HTTP servers                     | `npm install supertest@^7.0.0`               |
 | `ts-jest`                 | ^29.2.6      | Jest transformer for TypeScript support                                 | `npm install ts-jest@^29.2.6`                |
 
+
 ### 🔧 Required Tools and Libraries
 
 - **Node.js (v16 or above)** – JavaScript runtime environment for backend development
@@ -121,12 +117,16 @@
 
 To install all dependencies for both frontend and backend in this MERN stack project:
 
+### clone the repo
+
+```git clone https://git.cs.dal.ca/courses/2025-winter/csci-5308/group09.git```
+
 ### 🖥️ Backend
 
 Navigate to the backend(hired-server) folder and install dependencies:
 
 ```bash
-cd hired-server
+cd /group09/hired-server
 npm install
 ```
 
@@ -135,71 +135,13 @@ npm install
 Navigate to the frontend folder(hired) and install dependencies:
 
 ```bash
-cd hired
+cd /group09/hired
 npm install
 ```
 
 ## Usage Scenario
 
-## 1. User Authentication
-
-- ### Registration
-
-  Students can register on the platform using their university-issued credentials. During registration, they provide their personal information and verify their identity via email. Recruiters can also register using a secure signup form. Also students would need to select their university to view jobs as per their university.
-
-- ### Login
-
-  Once registered, users can log in using their email and password. Students, admins and recruiters will be directed to their respective dashboards upon successful login.
-
-- ### Forgot Password
-  If a user forgets their password, they can reset it via the "Forgot Password" link. A secure reset link will be sent to their registered email.
-
----
-
-## 2. Student Dashboard
-
-- ### Resume Builder
-
-  Students can create a professional resume directly on the platform using a form or by importing their LinkedIn profile. The resume is saved and can be previewed before applying to jobs.
-
-- ### ATS Score Checker
-
-  After uploading or generating a resume, students can input their resume to calculate their ATS score. This helps them assess what needs to be improved in their resume.
-
-- ### Job Listings
-
-  Students can browse job opportunities posted by universities. Listings can be filtered by role and location.
-
-- ### Apply to Jobs
-
-  Students can apply to jobs using their saved resume and can track the status of thier jobs.
-
-- ### Notifications
-  Students receive in-platform notifications whenever a new job is posted by their university.
-
----
-
-## 3. Admin Dashboard
-
-- ### Post Job Listings
-
-  Admins can create job listings by providing the role, description, required skills and other key details.
-
-- ### Manage Applications
-  Admins can view all applications submitted by students and manage them as per their requirements by looking at their resumes.
-
----
-
-## 4. Recruiter Dashboard
-
-- ### Review Applications
-
-  Recruiters can view applications received for the jobs they've posted. Each application includes the resumes of the students that have applied for the job.
-
-- ### Accept/Reject Applicants
-  Recruiters can accept or reject candidates. They can also shortlist applicants for further interview rounds.
-
----
+[View Usage Scenario Here](./Documentation/README.md)
 
 ## 🚀 Build and Deployment
 
