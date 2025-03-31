@@ -22,7 +22,6 @@ const LinkedMiddle = () => {
             const response = await axios.post(`${BACK_END_URI}/resumes/linkedin`, {
                 linkedin: linkedinLink,
             });
-            console.log("Resume generated successfully:", response.data);
 
             // Dispatch the fetched resume data to context
             const personalInfo = {
