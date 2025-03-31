@@ -27,6 +27,14 @@ describe('Resume Controller', () => {
     jest.clearAllMocks();
   });
 
+  describe('parseResume', () => {
+    it('should handle PDF parsing errors', async () => {
+      pdfParse.mockRejectedValue(new Error('Invalid PDF'));
+      await expect(resumeController.parseResume(Buffer.from('bad')))
+        .rejects.toThrow('Error parsing resume');
+    });
+  });
+
   describe('uploadResume', () => {
     it('should handle file upload and parsing successfully', async () => {
       const mockFile = {
@@ -35,15 +43,7 @@ describe('Resume Controller', () => {
       };
       const req = mockRequest(mockFile, {}, { id: 'user123' });
       const res = mockResponse();
-      
-      // Mock the PDF parsing
-      const mockParsedData = {
-        personalInfo: { name: 'John Doe' },
-        education: [],
-        experience: [],
-        skills: []
-      };
-      
+
       fs.readFileSync.mockReturnValue(Buffer.from('sample'));
       pdfParse.mockResolvedValue({ text: 'sample content' });
       path.basename.mockReturnValue('resume.pdf');
@@ -75,7 +75,7 @@ describe('Resume Controller', () => {
       const mockFile = { path: '/uploads/resume.pdf' };
       const req = mockRequest(mockFile);
       const res = mockResponse();
-      
+
       fs.readFileSync.mockImplementation(() => {
         throw new Error('Read error');
       });
@@ -121,8 +121,8 @@ describe('Resume Controller', () => {
       await resumeController.createResume(req, res);
 
       expect(res.status).toHaveBeenCalledWith(400);
-      expect(res.json).toHaveBeenCalledWith({ 
-        message: 'Personal information is required' 
+      expect(res.json).toHaveBeenCalledWith({
+        message: 'Personal information is required'
       });
     });
 
@@ -145,4 +145,57 @@ describe('Resume Controller', () => {
       }));
     });
   });
+
+  describe('Resume Parsing Helpers', () => {
+    const sampleText = `
+      Jane Doe
+      jane.doe@example.com
+      +1 (555) 123-4567
+      Halifax, NS
+      linkedin.com/in/janedoe
+  
+      Education
+      Bachelor of Engineering
+      Dalhousie University
+      GPA: 3.90
+      Expected Graduation: 2024
+  
+      Experience
+      Acme Corp
+      Frontend Developer
+      May 2022 - August 2022
+      Built scalable React apps.
+  
+      Skills
+      JavaScript, React, Node.js, Agile, Communication
+    `;
+  
+    beforeEach(() => {
+      pdfParse.mockResolvedValue({ text: sampleText }); // ✅ Fix here
+    });
+  
+    it('should extract personalInfo correctly', async () => {
+      const result = await resumeController.parseResume(Buffer.from('mock buffer'));
+      expect(result.personalInfo.fullName).toBe('Jane Doe');
+      expect(result.personalInfo.email).toBe('jane.doe@example.com');
+      expect(result.personalInfo.phone).toContain('5551234567');
+      expect(result.personalInfo.linkedin).toContain('linkedin.com/in/janedoe');
+      expect(result.personalInfo.location).toContain('Halifax, NS');
+    });
+  
+    it('should extract education properly', async () => {
+      const result = await resumeController.parseResume(Buffer.from('mock buffer'));
+      expect(result.education[0].degree).toContain('bachelor');
+      expect(result.education[0].institution).toContain('university');
+      expect(result.education[0].graduationYear).toBe('2024');
+      expect(result.education[0].gpa).toBeCloseTo(3.9);
+    });
+  
+    it('should extract known skills', async () => {
+      const result = await resumeController.parseResume(Buffer.from('mock buffer'));
+      expect(result.skills).toEqual(expect.arrayContaining([
+        'javascript', 'react', 'node.js', 'agile', 'communication'
+      ]));
+    });
+  });  
 });

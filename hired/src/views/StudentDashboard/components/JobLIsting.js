@@ -161,7 +161,7 @@ const JobListing = () => {
             }
 
             // Fetch regular university jobs
-            const regularJobsResponse = await fetch(`${BACK_END_URI}/student/jobs/with-status`, {
+            const regularJobsResponse = await fetch(`${BACK_END_URI}/student/jobs/university`, {
                 headers: {
                     Authorization: `Bearer ${studentToken}`,
                     "Content-Type": "application/json",

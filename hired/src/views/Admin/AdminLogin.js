@@ -60,9 +60,7 @@ const AdminLogin = () => {
           </div>
           <button type="submit" className="btn btn-primary w-100 rounded-pill shadow-sm" style={{ fontSize: '18px' }}>Login</button>
         </form>
-        <div className="mt-4">
-          <a href="#" className="text-decoration-none" style={{ color: '#764ba2' }}>Forgot password?</a>
-        </div>
+        
       </div>
     </div>
   );

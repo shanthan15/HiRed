@@ -3,7 +3,6 @@ import RecruiterModel from '../../models/Recruiter.js';
 const ListRecruiters = async (req, res) => {
     try {
         const recruiter = await RecruiterModel.find({}, 'name email company');
-        console.log("Employers = ", recruiter);
         res.json(recruiter);
     } catch (error) {
         console.error("Error fetching recruiters:", error);

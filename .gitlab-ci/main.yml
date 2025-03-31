@@ -45,7 +45,6 @@ sonarqube:
     - scripts/sonarqube.sh
   only:
     - master
-    - development
 
 # Test stage
 deploy:
@@ -64,8 +63,6 @@ deploy:
     - scripts/deploy.sh
   only:
     - master
-    - development
-    - VP-feature/41
   environment:
     name: production
     url: http://$SERVER_IP:3000

@@ -6,7 +6,6 @@ import UniversityModel from '../models/University.js';
 export const getStudentProfile = async (req, res) => {
   try {
     const studentId = req.user.id;
-    console.log("Fetching profile for student:", studentId);
 
     const student = await StudentModel.findById(studentId)
       .select('-password')
@@ -24,8 +23,6 @@ export const getStudentProfile = async (req, res) => {
       ...student.toObject(),
       university: student.university ? student.university.name : null
     };
-
-    console.log("Found student:", formattedStudent);
     res.json(formattedStudent);
   } catch (error) {
     console.error("Error fetching student profile:", error);

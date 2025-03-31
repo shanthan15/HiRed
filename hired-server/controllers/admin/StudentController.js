@@ -3,7 +3,6 @@ import StudentModel from '../../models/Students.js';
 const ListStudents = async (req, res) => {
     try{
         const students = await StudentModel.find({}, 'name email');
-        console.log("Students = ", students);
         res.json(students);
     } catch (error){
         console.error("Error fetching students:", error);
