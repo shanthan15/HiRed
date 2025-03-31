@@ -1,7 +1,9 @@
 import React, { useState, useEffect } from "react";
 import axios from "axios";
 import { useNavigate } from "react-router-dom";
-
+import { CiBellOn } from "react-icons/ci";
+import Button from '@mui/material/Button';
+import { IoMdNotifications } from "react-icons/io";
 const Notifications = () => {
   const [notifications, setNotifications] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -15,9 +17,7 @@ const Notifications = () => {
 
   const fetchNotifications = async () => {
     try {
-      // const response = await axios.get("http://localhost:3001/notifications", {
-      //   headers: { Authorization: `Bearer ${localStorage.getItem("studentAuthToken")}` },
-      // });
+      
       const studentToken = localStorage.getItem("studentAuthToken");
       const response = await fetch(`${BACK_END_URI}/notifications`, {
     headers: {
@@ -35,36 +35,6 @@ const Notifications = () => {
     }
   };
 
-  // const handleNotificationClick = (notification) => {
-  //   if (notification.job) {
-  //       onNotificationClick(notification.job); // Open the job details popup
-  //   }
-  // };
-
-  // return (
-  //   <div className="notifications-dropdown">
-  //     {notifications.length === 0 ? (
-  //       <p>No notifications</p>
-  //     ) : (
-  //       notifications.map((notification) => (
-  //         <div
-  //           key={notification._id}
-  //           className={`notification-item ${notification.read ? "read" : ""}`}
-  //           onClick={() => handleNotificationClick(notification)}
-  //         >
-  //           <p>{notification.message}</p>
-  //           <button onClick={(e) => {
-  //             e.stopPropagation(); // Prevent redirect when clicking mark as read
-  //             markAsRead(notification._id);
-  //           }}>
-  //             Mark as Read
-  //           </button>
-  //         </div>
-  //       ))
-  //     )}
-  //   </div>
-  // );
-
   const markAsRead = async (notificationId) => {
     try {
       await axios.put(`${BACK_END_URI}/notifications/${notificationId}/read`, {}, {
@@ -80,9 +50,13 @@ const Notifications = () => {
 
   return (
     <div className="notifications-container">
-      <button className="bell-icon" onClick={() => setShowDropdown(!showDropdown)}>
-        🔔
-      </button>
+        <Button className="roundedCircle me-3" style={{
+          position:"relative",
+          left:"10px",
+          top:"14px"
+        }} onClick={() => setShowDropdown(!showDropdown)}>
+            <IoMdNotifications />
+        </Button>
 
       {showDropdown && (
         <div className="notifications-dropdown">

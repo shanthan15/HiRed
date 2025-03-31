@@ -28,8 +28,6 @@ const AccessRequestsPage = () => {
           }
         );
         
-        console.log("Raw API Response:", response.data);
-        
         // Instead of filtering by universityId, we use all the data.
         const transformedData = await Promise.all(response.data.map(async request => {
           let recruiterId, recruiterName = "Unknown";
@@ -58,7 +56,6 @@ const AccessRequestsPage = () => {
                 }
               );
               
-              console.log(`Recruiter data for ${recruiterId}:`, recruiterResponse.data);
               
               // Extract name from response
               if (recruiterResponse.data.recruiter && recruiterResponse.data.recruiter.name) {

@@ -17,7 +17,6 @@ const Dashboard = () => {
             headers: { Authorization: `Bearer ${token}` }
         })
         .then((response) => {
-            console.log("Server Response:", response.data);
             setUser(response.data.user); // Assuming backend sends user data
         })
         .catch((err) => {
