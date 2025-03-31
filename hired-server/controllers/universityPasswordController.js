@@ -3,11 +3,7 @@ import jwt from "jsonwebtoken";
 import bcrypt from "bcrypt";
 import UniversityModel from "../models/University.js";
 import transporter from "../utils/mailer.js";
-import dotenv from "dotenv";
-
-dotenv.config();
-
-const FRONT_END_APP_URI = process.env.REACT_APP_FRONT_END_API_URL;
+import config from "../utils/config.js";
 
 // Reset password for university
 export const resetPassword = async (req, res) => {
@@ -20,7 +16,7 @@ export const resetPassword = async (req, res) => {
 
   try {
     // Verify the token
-    const decoded = jwt.verify(token, process.env.SECRET_KEY);
+    const decoded = jwt.verify(token, config.SECRET_KEY);
     const userEmail = decoded.email;
 
     // Hash the new password
@@ -54,16 +50,16 @@ export const forgotPassword = async (req, res) => {
 
     const token = jwt.sign(
       { email: user.email },
-      process.env.SECRET_KEY,
+      config.SECRET_KEY,
       { expiresIn: "15m" }
     );
 
     // Sending an email with the reset password link
-    const mailOptions = {
-      from: process.env.EMAIL,
+    let mailOptions = {
+      from: config.EMAIL,
       to: email,
       subject: "Link for password reset",
-      text: `You can reset the password at ${FRONT_END_APP_URI}/resetpassword?token=${token}`,
+      text: `You can reset the password at ${config.FRONT_END_APP_URI}/resetpassword?token=${token}`,
     };
 
     

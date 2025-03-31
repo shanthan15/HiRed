@@ -1,16 +1,15 @@
 import request from "supertest";
 import express from "express";
+import config from "../utils/config.js";
+
 import {
   getLinkedinProfile,
   resumeScore,
-  getResumeATS,
-  setOpenAI
+  getResumeATS
 } from "../controllers/resumeController.js";
  
 import axios from "axios";
 import { jest } from "@jest/globals";
-import fs from "fs";
-import latex from "node-latex";
  
 jest.mock("axios");
 jest.mock("fs");
@@ -103,14 +102,14 @@ describe("GET /profile", () => {
 // ✅ ATS Route
 describe("GET /ats", () => {
   it("should return ATS key from environment", async () => {
-    process.env.ATS_KEY = "test-key";
+    config.ATS_KEY = "test-key";
     const res = await request(app).get("/ats");
     expect(res.statusCode).toBe(200);
     expect(res.body.message).toContain("ATS endpoint works");
   });
  
   it("should fallback to default ATS key", async () => {
-    delete process.env.ATS_KEY;
+    delete config.ATS_KEY;
     const res = await request(app).get("/ats");
     expect(res.statusCode).toBe(200);
     expect(res.body.message).toContain("ATS endpoint works");

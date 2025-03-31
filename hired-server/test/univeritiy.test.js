@@ -89,7 +89,7 @@ describe('UniversityService', () => {
     }, 10000);
     
     it('should handle database errors', async () => {
-      const dbError = new Error('Database connection failed');
+      const dbError = new Error('An error occurred while sending notifications. Please try again later.');
       mockFind.mockImplementation(() => Promise.reject(dbError));
 
       await expect(service.getAllUniversitiesForDropdown()).rejects.toThrow(dbError);

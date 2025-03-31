@@ -1,12 +1,11 @@
 import nodemailer from "nodemailer";
-import dotenv from "dotenv";
-dotenv.config();
+import config from "../utils/config.js";
 
 const transporter = nodemailer.createTransport({
-    service: 'gmail',
+    service: config.SERVICE,
     auth: {
-        user: process.env.EMAIL,
-        pass: process.env.PASSWORD
+        user: config.EMAIL,
+        pass: config.PASSWORD
     }
 });
 
@@ -25,11 +24,11 @@ const contactController = async (req, res) => {
         } else {
             subject = 'Student Contact Form Submission';
         }
-        console.log(tag,' email: ', process.env.EMAIL);
-        console.log(tag,' pass: ', process.env.PASSWORD);
-        const mailOptions = {
-            from: process.env.EMAIL,
-            to: process.env.EMAIL,
+        console.log(tag,' email: ', config.EMAIL);
+        console.log(tag,' pass: ', config.PASSWORD);
+        let mailOptions = {
+            from: config.EMAIL,
+            to: config.EMAIL,
             subject: subject,
             text: `Name: ${name}\nEmail: ${email}\nMessage: ${message}`
         };
