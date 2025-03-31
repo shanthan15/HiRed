@@ -1,5 +1,5 @@
 import React from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import logo from "../../../assets/white_logo.png";
 import Button from '@mui/material/Button';
 import { MdMenuOpen } from "react-icons/md";
@@ -8,6 +8,11 @@ import { IoMdNotifications } from "react-icons/io";
 import { IoLogOutOutline } from "react-icons/io5";
 
 const AdminHeader = () => {
+    const navigate = useNavigate();
+        const handleLogout = () => {
+            localStorage.removeItem("adminToken"); // Remove token
+            navigate("/admin-login"); // Redirect to home or login page
+          };
     return(
         <>
             <header className="d-flex align-items-center" style={{backgroundColor: "#36B6FF"}}>
@@ -37,7 +42,7 @@ const AdminHeader = () => {
                         {/* <Button className="roundedCircle me-3">
                                 <IoMdNotifications />
                             </Button> */}
-                            <Button className="roundedCircle me-3">
+                            <Button className="roundedCircle me-3" onClick={handleLogout}>
                                 <IoLogOutOutline />
                             </Button>
 

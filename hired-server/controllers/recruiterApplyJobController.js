@@ -49,8 +49,6 @@ export const applyToRecruiterJob = async (req, res) => {
         job.applicantCount = job.applicants.length; // More reliable count
         
         await job.save();
-
-        console.log(`Application successful for job ${jobId}`);
         return res.status(200).json({ 
             message: "Application submitted successfully",
             applicationStatus: 0

@@ -85,12 +85,6 @@ app.use("/resumes", express.static(path.join(__dirname, "resumes")));
 app.use('/universities', UniversityRoutes);
 app.use('/', studentProfileRoutes);
 app.use('/', resumeUploadRoutes);
-// Logout
-app.get("/logout", (req, res) => {
-  req.logout(() => {
-    res.redirect("/");
-  });
-});
 
 // Resume Routes
 app.use("/resumes", resumeRoutes);
