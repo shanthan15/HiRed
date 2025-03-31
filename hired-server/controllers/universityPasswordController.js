@@ -59,7 +59,7 @@ export const forgotPassword = async (req, res) => {
       from: config.EMAIL,
       to: email,
       subject: "Link for password reset",
-      text: `You can reset the password at ${config.REACT_APP_FRONT_END_API_URL}/resetpassword?token=${token}`,
+      text: `You can reset the password at ${config.FRONT_END_APP_URL}/resetpassword?token=${token}`,
     };
 
     
