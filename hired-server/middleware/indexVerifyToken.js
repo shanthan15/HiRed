@@ -3,12 +3,8 @@ import jwt from 'jsonwebtoken';
 import config from "../utils/config.js";
 
 const verifyToken = (req, res, next) => {
-    console.log("Headers received:", req.headers); // Debugging
 
     let token = req.headers["authorization"];
-
-    console.log("Extracted Token:", token); // Debugging
-
     if (!token?.startsWith("Bearer ")) {
         return res.status(403).json({ message: "Access denied, no token provided" });
     }

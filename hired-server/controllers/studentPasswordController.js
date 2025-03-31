@@ -70,7 +70,7 @@ export const forgotPassword = async (req, res) => {
       from: config.EMAIL,
       to: email,
       subject: "OTP for password reset",
-      text: `You can reset the password at ${config.FRONT_END_APP_URI}/reset-password?token=${token}`,
+      text: `You can reset the password at ${config.REACT_APP_FRONT_END_API_URL}/reset-password?token=${token}`,
     };
 
     transporter.sendMail(mailOptions, function(error, info) {
