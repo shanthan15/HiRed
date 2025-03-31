@@ -11,7 +11,7 @@ const config = {
     GOOGLE_CLIENT_SECRET: process.env.GOOGLE_CLIENT_SECRET,
     PASSWORD: process.env.PASSWORD,
     BACK_END_API_URL: process.env.REACT_APP_BACK_END_API_URL,
-    PORT: process.env.PORT,
+    PORT: process.env.BACK_PORT,
     OPENAI_API_KEY: process.env.OPENAI_API_KEY,
     REACT_APP_PROXYCURL_URL: process.env.REACT_APP_PROXYCURL_URL,
     REACT_APP_PROXYCURL_TOKEN: process.env.REACT_APP_PROXYCURL_TOKEN,
