@@ -17,8 +17,6 @@ const contactController = async (req, res) => {
         } else {
             subject = 'Student Contact Form Submission';
         }
-        // console.log(tag,' email: ', process.env.EMAIL);
-        // console.log(tag,' pass: ', process.env.PASSWORD);
         const mailOptions = {
             from: process.env.EMAIL,
             to: process.env.EMAIL,
