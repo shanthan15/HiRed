@@ -9,6 +9,7 @@ const LinkedMiddle = () => {
     const [linkedinLink, setLinkedinLink] = useState("");
     const navigate = useNavigate();
     const { dispatch } = useResume(); // Access context dispatch function
+    const BACK_END_URI = process.env.REACT_APP_BACK_END_API_URL;
 
     const handleGenerateResume = async () => {
         if (linkedinLink.trim() === "") {
@@ -18,7 +19,7 @@ const LinkedMiddle = () => {
 
         try {
             // TODO: change the URL before deployment
-            const response = await axios.post("http://127.0.0.1:3001/resumes/linkedin", {
+            const response = await axios.post(`${BACK_END_URI}/resumes/linkedin`, {
                 linkedin: linkedinLink,
             });
             console.log("Resume generated successfully:", response.data);
