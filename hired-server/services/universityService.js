@@ -7,6 +7,14 @@ class UniversityService {
     this.model = model;
   }
 
+ /**
+   * Retrieves all universities to be used in dropdowns or selection lists.
+   * Only returns `_id` and `name` fields for each university.
+   *
+   * @returns {Promise<Array<{id: string, name: string}>>} Array of simplified university objects.
+   * @throws Will throw an error if the database operation fails.
+   */
+
   async getAllUniversitiesForDropdown() {
     try {
       // Use the injected model (or default)
