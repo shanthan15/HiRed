@@ -13,6 +13,9 @@ const openai = new OpenAI({
     apiKey: process.env.OPENAI_API_KEY ||"",
 });
 
+
+
+
 /**
  * @function generatePDF
  * @description Generates a PDF from a LaTeX `.tex` file and saves it in two locations.
